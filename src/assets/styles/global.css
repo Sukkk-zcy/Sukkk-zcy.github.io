@@ -267,10 +267,14 @@ html:not([data-theme='dark']) pre.mermaid {
 
 /* [Shiki basic] */
 .astro-code {
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
-  border-radius: 0.75rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid hsl(var(--border) / 0.85);
+  border-radius: var(--radius-md, 0.625rem);
   background-color: hsl(var(--muted) / var(--un-bg-opacity, 1)) !important;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
   display: flex;
   flex-direction: column;
 

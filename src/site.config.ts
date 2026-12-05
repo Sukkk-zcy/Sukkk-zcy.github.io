@@ -73,8 +73,8 @@ export const integ: IntegrationUserConfig = {
     target: `(data) => (data.quote.length > 80 ? \`\${data.quote.slice(0, 80)}...\` : data.quote || 'Error')`
   },
   typography: {
-    class: 'prose text-base',
-    blockquoteStyle: 'italic',
+    class: 'prose text-[1.0625rem] leading-[1.85]',
+    blockquoteStyle: 'normal',
     inlineCodeBlockStyle: 'modern'
   },
   mediumZoom: {

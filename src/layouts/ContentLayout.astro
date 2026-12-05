@@ -534,6 +534,28 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
     position: sticky;
     top: 8.5rem !important;
     scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.18) transparent;
+  }
+
+  /* 右侧目录滚动条收窄并透明化，避免出现一条贯穿视口的深色轨道 */
+  .article-toc-rail::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .article-toc-rail::-webkit-scrollbar-track,
+  .article-left-rail::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .article-toc-rail::-webkit-scrollbar-thumb,
+  .article-left-rail::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.18);
+    border-radius: 999px;
+  }
+
+  .article-toc-rail:hover::-webkit-scrollbar-thumb,
+  .article-left-rail:hover::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.32);
   }
 
   .article-bottom {

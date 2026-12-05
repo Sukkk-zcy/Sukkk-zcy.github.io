@@ -7,16 +7,15 @@ const typographyCustom = integ.typography || {}
 
 const fg = 'hsl(var(--foreground) / var(--un-text-opacity, 1))'
 const fgMuted = 'hsl(var(--muted-foreground) / var(--un-text-opacity, 1))'
-const bgMuted = 'hsl(var(--muted) / var(--un-bg-opacity, 1))'
 const border = 'var(--un-default-border-color)'
 const radius = 'var(--radius)'
 
 const typographyConfig: TypographyOptions = {
   colorScheme: {
-    body: fgMuted,
+    body: 'hsl(var(--foreground) / 0.88)',
     headings: fg,
     // "lead": [600, 400],
-    links: fg,
+    links: 'hsl(var(--primary) / 0.95)',
     bold: fg,
     counters: 'hsl(var(--muted-foreground) / 0.6)',
     bullets: 'hsl(var(--muted-foreground) / 0.4)',
@@ -35,7 +34,19 @@ const typographyConfig: TypographyOptions = {
   cssExtend: {
     // Title
     'h2,h3,h4,h5,h6': {
-      'scroll-margin-top': '4rem'
+      'scroll-margin-top': '4rem',
+      'font-weight': '600',
+      'letter-spacing': '-0.01em'
+    },
+    'h2': {
+      'margin-top': '2.4em',
+      'margin-bottom': '0.9em',
+      'line-height': '1.35'
+    },
+    'h3': {
+      'margin-top': '1.9em',
+      'margin-bottom': '0.7em',
+      'line-height': '1.4'
     },
     'h1>a,h2>a,h3>a,h4>a,h5>a,h6>a': {
       'margin-inline-start': '0.75rem',
@@ -62,14 +73,15 @@ const typographyConfig: TypographyOptions = {
     // Inline code
     ':not(pre) > code': {
       'white-space': 'pre-wrap',
-      'word-break': 'break-all'
+      'word-break': 'break-all',
+      'font-family': 'var(--font-mono)'
     },
     ...(typographyCustom.inlineCodeBlockStyle === 'modern' && {
       ':not(pre) > code': {
         padding: '0.3em 0.5em',
         border: `1px solid ${border}`,
         'border-radius': radius,
-        'background-color': bgMuted
+        'background-color': 'hsl(var(--muted) / 0.7)'
       },
       ':not(pre)>code::before': {
         content: 'none'
@@ -78,37 +90,38 @@ const typographyConfig: TypographyOptions = {
         content: 'none'
       }
     }),
-    // Blockquote
+    // Blockquote：低饱和底色 + 左侧细强调线，避免中文斜体和装饰引号
     blockquote: {
       position: 'relative',
       overflow: 'hidden',
       'border-width': '1px',
-      'border-inline-start-color': 'inherit',
-      'border-radius': `calc(1.5 * ${radius})`,
-      'padding-inline': '1.6rem',
-      'box-shadow': `0 5px 0 ${bgMuted}`,
+      'border-color': 'hsl(var(--border) / 0.6)',
+      'border-inline-start': '2px solid hsl(var(--primary) / 0.35)',
+      'border-radius': 'var(--radius-md)',
+      'padding': '1rem 1.25rem',
+      'background-color': 'hsl(var(--muted) / 0.45)',
+      'font-style': 'normal',
+      'box-shadow': 'none',
       ...(typographyCustom.blockquoteStyle === 'normal' && { 'font-style': 'normal' })
     },
+    'blockquote p:first-of-type::before,blockquote p:last-of-type::after': {
+      content: 'none'
+    },
     'blockquote::after': {
-      color: fgMuted,
-      position: 'absolute',
-      content: '"”"',
-      top: '2.6rem',
-      right: '-1.4rem',
-      'font-size': '10rem',
-      'font-family':
-        '"Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", "Lucida Sans", Arial, sans-serif',
-      transform: 'rotate(-15deg)',
-      opacity: '0.1'
+      content: 'none'
     },
     // Table
-    table: { display: 'block', 'font-size': '.875em' },
+    table: { display: 'block', 'font-size': '.9375em' },
     'table tr': { 'border-bottom-width': '1px' },
     'tbody tr:last-child': { 'border-bottom-width': '0' },
-    'thead th': { 'font-weight': '500', color: fg },
-    'td, th': { border: 'inherit', 'text-align': 'start', padding: '0.57em' },
+    'thead th': {
+      'font-weight': '600',
+      color: fg,
+      'background-color': 'hsl(var(--muted) / 0.55)'
+    },
+    'td, th': { border: 'inherit', 'text-align': 'start', padding: '0.6em 0.75em' },
     'thead th:first-child,thead th:first-child,tbody td:first-child,tfoot td:first-child': {
-      'padding-inline-start': '0'
+      'padding-inline-start': '0.75rem'
     },
     // List
     'ol, ul': { 'padding-inline-start': '1.625em' },

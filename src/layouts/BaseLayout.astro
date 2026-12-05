@@ -49,7 +49,7 @@ const {
   <body class='bg-background text-foreground' {...props}>
     <div
       id='highlight-gradient'
-      class='pointer-events-none absolute start-0 top-0 z-0 h-screen w-full opacity-25'
+      class='pointer-events-none absolute start-0 top-0 z-0 h-screen w-full opacity-10'
       style={`background-image:linear-gradient(${highlightColor},transparent)`}
     >
     </div>
@@ -70,6 +70,12 @@ const {
 
     {/* Set highlight color */}
     <style define:vars={{ highlightColor }}>
+      /* 顶部强调色渐变：向下柔和淡出，避免视口底部出现硬边 */
+      #highlight-gradient {
+        opacity: 0.14;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+        mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+      }
       :global(.highlight) {
         --highlight-fg: color-mix(
           in srgb,

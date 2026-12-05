@@ -16,8 +16,10 @@ const toc = generateToc(headings)
 ---
 
 <toc-heading class={className} {...props}>
-  <div class='flex items-center justify-between mb-0 flex-shrink-0'>
-    <h2 class='font-medium'>TABLE OF CONTENTS</h2>
+  <div class='flex items-center justify-between mb-1 flex-shrink-0'>
+    <h2 class='text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground'>
+      Table of Contents
+    </h2>
   </div>
   <div class='toc-content-wrapper'>
     <ul class='mt-4'>
@@ -156,16 +158,24 @@ const toc = generateToc(headings)
 
   /* Custom scrollbar for TOC content */
   toc-heading .toc-content-wrapper::-webkit-scrollbar {
-    width: 5px;
+    width: 4px;
+  }
+
+  toc-heading .toc-content-wrapper::-webkit-scrollbar-track {
+    background: transparent;
   }
 
   toc-heading .toc-content-wrapper::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--muted-foreground) / 0.3);
+    background-color: hsl(var(--muted-foreground) / 0.18);
     border-radius: 999px;
+  }
+
+  toc-heading .toc-content-wrapper:hover::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.32);
   }
 
   toc-heading .toc-content-wrapper {
     scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.18) transparent;
   }
 </style>

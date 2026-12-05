@@ -96,7 +96,13 @@ const linkCount = backlinks.length + outgoingLinks.length
 
   .article-knowledge-content {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.9rem;
     padding: 0 0.9rem 0.9rem;
+  }
+
+  /* 窄屏下让关联列表跟随容器收缩，避免被外层 overflow 裁切 */
+  .article-knowledge-content > * {
+    min-width: 0;
   }
 </style>

@@ -55,7 +55,7 @@ const logoImage = logoImageModule ? await logoImageModule() : null
           config.header.menu.map((item) => (
             <a
               href={item.link}
-              class='w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3'
+              class='w-full flex-none grow py-2 text-right text-[0.9375rem] text-muted-foreground transition-colors duration-200 hover:text-foreground sm:w-fit sm:px-3.5'
               aria-label='Nav menu item'
               data-astro-prefetch={item.link.startsWith('#') ? 'false' : 'load'}
             >
@@ -72,7 +72,7 @@ const logoImage = logoImageModule ? await logoImageModule() : null
       <button
         aria-label='标签云'
         data-tagcloud-trigger
-        class='flex h-8 w-8 items-center justify-center rounded text-foreground transition-colors hover:bg-muted sm:group-[.not-top]:rounded-xl'
+        class='flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground'
       >
         <Icon class='size-5' name='hashtag' />
       </button>
@@ -80,7 +80,7 @@ const logoImage = logoImageModule ? await logoImageModule() : null
         aria-label='文件管理器'
         title='文件管理器'
         data-category-open
-        class='flex h-8 w-8 items-center justify-center rounded text-foreground transition-colors hover:bg-muted sm:group-[.not-top]:rounded-xl'
+        class='flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground'
       >
         <Icon class='size-5' name='package' />
       </button>
@@ -88,22 +88,22 @@ const logoImage = logoImageModule ? await logoImageModule() : null
         aria-label='知识图谱'
         title='知识图谱'
         data-graph-open
-        class='flex h-8 w-8 items-center justify-center rounded text-foreground transition-colors hover:bg-muted sm:group-[.not-top]:rounded-xl'
+        class='flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground'
       >
         <Icon class='size-5' name='earth' />
       </button>
       <button
         id='toggleDarkMode'
-        class='group/dark box-content size-5 rounded-md border p-1.5 transition-colors hover:bg-border sm:group-[.not-top]:rounded-xl'
+        class='group/dark box-content flex size-5 items-center justify-center rounded-lg p-1.5 text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground'
       >
         <span class='sr-only'>Dark Theme</span>
-        <Icon class='system size-5 group-hover/dark:text-primary' name='computer' />
-        <Icon class='light hidden size-5 group-hover/dark:text-primary' name='sun' />
-        <Icon class='dark hidden size-5 group-hover/dark:text-primary' name='moon' />
+        <Icon class='system size-5' name='computer' />
+        <Icon class='light hidden size-5' name='sun' />
+        <Icon class='dark hidden size-5' name='moon' />
       </button>
       <button
         id='toggleMenu'
-        class='rounded-md border p-1.5 transition-colors hover:bg-border sm:hidden sm:group-[.not-top]:rounded-xl'
+        class='rounded-lg p-1.5 text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground sm:hidden'
       >
         <span class='sr-only'>Menu</span>
         <Icon class='size-5' name='menu' />
@@ -171,25 +171,6 @@ const logoImage = logoImageModule ? await logoImageModule() : null
   }
 
   customElements.define('header-component', HeaderComponent)
-
-  // Avatar rotation only on homepage link hover in header
-  document.addEventListener('DOMContentLoaded', () => {
-    const headerAvatar = document.getElementById('header-avatar')
-    if (!headerAvatar) return
-
-    // Only listen to the homepage link (brand link)
-    const homeLink = document.querySelector('header-component a[href="/"]')
-    if (!homeLink) return
-
-    homeLink.addEventListener('mouseenter', () => {
-      headerAvatar.style.transform = 'rotate(360deg)'
-      headerAvatar.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)'
-    })
-
-    homeLink.addEventListener('mouseleave', () => {
-      headerAvatar.style.transform = 'rotate(0deg)'
-    })
-  })
 </script>
 
 <style>
@@ -203,16 +184,13 @@ const logoImage = logoImageModule ? await logoImageModule() : null
 
     &.not-top {
       --un-border-opacity: 1;
-      border-color: hsl(var(--border) / var(--un-border-opacity));
-      --un-bg-opacity: 1;
-      background-color: hsl(var(--background) / var(--un-bg-opacity));
+      border-color: hsl(var(--border) / 0.9);
+      background-color: hsl(var(--background) / 0.82);
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
       padding-left: 0.375rem;
       padding-right: 0.375rem;
-      box-shadow:
-        rgb(255, 255, 255) 0px 0px 0px 0px,
-        rgba(24, 24, 27, 0.08) 0px 0px 0px 1px,
-        rgba(39, 39, 42, 0.08) 0px 10px 15px -3px,
-        rgba(39, 39, 42, 0.08) 0px 4px 6px -4px;
+      box-shadow: var(--shadow-sm);
     }
     &[data-show='false']:not(.expanded) {
       transform: translateY(-5rem);
@@ -224,7 +202,7 @@ const logoImage = logoImageModule ? await logoImageModule() : null
     }
   }
   :global(.dark) header-component.not-top {
-    background-color: hsl(var(--muted) / var(--un-bg-opacity));
+    background-color: hsl(var(--muted) / 0.72);
   }
 
   /* header menu */

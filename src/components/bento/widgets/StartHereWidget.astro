@@ -43,30 +43,29 @@ const paths = [
 ---
 
 <BentoCard
-  class='col-span-1 row-span-3 md:row-span-2 md:col-span-2 lg:col-span-2 flex flex-col'
-  color='#8a7fb8'
+  class='col-span-1 row-span-4 md:row-span-2 md:col-span-2 lg:col-span-2 flex flex-col'
 >
-  <div class='flex h-full min-h-0 flex-col gap-2.5'>
+  <div class='flex h-full min-h-0 flex-col gap-3'>
     <div class='flex items-baseline justify-between gap-3'>
-      <h3 class='text-base font-bold'>从这里开始</h3>
+      <h3 class='text-base font-semibold'>从这里开始</h3>
       <span class='text-xs text-muted-foreground'>三条学习路径</span>
     </div>
 
     <ol class='grid min-h-0 flex-1 gap-2 overflow-y-auto sm:grid-cols-3'>
       {
         paths.map((path) => (
-          <li class='flex min-w-0 flex-col gap-1.5 rounded-2xl border border-border/50 bg-background/40 p-2.5'>
-            <div class='flex items-baseline gap-1.5'>
-              <span class='h-2 w-2 shrink-0 rounded-full' style={`background: ${path.accent}`} />
+          <li class='flex min-w-0 flex-col gap-1.5 rounded-xl border border-border/70 bg-muted/30 p-3'>
+            <div class='flex items-center gap-1.5'>
+              <span class='h-1.5 w-1.5 shrink-0 rounded-full' style={`background: ${path.accent}`} />
               <span class='truncate text-xs font-semibold'>{path.label}</span>
             </div>
-            <span class='text-[0.65rem] leading-none text-muted-foreground'>{path.hint}</span>
+            <span class='text-[0.6875rem] leading-none text-muted-foreground'>{path.hint}</span>
             <ul class='flex flex-col gap-1'>
               {path.steps.map((step) => (
                 <li class='min-w-0'>
                   <a
                     href={step.href}
-                    class='block truncate text-[0.7rem] leading-snug text-foreground/75 no-underline transition-colors hover:text-primary'
+                    class='block truncate text-xs leading-snug text-foreground/75 no-underline transition-colors hover:text-primary'
                   >
                     {step.title}
                   </a>

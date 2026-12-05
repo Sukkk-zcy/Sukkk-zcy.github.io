@@ -64,10 +64,23 @@ const categoryOf = (post: CollectionEntry<'blog'>) => {
   }
 
   .home-stream .entries {
-    margin-top: 1.5rem;
+    margin-top: 1.125rem;
   }
 
   .home-stream .entry-card:first-child {
     border-top: 0;
+  }
+
+  .home-stream .entry-card + .entry-card {
+    margin-top: 1.25rem;
+    padding-top: 1.375rem;
+  }
+
+  .home-stream .entry-excerpt {
+    margin-top: 0.75rem;
+  }
+
+  .home-stream .entry-meta {
+    margin-top: 0.875rem;
   }
 </style>

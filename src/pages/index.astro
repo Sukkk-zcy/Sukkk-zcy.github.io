@@ -3,7 +3,6 @@ import PageLayout from '@/layouts/BaseLayout.astro'
 import LatestPosts from '@/components/home/LatestPosts.astro'
 import config from '@/site-config'
 
-const directions = ['SDN', 'P4', '嵌入式', '开发工具']
 const connect = [
   { title: '关于我', link: '/about' },
   { title: 'RSS', link: '/rss.xml' },
@@ -30,7 +29,6 @@ const connect = [
         </button>
       </div>
       <p class='bio'>{config.description}。</p>
-      <p class='mono-note'>{directions.join(' · ')}</p>
     </section>
 
     <div class='divider'></div>
@@ -137,14 +135,6 @@ const connect = [
     max-width: 30em;
     font-size: 1.125rem;
     line-height: 2;
-  }
-
-  .mono-note {
-    color: hsl(var(--muted-foreground));
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.12em;
-    opacity: 0.78;
   }
 
   .home-connect {

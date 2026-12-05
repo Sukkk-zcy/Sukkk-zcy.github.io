@@ -52,7 +52,7 @@ const archiveGroups = allPostsByYear.map(([year, posts]) => {
 
 const meta = {
   description: '沿着时间线浏览所有文章与创作记录',
-  title: '时光机'
+  title: '归档'
 }
 ---
 
@@ -61,7 +61,7 @@ const meta = {
     <KnowledgeIndexHero
       icon='time'
       eyebrow='Writing history'
-      title='时光机'
+      title='归档'
       description='沿着时间回看文字留下的轨迹，每一次记录都连接着当时的思考。'
       stats={[
         { label: '文章', value: allPosts.length },
@@ -178,7 +178,7 @@ const meta = {
               class='archive-rocket-wrapper'
               data-archive-rocket
               data-archive-jump
-              title='乘时光机返回概览'
+              title='返回概览'
               aria-label='返回概览'
             >
               <span class='archive-rocket' aria-hidden='true'>
@@ -305,7 +305,7 @@ const meta = {
       ) : (
         <div class='archive-empty'>
           <span>○</span>
-          <strong>时光机尚未启动</strong>
+          <strong>时间线尚未启动</strong>
           <p>发布文章后，时间线会在这里出现。</p>
         </div>
       )

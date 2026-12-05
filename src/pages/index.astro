@@ -144,8 +144,10 @@ if (!images[imagePath])
     {/* Content Section - Bento Grid */}
     <div id='content' class='animate w-full px-4 pt-8 md:pt-16 pb-12 max-w-6xl mx-auto'>
       <BentoGrid>
-        <ProfileWidget />
+        {/* 读者优先：先给“从这里开始”的三条学习路径，再放与首屏 Hero
+            重复的个人介绍卡片。 */}
         <StartHereWidget />
+        <ProfileWidget />
         <ProjectWidget />
         <SkillsWidget />
         <GithubWidget />

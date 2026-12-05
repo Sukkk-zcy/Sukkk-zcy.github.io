@@ -72,10 +72,21 @@ const KNOWN_ACRONYMS: Record<string, string> = {
   ai: 'AI'
 }
 
+// 目录名保持英文（URL 稳定、跨平台安全），展示层统一映射为中文。
+// 这样分类与标签在界面上是同一套中文命名，避免 “Embedded / Devtools”
+// 与中文标签混排。
+const CATEGORY_LABELS: Record<string, string> = {
+  sdn: 'SDN',
+  p4: 'P4',
+  embedded: '嵌入式',
+  devtools: '开发工具'
+}
+
 export function getCategoryLabel(category: string): string {
   // Check if the entire category is a known acronym
   const lower = category.toLowerCase()
   if (KNOWN_ACRONYMS[lower]) return KNOWN_ACRONYMS[lower]
+  if (CATEGORY_LABELS[lower]) return CATEGORY_LABELS[lower]
 
   return category
     .split(/[-_]/g)

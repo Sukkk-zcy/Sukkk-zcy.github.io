@@ -1,181 +1,193 @@
 ---
-import type { ImageMetadata } from 'astro'
-import { Image } from 'astro:assets'
-
 import { Quote } from 'astro-pure/advanced'
 import { Icon } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
-
-import BentoGrid from '@/components/bento/BentoGrid.astro'
-import ProfileWidget from '@/components/bento/widgets/ProfileWidget.astro'
-import GithubWidget from '@/components/bento/widgets/GithubWidget.astro'
-import ProjectWidget from '@/components/bento/widgets/ProjectWidget.astro'
-import SkillsWidget from '@/components/bento/widgets/SkillsWidget.astro'
-import StartHereWidget from '@/components/bento/widgets/StartHereWidget.astro'
-import LinksWidget from '@/components/bento/widgets/LinksWidget.astro'
-
+import LatestPosts from '@/components/home/LatestPosts.astro'
 import config from '@/site-config'
-
-const imagePath = config.logo.src
-const images = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/*.{jpeg,jpg,png,gif,avif,webp}'
-)
-if (!images[imagePath])
-  throw new Error(
-    `"${imagePath}" does not exist in glob: "src/assets/*.{jpeg,jpg,png,gif,avif,webp}"`
-  )
 ---
 
 <PageLayout meta={{ title: 'Home' }} highlightColor='#B19CD9'>
-  <main class='flex w-full flex-col items-center relative -mt-16' data-page='home'>
-    {/* Profile Section - Full Screen Hero */}
+  <main class='home-page flex w-full flex-col items-center' data-page='home'>
+    {/* 首屏：极简文字，不加头像与大面积装饰，整体高度约 60vh（含顶栏） */}
     <section
-      class='flex min-h-[calc(76svh-4rem)] w-full flex-col items-center justify-center relative overflow-hidden'
-      id='profile-hero'
+      id='home-hero'
+      class='home-hero flex w-full items-center justify-center'
+      aria-labelledby='home-title'
     >
-      <div class='relative z-10 flex flex-col items-center gap-y-5 max-w-2xl mx-auto px-4'>
-        {/* Avatar */}
-        <div class='relative'>
-          <Image
-            id='home-avatar'
-            src={images[imagePath]()}
-            alt={config.logo.alt || 'Profile'}
-            class='rounded-full border border-foreground/10 shadow-sm'
-            style='width: 104px; height: 104px; object-fit: cover;'
-            width={104}
-            height={104}
-            loading='eager'
-            fetchpriority='high'
-          />
-        </div>
-
-        {/* Title */}
-        <h1 class='text-4xl sm:text-5xl font-semibold tracking-[-0.02em] text-center'>
-          {config.title}
+      <div class='home-hero__inner flex flex-col items-center text-center'>
+        <h1 id='home-title' class='home-hero__title'>
+          {config.title}<span class='home-hero__dot' aria-hidden='true'>.</span>
         </h1>
 
-        {/* Description */}
-        <p
-          class='text-base sm:text-lg text-muted-foreground font-normal text-center max-w-md leading-relaxed'
-        >
-          {config.description}
-        </p>
+        <p class='home-hero__description'>{config.description}</p>
 
-        {/* Navigation Buttons */}
-        <div class='flex flex-wrap justify-center gap-2.5 mt-1'>
-          <a
-            href='/blog'
-            class='home-nav-btn px-5 py-2 text-sm rounded-full border border-border/80 bg-background/60 text-muted-foreground backdrop-blur-sm transition-colors duration-200 hover:border-foreground/25 hover:text-foreground'
-          >
-            博客
-          </a>
-          <a
-            href='/categories'
-            class='home-nav-btn px-5 py-2 text-sm rounded-full border border-border/80 bg-background/60 text-muted-foreground backdrop-blur-sm transition-colors duration-200 hover:border-foreground/25 hover:text-foreground'
-          >
-            分类
-          </a>
-          <a
-            href='/about'
-            class='home-nav-btn px-5 py-2 text-sm rounded-full border border-border/80 bg-background/60 text-muted-foreground backdrop-blur-sm transition-colors duration-200 hover:border-foreground/25 hover:text-foreground'
-          >
-            关于
-          </a>
-        </div>
+        <nav class='home-hero__nav' aria-label='主要入口'>
+          <a class='home-btn home-btn--primary' href='/blog' data-astro-prefetch>博客</a>
+          <a class='home-btn' href='/categories' data-astro-prefetch>分类</a>
+          <a class='home-btn' href='/about' data-astro-prefetch>关于</a>
+        </nav>
 
-        {/* Social Icons */}
-        <div class='flex items-center justify-center gap-x-3 mt-2'>
+        <div class='home-hero__social'>
           <a
             href='https://github.com/Sukkk-zcy'
             target='_blank'
             rel='noopener noreferrer'
-            class='flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground'
             aria-label='GitHub'
           >
             <Icon name='github' class='size-5' />
           </a>
+          <a href='mailto:sukkkzcy@gmail.com' aria-label='邮件'>
+            <Icon name='email' class='size-5' />
+          </a>
         </div>
       </div>
-
-      {/* Scroll indicator at bottom */}
-      <a
-        href='#content'
-        class='scroll-indicator absolute bottom-10 left-1/2 -translate-x-1/2 flex size-9 items-center justify-center rounded-full text-muted-foreground/70 transition-colors duration-200 hover:text-foreground'
-        aria-label='向下滚动'
-      >
-        <svg
-          width='20'
-          height='20'
-          viewBox='0 0 24 24'
-          fill='none'
-          stroke='currentColor'
-          stroke-width='1.8'
-          stroke-linecap='round'
-          stroke-linejoin='round'
-          aria-hidden='true'
-        >
-          <path d='M6 9l6 6 6-6'></path>
-        </svg>
-      </a>
     </section>
 
-    {/* Content Section - Bento Grid */}
-    <div id='content' class='animate w-full px-4 pt-4 md:pt-10 pb-12 max-w-6xl mx-auto'>
-      <BentoGrid>
-        {/* 读者优先：先给“从这里开始”的三条学习路径，再放与首屏 Hero
-            重复的个人介绍卡片。 */}
-        <StartHereWidget />
-        <ProfileWidget />
-        <ProjectWidget />
-        <SkillsWidget />
-        <GithubWidget />
-        <LinksWidget />
-      </BentoGrid>
-    </div>
-    <Quote class='mt-8 mb-8' />
+    <LatestPosts />
+
+    <Quote class='home-quote' />
   </main>
 </PageLayout>
 
 <style>
-  /* 首屏与内容区各做一次轻量入场，统一使用 token 中的时长与缓动 */
-  #profile-hero > div,
-  .scroll-indicator {
-    animation: hero-fade-in var(--duration-slow) var(--ease-out) both;
+  .home-page {
+    padding-bottom: 2.5rem;
   }
 
-  #profile-hero > div {
-    animation-delay: 40ms;
+  /* 顶栏高度（2rem）加下边距（3rem）约 5rem，扣掉后整块首屏约 60vh */
+  .home-hero {
+    min-height: calc(60vh - 5rem);
+    min-height: calc(60svh - 5rem);
+    padding: clamp(2rem, 6vh, 3.5rem) 1rem;
   }
 
-  .scroll-indicator {
-    animation-delay: 180ms;
+  .home-hero__inner {
+    width: min(100%, 40rem);
+    gap: clamp(1rem, 2.2vh, 1.5rem);
+    animation: home-rise var(--duration-slow) var(--ease-out) 40ms both;
   }
 
-  #content {
-    scroll-margin-top: 2rem;
-    opacity: 0;
-    animation: hero-fade-in calc(var(--duration-slow) * 1.6) var(--ease-out) 120ms forwards;
+  .home-hero__title {
+    margin: 0;
+    font-size: clamp(3.25rem, 9vw, 5.5rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    text-wrap: balance;
   }
 
-  @keyframes hero-fade-in {
+  .home-hero__dot {
+    color: hsl(var(--primary));
+  }
+
+  .home-hero__description {
+    max-width: 30rem;
+    margin: 0;
+    color: hsl(var(--muted-foreground));
+    font-size: clamp(1rem, 2.2vw, 1.125rem);
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .home-hero__nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 0.35rem;
+  }
+
+  .home-btn {
+    display: inline-flex;
+    min-width: 6.5rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 1.35rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 999px;
+    color: hsl(var(--foreground));
+    background: hsl(var(--background) / 0.55);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      background var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .home-btn:hover {
+    border-color: hsl(var(--foreground) / 0.28);
+    color: hsl(var(--foreground));
+    background: hsl(var(--muted) / 0.75);
+  }
+
+  .home-btn--primary {
+    border-color: transparent;
+    color: hsl(var(--background));
+    background: hsl(var(--foreground));
+  }
+
+  .home-btn--primary:hover {
+    color: hsl(var(--background));
+    background: hsl(var(--foreground) / 0.86);
+  }
+
+  .home-hero__social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+  }
+
+  .home-hero__social a {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border-radius: 999px;
+    color: hsl(var(--muted-foreground));
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      background var(--duration-base) var(--ease-standard);
+  }
+
+  .home-hero__social a:hover {
+    color: hsl(var(--foreground));
+    background: hsl(var(--muted));
+  }
+
+  .home-quote {
+    margin-top: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  @media (max-width: 480px) {
+    .home-hero {
+      padding-block: 2rem;
+    }
+
+    .home-btn {
+      min-width: 5.5rem;
+      padding-inline: 1.1rem;
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-hero__inner {
+      animation: none;
+    }
+  }
+
+  @keyframes home-rise {
     from {
       opacity: 0;
       transform: translateY(12px);
     }
     to {
       opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    #profile-hero > div,
-    .scroll-indicator {
-      animation: none;
-    }
-    #content {
-      opacity: 1;
-      animation: none;
+      transform: none;
     }
   }
 </style>

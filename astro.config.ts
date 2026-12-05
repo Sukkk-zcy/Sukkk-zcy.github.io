@@ -62,12 +62,14 @@ export default defineConfig({
 
   // [Redirects]
   // 标签收敛后，旧的“分类同名标签”地址仍可能被外部收藏或搜索结果引用。
-  // 静态构建会为每个条目生成一个 meta refresh 页面，指向对应的分类目录。
+  // 只保留历史上真实出现过的写法（front matter 与站内链接中的原始大小写）。
+  // Windows 文件系统大小写不敏感，同时写大小写两组键会被折叠成同一个目录，
+  // 而 GitHub Pages 按路径大小写精确匹配，因此不能覆盖 /tags/sdn、/tags/p4。
+  // 静态托管只能为每个条目生成一个 meta refresh 页面（不是 HTTP 301），
+  // 由浏览器跳转到对应的分类目录。
   redirects: {
     '/tags/SDN': '/categories/SDN',
-    '/tags/sdn': '/categories/SDN',
     '/tags/P4': '/categories/P4',
-    '/tags/p4': '/categories/P4',
     '/tags/开发工具': '/categories/Devtools'
   },
   // Local (standalone)

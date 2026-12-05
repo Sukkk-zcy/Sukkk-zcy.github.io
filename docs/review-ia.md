@@ -10,7 +10,7 @@
 本次已在分支上落地以下结构性改动（不动样式）：
 
 1. 顶层导航 6 → 5，移除与页头标签云按钮重复的「标签」项，「时光机」更名为「归档」。
-2. 标签词表收敛：删除与分类同名的 `SDN`、`P4`、`开发工具` 三个标签（共 16 次引用，占原标签引用的 39%），旧地址 301 到对应分类。
+2. 标签词表收敛：删除与分类同名的 `SDN`、`P4`、`开发工具` 三个标签（共 16 次引用，占原标签引用的 39%），旧地址以 meta refresh 静态重定向到对应分类。
 3. 为 Embedded、Devtools 补齐系列元数据，系列覆盖文章 10 → 17 篇。
 4. 首页 bento 顺序调整：「从这里开始」提到个人介绍卡之前，减少首屏之后的重复自我介绍。
 5. 分类展示名统一为中文（`Embedded → 嵌入式`、`Devtools → 开发工具`），URL 保持不变。
@@ -148,7 +148,7 @@ Schema（`src/content.config.ts`）支持：`title`、`description`、`publishDa
 
 `/categories` 页面自己写明「目录负责稳定归档，标签负责跨目录连接」，但改动前 39% 的标签引用是分类名本身，标签图谱里 3 个节点与分类完全重合。
 
-处理：删除同名标签并做 301 重定向；保留真正跨目录的概念标签（ESP32、WSL2、OpenFlow、Mininet、网络安全、机器学习、Blinker、固件烧录、图床、硬件、入门、终端、P4Runtime）。
+处理：删除同名标签并做 meta refresh 静态重定向；保留真正跨目录的概念标签（ESP32、WSL2、OpenFlow、Mininet、网络安全、机器学习、Blinker、固件烧录、图床、硬件、入门、终端、P4Runtime）。
 
 ### 4.3 搜索存在两套，且都不可用（P1）
 
@@ -203,15 +203,15 @@ Schema（`src/content.config.ts`）支持：`title`、`description`、`publishDa
 
 补偿：Nushell 文章改用 `终端`，P4-03 改用 `P4Runtime`（该文主题即 P4Runtime 控制平面）。
 
-`astro.config.ts` 增加静态重定向：
+`astro.config.ts` 增加 meta refresh 静态重定向（不是 HTTP 301；Windows 文件系统大小写不敏感，写入大小写两组键会被折叠成同一目录，因此只保留历史实际使用的原始大小写）：
 
 | 旧地址 | 新地址 |
 | --- | --- |
-| `/tags/SDN`、`/tags/sdn` | `/categories/SDN` |
-| `/tags/P4`、`/tags/p4` | `/categories/P4` |
+| `/tags/SDN` | `/categories/SDN` |
+| `/tags/P4` | `/categories/P4` |
 | `/tags/开发工具` | `/categories/Devtools` |
 
-构建实测生成 5 个 meta refresh 页面，且已从 sitemap 中排除。
+构建实测在 Windows 产物中生成 3 个重定向目录（`SDN`、`P4`、`开发工具`），且已从 sitemap 中排除。
 
 ### 5.3 系列补齐
 
@@ -250,7 +250,7 @@ Schema（`src/content.config.ts`）支持：`title`、`description`、`publishDa
 - `npm run sync` + `npm run check`：180 个文件，0 errors / 0 warnings / 0 hints。
 - `npm test`：22 项针对性测试全部通过。
 - `npm run test:render`：构建 73 页，76 个 HTML、4252 处站内链接/资源引用全部有效；20 篇文章渲染结构对比通过。
-- 标签路由：构建后剩 13 个标签页；5 个旧标签重定向页生成，sitemap 已排除。
+- 标签路由：构建后剩 13 个标签页；Windows 产物中生成 3 个旧标签 meta refresh 重定向目录，sitemap 已排除。
 - 未执行：部署、推送到远端、合并 main。
 
 ## 八、遗留项

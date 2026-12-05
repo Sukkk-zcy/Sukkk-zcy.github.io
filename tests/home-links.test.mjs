@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 const root = new URL('../', import.meta.url)
 const read = (name) => fs.readFileSync(new URL(name, root), 'utf8')
@@ -27,11 +27,9 @@ test('项目卡片指向本人的公开代码仓库而非不存在的作品集',
   assert.match(widget, /GitHub Projects/)
 })
 
-test('首页引用的 bento 组件文件均存在', () => {
+test('首页使用最新文章组件，且不再引用 bento 网格', () => {
   const home = read('src/pages/index.astro')
-  const imports = [...home.matchAll(/from ['"]@\/components\/bento\/([^'"]+)['"]/g)]
-  assert.ok(imports.length > 0)
-  for (const [, name] of imports) {
-    assert.ok(fs.existsSync(fileURLToPath(new URL(`src/components/bento/${name}`, root))))
-  }
+  assert.doesNotMatch(home, /@\/components\/bento\//)
+  assert.match(home, /import LatestPosts from ['"]@\/components\/home\/LatestPosts\.astro['"]/)
+  assert.ok(fs.existsSync(fileURLToPath(new URL('src/components/home/LatestPosts.astro', root))))
 })

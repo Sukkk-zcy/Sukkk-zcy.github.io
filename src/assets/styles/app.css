@@ -626,13 +626,10 @@ body .prose thead th {
 }
 
 /* 浮层：统一成纸张感，收小圆角、去掉厚重的塑料阴影 */
-.tagcloud-modal,
-.category-browser {
+.tagcloud-modal {
   border-radius: var(--radius-lg) !important;
 }
 
-.graph-dialog-header,
-.window-title,
 .tagcloud-title {
   letter-spacing: 0.01em;
 }

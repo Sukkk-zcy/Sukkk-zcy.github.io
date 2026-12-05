@@ -189,14 +189,7 @@ test('构建后全部 HTML 的站内链接、锚点与本地资源有效', () =>
       }
       if (url.hash && resolved.endsWith('.html')) {
         const id = decodeURIComponent(url.hash.slice(1))
-        // KnowledgeGraph.astro intercepts this application route to open a
-        // dialog; it is not an ordinary document fragment.
         const targetPage = documentAt(resolved)
-        if (
-          id.startsWith('knowledge-graph') &&
-          targetPage.querySelector('[data-knowledge-graph-dialog]')
-        )
-          continue
         if (id && !targetPage.querySelectorAll('[id]').some((node) => node.id === id)) {
           errors.add(`${file}: ${raw}（锚点不存在）`)
         }

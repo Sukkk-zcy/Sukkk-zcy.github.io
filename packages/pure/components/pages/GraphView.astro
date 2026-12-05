@@ -27,16 +27,6 @@ const isDocs = currentSlug?.startsWith('docs/') ?? false
     </div>
     <div class='graph-view-actions'>
       <span class='graph-view-stats' data-graph-stats>准备中</span>
-      <a
-        href={`#knowledge-graph${currentSlug ? `?focus=${encodeURIComponent(currentSlug)}` : ''}`}
-        data-graph-open
-        data-astro-prefetch='false'
-      >
-        全局图谱
-        <svg viewBox='0 0 24 24' aria-hidden='true'>
-          <path d='m9 18 6-6-6-6'></path>
-        </svg>
-      </a>
     </div>
   </header>
 
@@ -98,7 +88,6 @@ const isDocs = currentSlug?.startsWith('docs/') ?? false
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 0.55rem;
   }
 
   .graph-view-stats {
@@ -113,7 +102,6 @@ const isDocs = currentSlug?.startsWith('docs/') ?? false
     text-transform: none !important;
   }
 
-  .graph-view-actions a,
   .graph-view-footer button {
     display: inline-flex;
     align-items: center;
@@ -126,19 +114,8 @@ const isDocs = currentSlug?.startsWith('docs/') ?? false
     font-size: 0.7rem;
   }
 
-  .graph-view-actions a:hover,
   .graph-view-footer button:hover {
     text-decoration: underline;
-  }
-
-  .graph-view-actions svg {
-    width: 0.9rem;
-    height: 0.9rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 2;
   }
 
   .graph-canvas {
@@ -188,7 +165,6 @@ const isDocs = currentSlug?.startsWith('docs/') ?? false
 
     .graph-view-actions {
       width: 100%;
-      justify-content: space-between;
     }
 
     .graph-view-footer {

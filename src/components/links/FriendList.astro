@@ -39,7 +39,7 @@ const fallbackAvatar = '/favicon/avatar-fallback.svg'
 ---
 
 {title && <h2 id={friendList.id_name}>{title}</h2>}
-<div class='grid gap-4 sm:grid-cols-2 lg:grid-cols-3' {...props}>
+<div class='friend-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3' {...props}>
   {
     friendList.link_list.length > 0 ? (
       friendList.link_list.map((frd: Friend, index) => {
@@ -303,3 +303,63 @@ const fallbackAvatar = '/favicon/avatar-fallback.svg'
   initFriendLinks()
   document.addEventListener('astro:page-load', initFriendLinks)
 </script>
+
+<style>
+  /* 友链退回成两列文本行：没有卡片、没有背景水印，只用细分隔线 */
+  .friend-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0 2rem !important;
+    margin-top: 0.75rem;
+  }
+
+  .friend-card {
+    padding: 0.6rem 0 !important;
+    border: 0 !important;
+    border-top: 1px solid hsl(var(--border) / 0.6);
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+
+  .friend-card img[alt='avatar bg'] {
+    display: none;
+  }
+
+  .friend-card::after {
+    display: none;
+  }
+
+  .friend-card:hover {
+    transform: none;
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none;
+  }
+
+  .friend-card .h-12 {
+    width: 2rem !important;
+    height: 2rem !important;
+    min-width: 2rem !important;
+  }
+
+  .friend-card p:first-child {
+    font-size: 0.9375rem !important;
+    font-weight: 500 !important;
+    color: hsl(var(--foreground));
+  }
+
+  .friend-card p + p {
+    font-size: 0.75rem !important;
+    line-height: 1.7 !important;
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  .friend-card:hover p:first-child {
+    color: hsl(var(--primary));
+  }
+
+  @media (max-width: 640px) {
+    .friend-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>

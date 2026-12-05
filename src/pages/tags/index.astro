@@ -1,8 +1,6 @@
 ---
 import { getBlogCollection, getUniqueTagsWithCount } from 'astro-pure/server'
-import { Icon } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import KnowledgeIndexHero from '@/components/KnowledgeIndexHero.astro'
 import GlobalTagGraph from '@/components/tags/GlobalTagGraph.astro'
 
 const allPosts = await getBlogCollection()
@@ -11,7 +9,6 @@ const allTags = getUniqueTagsWithCount(allPosts).sort(
     countB - countA || tagA.localeCompare(tagB, undefined, { sensitivity: 'base' })
 )
 const totalTagUses = allTags.reduce((total, [, count]) => total + count, 0)
-const maxTagCount = Math.max(...allTags.map(([, count]) => count), 1)
 const tagLinkCounts = new Map<string, number>()
 
 allPosts.forEach((post) => {
@@ -38,91 +35,67 @@ const meta = {
 ---
 
 <PageLayout {meta}>
-  <main class='tags-page mt-6 lg:mt-10'>
-    <KnowledgeIndexHero
-      icon='hashtag'
-      eyebrow='Topic index'
-      title='标签'
-      description='沿着主题浏览文章，并发现跨目录重复出现的概念与联系。'
-      stats={[
-        { label: '标签', value: allTags.length },
-        { label: '文章', value: allPosts.length },
-        { label: '标签引用', value: totalTagUses }
-      ]}
-      statsLabel='标签统计'
-      symbol='#'
-    />
+  <main class='tags-page'>
+    <header class='page-head'>
+      <span class='mono-label'>Topic index</span>
+      <h1 class='page-title'>标签</h1>
+      <p class='page-lead'>沿着主题浏览文章，并发现跨目录重复出现的概念与联系。</p>
+      <p class='page-stats'>
+        {allTags.length} 个标签 · {totalTagUses} 次引用 · {allPosts.length} 篇文章
+      </p>
+    </header>
 
-    <GlobalTagGraph nodes={graphNodes} links={graphLinks} />
+    <div class='divider'></div>
 
-    <section id='content' class='tag-browser animate' aria-labelledby='tag-browser-title'>
+    <section class='graph-panel' aria-label='标签关系图谱'>
+      <h2 class='section-title'>Tag graph</h2>
+      <GlobalTagGraph nodes={graphNodes} links={graphLinks} />
+    </section>
+
+    <div class='divider'></div>
+
+    <section class='tag-browser' aria-labelledby='tag-browser-title'>
       {
         allTags.length > 0 ? (
           <>
             <div class='tag-toolbar'>
-              <div>
-                <h2 id='tag-browser-title'>Explore topics</h2>
-                <p>
-                  <span data-visible-count>{allTags.length}</span> tags, ordered by activity
-                </p>
-              </div>
+              <h2 id='tag-browser-title' class='section-title'>
+                Explore topics
+              </h2>
 
               <label class='tag-search'>
-                <Icon name='search' class='size-5' />
                 <span class='sr-only'>Search tags</span>
-                <input
-                  type='search'
-                  placeholder='Search tags...'
-                  autocomplete='off'
-                  data-tag-search
-                />
+                <input type='search' placeholder='搜索标签' autocomplete='off' data-tag-search />
                 <kbd>/</kbd>
               </label>
             </div>
 
-            <ul class='tag-grid' data-tag-grid>
+            <p class='tag-count'>
+              <span data-visible-count>{allTags.length}</span> 个标签，按活跃度排序
+            </p>
+
+            <ul class='tag-list' data-tag-grid>
               {allTags.map(([tag, count], index) => (
                 <li data-tag-item data-tag-name={tag.toLocaleLowerCase()}>
                   <a
-                    class='tag-card'
                     href={`/tags/${encodeURIComponent(tag)}`}
                     data-astro-prefetch
-                    style={`--tag-strength:${Math.max(count / maxTagCount, 0.08)}`}
                     aria-label={`${tag}, ${count} ${count === 1 ? 'post' : 'posts'}`}
                   >
-                    <span class='tag-card__index'>{String(index + 1).padStart(2, '0')}</span>
-                    <span class='tag-card__main'>
-                      <span class='tag-card__name'>
-                        <span aria-hidden='true'>#</span>
-                        {tag}
-                      </span>
-                      <span class='tag-card__meta'>
-                        {count} {count === 1 ? 'post' : 'posts'}
-                      </span>
-                    </span>
-                    <span class='tag-card__arrow' aria-hidden='true'>
-                      ↗
-                    </span>
-                    <span class='tag-card__meter' aria-hidden='true'>
-                      <span />
-                    </span>
+                    <span class='tag-list__index'>{String(index + 1).padStart(2, '0')}</span>
+                    <span class='tag-list__name'>#{tag}</span>
+                    <span class='tag-list__count'>{count}</span>
                   </a>
                 </li>
               ))}
             </ul>
 
-            <div class='tag-empty' data-tag-empty hidden>
-              <span class='tag-empty__icon'>#</span>
-              <strong>No matching tags</strong>
-              <p>Try another keyword.</p>
-            </div>
+            <p class='empty-state' data-tag-empty hidden>
+              没有匹配的标签，换个关键词试试。
+            </p>
           </>
         ) : (
-          <div class='tag-empty'>
-            <span class='tag-empty__icon'>#</span>
-            <strong>No tags yet</strong>
-            <p>Published posts with tags will appear here.</p>
-          </div>
+          <p class='empty-state'>还没有标签，发布带标签的文章后会出现。</p>
         )
       }
     </section>
@@ -176,225 +149,140 @@ const meta = {
   </script>
 
   <style>
-    .tag-browser {
-      margin-top: 2.75rem;
+    .page-title {
+      margin-top: 0.5rem;
+    }
+
+    .page-stats {
+      margin-top: 0.75rem;
+      color: hsl(var(--muted-foreground));
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
+    .graph-panel :global(.tag-graph) {
+      margin-top: 0.75rem;
     }
 
     .tag-toolbar {
       display: flex;
-      align-items: end;
+      align-items: flex-end;
       justify-content: space-between;
       gap: 1.5rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .tag-toolbar h2 {
-      margin: 0;
-      font-size: 1.3rem;
-      font-weight: 600;
-    }
-
-    .tag-toolbar p {
-      margin: 0.25rem 0 0;
-      color: hsl(var(--muted-foreground));
-      font-size: 0.8rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid hsl(var(--border) / 0.9);
     }
 
     .tag-search {
-      display: flex;
-      width: min(100%, 18rem);
+      display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
-      padding: 0.65rem 0.75rem;
-      border: 1px solid hsl(var(--border));
-      border-radius: 0.9rem;
-      background: hsl(var(--background) / 0.8);
+      gap: 0.5rem;
       color: hsl(var(--muted-foreground));
-      transition:
-        border-color 180ms ease,
-        box-shadow 180ms ease;
-    }
-
-    .tag-search:focus-within {
-      border-color: hsl(var(--primary) / 0.7);
-      box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12);
+      font-family: var(--font-mono);
     }
 
     .tag-search input {
-      min-width: 0;
-      flex: 1;
+      width: 13rem;
+      padding: 0.3rem 0;
       border: 0;
-      outline: 0;
-      background: transparent;
+      border-bottom: 1px solid hsl(var(--border));
       color: hsl(var(--foreground));
-      font-size: 0.875rem;
+      background: transparent;
+      font: inherit;
+      font-size: 0.6875rem;
+      letter-spacing: 0.04em;
+      outline: none;
+    }
+
+    .tag-search input::placeholder {
+      color: hsl(var(--muted-foreground) / 0.6);
+    }
+
+    .tag-search input:focus {
+      border-bottom-color: hsl(var(--primary));
     }
 
     .tag-search kbd {
-      padding: 0.08rem 0.38rem;
+      padding: 1px 6px;
       border: 1px solid hsl(var(--border));
-      border-radius: 0.35rem;
-      background: hsl(var(--muted));
-      font-size: 0.7rem;
-      font-family: inherit;
+      border-radius: var(--radius-sm);
+      font-size: 0.5625rem;
     }
 
-    .tag-grid {
+    .tag-count {
+      margin-top: 0.75rem;
+      color: hsl(var(--muted-foreground));
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.08em;
+      opacity: 0.65;
+    }
+
+    .tag-list {
       display: grid;
-      grid-template-columns: repeat(1, minmax(0, 1fr));
-      gap: 0.8rem;
-      margin: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 2rem;
+      margin: 1.25rem 0 0;
       padding: 0;
       list-style: none;
     }
 
-    .tag-card {
-      position: relative;
+    .tag-list li {
+      border-top: 1px solid hsl(var(--border) / 0.6);
+    }
+
+    .tag-list a {
       display: flex;
-      min-height: 7rem;
-      align-items: flex-start;
-      gap: 0.85rem;
-      overflow: hidden;
-      padding: 1.15rem;
-      border: 1px solid hsl(var(--border));
-      border-radius: 1.2rem;
-      background: hsl(var(--background));
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0.5rem 0;
       color: hsl(var(--foreground));
-      text-decoration: none;
-      transition:
-        transform 180ms ease,
-        border-color 180ms ease,
-        box-shadow 180ms ease;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
     }
 
-    .tag-card:hover {
-      border-color: hsl(var(--primary) / 0.55);
-      color: hsl(var(--foreground));
-      box-shadow: 0 12px 30px hsl(var(--foreground) / 0.06);
-      transform: translateY(-3px);
+    .tag-list a:hover {
+      color: hsl(var(--primary));
     }
 
-    .tag-card__index {
-      color: hsl(var(--muted-foreground) / 0.55);
-      font-size: 0.68rem;
-      font-variant-numeric: tabular-nums;
+    .tag-list__index {
+      color: hsl(var(--muted-foreground) / 0.5);
+      font-size: 0.5625rem;
+      letter-spacing: 0.08em;
     }
 
-    .tag-card__main {
-      display: flex;
-      min-width: 0;
+    .tag-list__name {
       flex: 1;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .tag-card__name {
       overflow: hidden;
-      font-size: 1.1rem;
-      font-weight: 600;
-      letter-spacing: -0.025em;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .tag-card__name > span {
-      margin-right: 0.12em;
-      color: hsl(var(--primary));
-    }
-
-    .tag-card__meta {
+    .tag-list__count {
       color: hsl(var(--muted-foreground));
-      font-size: 0.75rem;
+      font-size: 0.625rem;
     }
 
-    .tag-card__arrow {
-      color: hsl(var(--muted-foreground));
-      transition:
-        color 180ms ease,
-        transform 180ms ease;
+    [data-tag-empty] {
+      margin-top: 1.5rem;
     }
 
-    .tag-card:hover .tag-card__arrow {
-      color: hsl(var(--primary));
-      transform: translate(2px, -2px);
-    }
-
-    .tag-card__meter {
-      position: absolute;
-      right: 1.15rem;
-      bottom: 1rem;
-      left: 1.15rem;
-      height: 2px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: hsl(var(--muted));
-    }
-
-    .tag-card__meter span {
-      display: block;
-      width: calc(var(--tag-strength) * 100%);
-      height: 100%;
-      border-radius: inherit;
-      background: hsl(var(--primary) / 0.7);
-      transition: width 300ms ease;
-    }
-
-    .tag-empty {
-      padding: 4rem 1rem;
-      border: 1px dashed hsl(var(--border));
-      border-radius: 1.25rem;
-      color: hsl(var(--muted-foreground));
-      text-align: center;
-    }
-
-    .tag-empty__icon {
-      display: block;
-      margin-bottom: 0.4rem;
-      color: hsl(var(--primary) / 0.65);
-      font-size: 2.5rem;
-      font-weight: 650;
-    }
-
-    .tag-empty strong {
-      color: hsl(var(--foreground));
-    }
-
-    .tag-empty p {
-      margin: 0.25rem 0 0;
-      font-size: 0.85rem;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    @media (min-width: 640px) {
-      .tag-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    @media (max-width: 640px) {
+      .tag-list {
+        grid-template-columns: 1fr;
       }
-    }
 
-    @media (min-width: 1024px) {
-      .tag-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 639px) {
       .tag-toolbar {
-        align-items: stretch;
         flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
       }
 
-      .tag-search {
+      .tag-search input {
         width: 100%;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .tag-card,
-      .tag-card__arrow {
-        transition: none;
       }
     }
   </style>

@@ -1,8 +1,7 @@
 ---
-import { Button, CardList } from 'astro-pure/user'
-import { cn } from 'astro-pure/utils'
+import { CardList } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import { integ, terms } from '@/site-config'
+import { terms } from '@/site-config'
 
 const meta = {
   title: 'Site policy',
@@ -11,17 +10,40 @@ const meta = {
 ---
 
 <PageLayout {meta}>
-  <Button title='Back' href='/' variant='back' />
-  <main class='mt-6 lg:mt-10'>
-    <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>Site Policy</h1>
-    </div>
+  <main class='terms-page'>
+    <header class='page-head'>
+      <span class='mono-label'>Policy</span>
+      <h1 class='page-title'>站点条款</h1>
+      <p class='page-lead'>本站内容的使用、转载与隐私说明。</p>
+    </header>
 
-    <div id='content' class={cn('animate mt-8 max-w-none md:min-w-[45ch]', integ.typography.class)}>
-      <h2 class='text-xl font-medium'>Site policy documentation</h2>
+    <div class='divider'></div>
+
+    <div class='prose terms-content'>
+      <h2>条款文档</h2>
       <CardList {...terms} />
-      <h2 class='text-xl font-medium'>Help Information</h2>
-      <p>You need to add md files in this directory.</p>
+      <h2>帮助信息</h2>
+      <p>在站点配置的 <code>terms.list</code> 中补充条目后，这里会显示对应文件。</p>
     </div>
   </main>
 </PageLayout>
+
+<style>
+  .page-title {
+    margin-top: 0.5rem;
+  }
+
+  .terms-content {
+    font-size: 0.9375rem;
+    line-height: 1.95;
+  }
+
+  .terms-content h2 {
+    margin-top: 2rem;
+    font-size: 1.125rem;
+  }
+
+  .terms-content h2:first-child {
+    margin-top: 0;
+  }
+</style>

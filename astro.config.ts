@@ -1,14 +1,14 @@
 import { unified } from '@astrojs/markdown-remark'
 import sitemap from '@astrojs/sitemap'
+import mermaid from 'astro-mermaid'
 //import vercel from '@astrojs/vercel'
 import AstroPureIntegration from 'astro-pure'
 import { defineConfig, svgoOptimizer } from 'astro/config'
-import mermaid from 'astro-mermaid'
+
 // import { typst } from 'astro-typst'
 // Local integrations
 import { createMarkdownPlugins } from './src/plugins/markdown-config.ts'
 import p4Grammar from './src/plugins/p4-grammar.ts'
-import { buildWikilinkIndex } from './src/utils/wikilink-map.ts'
 // Shiki
 import {
   addCollapse,
@@ -23,6 +23,7 @@ import {
   transformerRemoveNotationEscape
 } from './src/plugins/shiki-official/transformers.ts'
 import config from './src/site.config.ts'
+import { buildWikilinkIndex } from './src/utils/wikilink-map.ts'
 
 // Scanned once at config load so `[[wikilinks]]` resolve to the canonical
 // /blog/<category>/<slug> route instead of a bare-filename redirect page.
@@ -167,61 +168,61 @@ export default defineConfig({
         // base 主题允许完整自定义变量，避免默认主题的单一配色
         theme: 'base',
         themeVariables: {
-          fontFamily: 'ui-sans-serif, system-ui, -apple-system, PingFang SC, Microsoft YaHei, sans-serif',
+          fontFamily: 'Noto Serif SC, ui-serif, Songti SC, SimSun, Georgia, serif',
           fontSize: '14px',
-          // 浅色主题配色（与博客 --primary 紫调一致）
-          primaryColor: '#f4f0ff',
-          primaryBorderColor: '#b8a5f0',
-          primaryTextColor: '#2a2438',
-          lineColor: '#8a7fb8',
-          secondaryColor: '#ffe9f3',
-          tertiaryColor: '#e8f6ff',
-          secondaryBorderColor: '#f5c8dc',
-          tertiaryBorderColor: '#b3d9f0',
-          edgeLabelBackground: '#ffffff',
-          clusterBkg: '#fbf7ff',
-          clusterBorder: '#cfc5ee',
-          titleColor: '#2a2438',
-          mainBkg: '#f4f0ff',
-          nodeBorder: '#b8a5f0',
-          nodeTextColor: '#2a2438',
-          actorBkg: '#f4f0ff',
-          actorBorder: '#b8a5f0',
-          actorTextColor: '#2a2438',
-          actorLineColor: '#8a7fb8',
-          signalColor: '#8a7fb8',
-          signalTextColor: '#2a2438',
-          labelBoxBkgColor: '#fff5fa',
-          labelBoxBorderColor: '#f5c8dc',
-          labelTextColor: '#2a2438',
-          loopTextColor: '#2a2438',
-          noteBkgColor: '#e8f6ff',
-          noteBorderColor: '#b3d9f0',
-          noteTextColor: '#2a2438',
-          activationBkgColor: '#f0e8ff',
-          activationBorderColor: '#b8a5f0',
-          sequenceNumberColor: '#ffffff',
-          sectionBkgColor: '#f4f0ff',
-          altSectionBkgColor: '#fbf7ff',
-          sectionBkgColor2: '#fff0f6',
-          excludeBkgColor: '#f2f2f2',
-          taskBorderColor: '#8a7fb8',
-          taskBkgColor: '#f4f0ff',
-          taskTextLightColor: '#ffffff',
-          taskTextColor: '#2a2438',
-          taskTextDarkColor: '#2a2438',
-          todayLineColor: '#e5788d',
-          gridColor: '#e8e4f5',
-          border1: '#b8a5f0',
-          border2: '#f5c8dc',
-          border3: '#b3d9f0',
-          border4: '#a8e3c0',
-          border5: '#f5e3a8',
-          border6: '#c0bdf5',
-          border7: '#e8b8b8',
-          border8: '#b8e0e0',
-          border9: '#e8c8e8',
-          background: '#ffffff'
+          // 暖色纸张配色（与站点 day 模式一致），深色模式由 global.css 覆盖接管
+          primaryColor: '#f8f1e4',
+          primaryBorderColor: '#d6a06a',
+          primaryTextColor: '#2b231c',
+          lineColor: '#b07d4b',
+          secondaryColor: '#f4e8d6',
+          tertiaryColor: '#eef0e2',
+          secondaryBorderColor: '#dfc39c',
+          tertiaryBorderColor: '#c6cfae',
+          edgeLabelBackground: '#faf6ef',
+          clusterBkg: '#f9f3e9',
+          clusterBorder: '#e0c8a6',
+          titleColor: '#2b231c',
+          mainBkg: '#f8f1e4',
+          nodeBorder: '#d6a06a',
+          nodeTextColor: '#2b231c',
+          actorBkg: '#f8f1e4',
+          actorBorder: '#d6a06a',
+          actorTextColor: '#2b231c',
+          actorLineColor: '#b07d4b',
+          signalColor: '#b07d4b',
+          signalTextColor: '#2b231c',
+          labelBoxBkgColor: '#fbf5ea',
+          labelBoxBorderColor: '#dfc39c',
+          labelTextColor: '#2b231c',
+          loopTextColor: '#2b231c',
+          noteBkgColor: '#efe6d6',
+          noteBorderColor: '#dcc3a2',
+          noteTextColor: '#2b231c',
+          activationBkgColor: '#f2e4cf',
+          activationBorderColor: '#d6a06a',
+          sequenceNumberColor: '#fffaf3',
+          sectionBkgColor: '#f8f1e4',
+          altSectionBkgColor: '#fbf6ee',
+          sectionBkgColor2: '#f5ead8',
+          excludeBkgColor: '#f2ece2',
+          taskBorderColor: '#b07d4b',
+          taskBkgColor: '#f2e4cf',
+          taskTextLightColor: '#fffaf3',
+          taskTextColor: '#2b231c',
+          taskTextDarkColor: '#2b231c',
+          todayLineColor: '#c2410c',
+          gridColor: '#e9dfcf',
+          border1: '#d6a06a',
+          border2: '#dfc39c',
+          border3: '#c6cfae',
+          border4: '#a8c0a0',
+          border5: '#e0c48a',
+          border6: '#cbb79a',
+          border7: '#d8b0a0',
+          border8: '#b6c3bd',
+          border9: '#d8c6c6',
+          background: '#f5f0eb'
         },
         flowchart: {
           curve: 'basis',
@@ -252,7 +253,7 @@ export default defineConfig({
           useMaxWidth: false
         }
       }
-    }),
+    })
   ],
 
   // [Experimental]
@@ -276,8 +277,7 @@ export default defineConfig({
       minify: 'esbuild',
       cssMinify: 'esbuild',
       rollupOptions: {
-        output: {
-        }
+        output: {}
       }
     },
     ssr: {

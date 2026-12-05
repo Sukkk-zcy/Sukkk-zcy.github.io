@@ -2,9 +2,7 @@
 import type { GetStaticPaths, Page } from 'astro'
 import type { CollectionEntry } from 'astro:content'
 
-import { Paginator, PostPreview } from 'astro-pure/components/pages'
 import { getBlogCollection, getUniqueTags, sortMDByDate } from 'astro-pure/server'
-import { Icon } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import TagRelations from '@/components/tags/TagRelations.astro'
 import { getPostPath } from '@/utils/content-paths'
@@ -66,206 +64,168 @@ const meta = {
   title: `Tag: ${tag}`
 }
 
-const paginationProps = {
-  ...(page.url.prev && {
-    prevUrl: {
-      text: `← Newer posts`,
-      url: page.url.prev
-    }
-  }),
-  ...(page.url.next && {
-    nextUrl: {
-      text: `Older posts →`,
-      url: page.url.next
-    }
-  })
-}
+const pad = (value: number) => String(value).padStart(2, '0')
+const formatDate = (date: Date) =>
+  `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())}`
 ---
 
 <PageLayout {meta}>
-  <main class='tag-detail mt-6 lg:mt-10'>
-    <header id='content-header' class='tag-detail__hero animate'>
-      <nav aria-label='Breadcrumb' class='tag-detail__breadcrumb'>
-        <a href='/tags' data-astro-prefetch>All tags</a>
-        <span aria-hidden='true'>/</span>
-        <span>{tag}</span>
-      </nav>
+  <main class='tag-detail'>
+    <nav class='crumbs' aria-label='Breadcrumb'>
+      <a href='/tags' data-astro-prefetch>标签</a>
+      <span aria-hidden='true'>/</span>
+      <span>{tag}</span>
+    </nav>
 
-      <div class='tag-detail__heading'>
-        <div class='tag-detail__icon' aria-hidden='true'>
-          <Icon name='hashtag' />
-        </div>
-        <div>
-          <span class='tag-detail__label'>Posts tagged with</span>
-          <h1>{tag}</h1>
-        </div>
-      </div>
-
-      <div class='tag-detail__summary'>
-        <p>
-          <strong>{page.total}</strong>
-          {page.total === 1 ? ' post' : ' posts'} in this topic
-        </p>
-        <span>Page {page.currentPage} of {page.lastPage}</span>
-      </div>
+    <header class='page-head'>
+      <span class='mono-label'>Posts tagged with</span>
+      <h1 class='page-title'>#{tag}</h1>
+      <p class='page-stats'>
+        {page.total} 篇文章 · 第 {page.currentPage} / {page.lastPage} 页
+      </p>
     </header>
+
+    <div class='divider'></div>
 
     <TagRelations tag={tag!} posts={relatedPosts} {relatedTags} />
 
-    <section id='content' class='tag-detail__content animate' aria-label={`Posts tagged ${tag}`}>
-      <div class='tag-detail__section-heading'>
-        <h2>Latest writing</h2>
-        <a href='/tags' data-astro-prefetch>
-          Browse all topics <span aria-hidden='true'>↗</span>
-        </a>
+    <section class='section' aria-label={`Posts tagged ${tag}`}>
+      <h2 class='section-title'>Latest writing</h2>
+
+      <div class='entries'>
+        {
+          page.data.map((post) => {
+            const date = post.data.updatedDate ?? post.data.publishDate
+            return (
+              <article class='entry-card'>
+                <a class='entry-link' href={getPostPath(post)} data-astro-prefetch>
+                  <div class='entry-meta entry-meta--top'>
+                    <span class='meta-chip'>{formatDate(date)}</span>
+                    {post.data.tags.slice(0, 3).map((postTag) => (
+                      <span class='meta-chip'>#{postTag}</span>
+                    ))}
+                  </div>
+                  <h3 class='entry-title'>{post.data.title}</h3>
+                  {post.data.description && <p class='entry-excerpt'>{post.data.description}</p>}
+                </a>
+              </article>
+            )
+          })
+        }
       </div>
-      <ul class='flex flex-col gap-y-4 text-start'>
-        {page.data.map((post) => <PostPreview {post} detailed />)}
-      </ul>
-      <Paginator {...paginationProps} />
+
+      {
+        (page.url.prev || page.url.next) && (
+          <nav class='pagination' aria-label='标签分页'>
+            {page.url.prev ? (
+              <a href={page.url.prev} data-astro-prefetch>
+                ← 上一页
+              </a>
+            ) : (
+              <span />
+            )}
+            <span class='pagination__index'>
+              {page.currentPage} / {page.lastPage}
+            </span>
+            {page.url.next ? (
+              <a href={page.url.next} data-astro-prefetch>
+                下一页 →
+              </a>
+            ) : (
+              <span />
+            )}
+          </nav>
+        )
+      }
     </section>
   </main>
-
-  <style>
-    .tag-detail__hero {
-      position: relative;
-      overflow: hidden;
-      padding: clamp(1.1rem, 3vw, 1.65rem);
-      border: 1px solid hsl(var(--border));
-      border-radius: 1.35rem;
-      background:
-        radial-gradient(circle at 90% 10%, hsl(var(--primary) / 0.16), transparent 32%),
-        hsl(var(--background));
-    }
-
-    .tag-detail__hero::after {
-      position: absolute;
-      right: -0.5rem;
-      bottom: -4.25rem;
-      color: hsl(var(--primary) / 0.06);
-      font-size: 10rem;
-      font-weight: 700;
-      line-height: 1;
-      content: '#';
-      pointer-events: none;
-    }
-
-    .tag-detail__breadcrumb,
-    .tag-detail__heading,
-    .tag-detail__summary {
-      position: relative;
-      z-index: 1;
-    }
-
-    .tag-detail__breadcrumb {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      color: hsl(var(--muted-foreground));
-      font-size: 0.78rem;
-    }
-
-    .tag-detail__breadcrumb a:hover {
-      color: hsl(var(--primary));
-    }
-
-    .tag-detail__heading {
-      display: flex;
-      align-items: center;
-      gap: 0.8rem;
-      margin-top: clamp(1.25rem, 3vw, 2rem);
-    }
-
-    .tag-detail__icon {
-      display: grid;
-      width: clamp(2.65rem, 6vw, 3.4rem);
-      height: clamp(2.65rem, 6vw, 3.4rem);
-      flex: 0 0 auto;
-      place-items: center;
-      border: 1px solid hsl(var(--primary) / 0.25);
-      border-radius: 0.95rem;
-      background: hsl(var(--primary) / 0.1);
-      color: hsl(var(--primary));
-      font-size: clamp(1.15rem, 3vw, 1.55rem);
-    }
-
-    .tag-detail__label {
-      color: hsl(var(--muted-foreground));
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .tag-detail h1 {
-      max-width: 44rem;
-      margin: 0.1rem 0 0;
-      overflow-wrap: anywhere;
-      font-size: clamp(1.75rem, 5vw, 2.8rem);
-      font-weight: 650;
-      letter-spacing: -0.04em;
-      line-height: 1;
-    }
-
-    .tag-detail__summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-top: 1.25rem;
-      padding-top: 0.8rem;
-      border-top: 1px solid hsl(var(--border) / 0.8);
-      color: hsl(var(--muted-foreground));
-      font-size: 0.8rem;
-    }
-
-    .tag-detail__summary p {
-      margin: 0;
-    }
-
-    .tag-detail__summary strong {
-      color: hsl(var(--foreground));
-      font-size: 1rem;
-    }
-
-    .tag-detail__content {
-      margin-top: 2.75rem;
-    }
-
-    .tag-detail__section-heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .tag-detail__section-heading h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 600;
-    }
-
-    .tag-detail__section-heading a {
-      color: hsl(var(--muted-foreground));
-      font-size: 0.8rem;
-    }
-
-    .tag-detail__section-heading a:hover {
-      color: hsl(var(--primary));
-    }
-
-    @media (max-width: 480px) {
-      .tag-detail__summary {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 0.25rem;
-      }
-
-      .tag-detail__section-heading {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 0.4rem;
-      }
-    }
-  </style>
 </PageLayout>
+
+<style>
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .crumbs a,
+  .crumbs span {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .crumbs a:hover {
+    color: hsl(var(--primary));
+  }
+
+  .page-title {
+    margin-top: 0.5rem;
+  }
+
+  .page-stats {
+    margin-top: 0.75rem;
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .entries {
+    margin-top: 1rem;
+  }
+
+  .entry-meta--top {
+    margin-top: 0;
+    margin-bottom: 0.6rem;
+  }
+
+  .entry-card:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .entry-title {
+    font-size: 1.5rem;
+  }
+
+  .pagination {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid hsl(var(--border) / 0.9);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+  }
+
+  .pagination a {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .pagination a:hover {
+    color: hsl(var(--primary));
+  }
+
+  .pagination__index {
+    color: hsl(var(--muted-foreground));
+    opacity: 0.7;
+  }
+
+  @media (max-width: 640px) {
+    .entry-title {
+      font-size: 1.25rem;
+    }
+  }
+</style>

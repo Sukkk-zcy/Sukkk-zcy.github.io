@@ -1,14 +1,17 @@
 ---
-import { Footer, ThemeProvider } from 'astro-pure/components/basic'
+import { Footer } from 'astro-pure/components/basic'
 import type { SiteMeta } from 'astro-pure/types'
 import BaseHead from '@/components/BaseHead.astro'
 import CategoryBrowserOverlay from '@/components/categories/CategoryBrowserOverlay.astro'
 import CustomHeader from '@/components/CustomHeader.astro'
-import TagCloudOverlay from '@/components/tags/TagCloudOverlay.astro'
 import KnowledgeGraph from '@/components/graph/KnowledgeGraph.astro'
 import PageTransition from '@/components/PageTransition.astro'
+import TagCloudOverlay from '@/components/tags/TagCloudOverlay.astro'
 import config from '@/site-config'
 
+// 字体自托管：不依赖 Google Fonts，避免国内网络下字体缺失导致排版回退
+import '@fontsource-variable/noto-serif-sc'
+import '@fontsource/fragment-mono/400.css'
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseLayout /> component.
 import '@/assets/styles/global.css'
@@ -16,12 +19,10 @@ import '@/assets/styles/app.css'
 
 interface Props {
   meta: SiteMeta
-  highlightColor?: string
 }
 
 const {
   meta: { articleDate, description = config.description, ogImage, title },
-  highlightColor = '#B19CD9',
   ...props
 } = Astro.props
 ---
@@ -29,33 +30,59 @@ const {
 <html lang={config.locale.lang} class='overflow-y-scroll' transition:animate='none'>
   <head>
     {
-      /* 主题初始化脚本：必须放在 head 最前面，在任何 CSS 之前执行，防止深色模式闪烁 */
+      /* 显示模式初始化：必须放在 head 最前面，在任何 CSS 之前执行，防止闪色。
+         三套模式（night / day / sunny）优先读 display-mode，其次兼容旧的 theme 键。 */
     }
     <script is:inline>
-      ;(function() {
-        var theme = localStorage.getItem('theme')
-        if (!theme || theme === 'system') {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      ;(function () {
+        var mode = ''
+        try {
+          mode = localStorage.getItem('display-mode') || ''
+        } catch (e) {}
+        if (mode !== 'night' && mode !== 'day' && mode !== 'sunny') {
+          var legacy = ''
+          try {
+            legacy = localStorage.getItem('theme') || ''
+          } catch (e) {}
+          if (legacy === 'dark') mode = 'night'
+          else if (legacy === 'light') mode = 'day'
+          else mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
         }
-        document.documentElement.classList.toggle('dark', theme === 'dark')
-        document.documentElement.setAttribute('data-theme', theme)
+        var root = document.documentElement
+        root.classList.toggle('dark', mode === 'night')
+        root.classList.toggle('sunny', mode === 'sunny')
+        root.dataset.mode = mode
+        root.setAttribute('data-theme', mode === 'night' ? 'dark' : 'light')
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) {
+          meta.setAttribute(
+            'content',
+            mode === 'night' ? '#0a0a0a' : mode === 'sunny' ? '#f8f4ec' : '#f5f0eb'
+          )
+        }
       })()
     </script>
     <BaseHead {articleDate} {description} {ogImage} {title} />
-    <ThemeProvider />
+
     <PageTransition />
   </head>
 
   <body class='bg-background text-foreground' {...props}>
-    <div
-      id='highlight-gradient'
-      class='pointer-events-none absolute start-0 top-0 z-0 h-screen w-full opacity-10'
-      style={`background-image:linear-gradient(${highlightColor},transparent)`}
-    >
+    {
+      /* 氛围层：太阳辉光与光柱在内容之下，噪点在最上，全部 pointer-events: none。
+         只有 sunny 模式下才会显形，用纯 CSS 复现参考站的晴日效果。 */
+    }
+    <div class='site-atmosphere' aria-hidden='true'>
+      <div class='site-atmosphere__glow'></div>
+      <div class='site-atmosphere__shaft site-atmosphere__shaft--1'></div>
+      <div class='site-atmosphere__shaft site-atmosphere__shaft--2'></div>
+      <div class='site-atmosphere__shaft site-atmosphere__shaft--3'></div>
     </div>
+    <div class='site-atmosphere__noise' aria-hidden='true'></div>
+
     <div
       id='main-container'
-      class='mx-auto w-full max-w-[70rem] min-h-[100dvh] flex flex-col justify-between'
+      class='relative z-[1] mx-auto w-full max-w-[52rem] min-h-[100dvh] flex flex-col justify-between'
     >
       <CustomHeader />
       <div id='page-content' class='flex-1 w-full' data-page-content>
@@ -68,53 +95,25 @@ const {
     <TagCloudOverlay />
     <slot name='overlay' />
 
-    {/* Set highlight color */}
-    <style define:vars={{ highlightColor }}>
-      /* 顶部强调色渐变：向下柔和淡出，避免视口底部出现硬边 */
-      #highlight-gradient {
-        opacity: 0.14;
-        -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
-        mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
-      }
-      :global(.highlight) {
-        --highlight-fg: color-mix(
-          in srgb,
-          var(--highlightColor) 40%,
-          hsl(var(--foreground)/var(--un-text-opacity, 1))
-        );
-        color: var(--highlight-fg, hsl(var(--primary) / var(--un-text-opacity))) !important;
-      }
-      :global(.highlight-bg) {
-        background-color: var(
-          --highlightColor,
-          hsl(var(--primary) / var(--un-text-opacity))
-        ) !important;
-      }
-
+    <style>
       /* Extend safe area for some special screens
        * https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env
        * https://webkit.org/blog/7929/designing-websites-for-iphone-x/
        */
       #main-container {
         padding-top: env(safe-area-inset-top);
-        padding-left: calc(1rem + env(safe-area-inset-left));
-        padding-right: calc(1rem + env(safe-area-inset-right));
+        padding-left: calc(1.5rem + env(safe-area-inset-left));
+        padding-right: calc(1.5rem + env(safe-area-inset-right));
       }
-      @media (min-width: 640px) {
+      @media (max-width: 640px) {
         #main-container {
-          padding-left: calc(1.75rem + env(safe-area-inset-left));
-          padding-right: calc(1.75rem + env(safe-area-inset-right));
-        }
-      }
-      @media (min-width: 1024px) {
-        #main-container {
-          padding-left: calc(2.5rem + env(safe-area-inset-left));
-          padding-right: calc(2.5rem + env(safe-area-inset-right));
+          padding-left: calc(1.125rem + env(safe-area-inset-left));
+          padding-right: calc(1.125rem + env(safe-area-inset-right));
         }
       }
 
       :global([data-page-content].is-page-entering) {
-        animation: page-content-enter 160ms ease-out backwards;
+        animation: page-content-enter 220ms var(--ease-out) backwards;
       }
 
       @keyframes page-content-enter {
@@ -136,15 +135,10 @@ const {
     </style>
 
     <script>
-      // Re-apply theme after Astro View Transition swap
-      function reapplyTheme() {
-        var theme = localStorage.getItem('theme')
-        if (!theme || theme === 'system') {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        }
-        document.documentElement.classList.toggle('dark', theme === 'dark')
-        document.documentElement.setAttribute('data-theme', theme)
-      }
+      import { applyStoredMode } from '@/components/scripts/display-mode'
+
+      // 视图切换后重新套用显示模式（html 不参与快照替换，但这里保持幂等）
+      applyStoredMode()
 
       function animatePageContent() {
         const content = document.querySelector<HTMLElement>('[data-page-content]')
@@ -154,9 +148,8 @@ const {
         content.classList.add('is-page-entering')
       }
 
-      reapplyTheme()
       animatePageContent()
-      document.addEventListener('astro:after-swap', reapplyTheme)
+      document.addEventListener('astro:after-swap', applyStoredMode)
       document.addEventListener('astro:page-load', animatePageContent)
     </script>
   </body>

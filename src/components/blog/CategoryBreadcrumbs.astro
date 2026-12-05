@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content'
 
-import { Icon } from 'astro-pure/user'
 import { getCategoryLabel, getPostCategorySegments } from '@/utils/content-paths'
 
 interface Props {
@@ -15,7 +14,6 @@ const categories = getPostCategorySegments(post)
 {
   categories.length > 0 && (
     <nav class='category-breadcrumbs' aria-label='Article category'>
-      <Icon name='package' class='size-4' />
       <a href='/categories' data-astro-prefetch>
         分类
       </a>
@@ -34,15 +32,19 @@ const categories = getPostCategorySegments(post)
 <style>
   .category-breadcrumbs {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
     gap: 0.4rem;
+    align-items: center;
     margin-bottom: 1rem;
     color: hsl(var(--muted-foreground));
-    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
   .category-breadcrumbs a {
+    color: hsl(var(--muted-foreground));
     transition: color 150ms ease;
   }
 

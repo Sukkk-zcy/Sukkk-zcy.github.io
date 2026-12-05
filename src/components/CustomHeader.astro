@@ -1,126 +1,80 @@
 ---
-import type { ImageMetadata } from 'astro'
-import { Image } from 'astro:assets'
 import config from 'virtual:config'
 
 import { Icon } from 'astro-pure/user'
 
 import Search from './Search.astro'
-
-const imagePath = config.logo.src
-const images = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/*.{jpeg,jpg,png,gif,avif,webp}'
-)
-const logoImageModule = images[imagePath]
-const logoImage = logoImageModule ? await logoImageModule() : null
 ---
 
-<header-component
-  class='group sticky top-4 z-50 max-md:z-30 mb-12 flex items-center justify-between rounded-xl border border-transparent max-sm:py-1 sm:rounded-2xl'
-  transition:persist='site-header'
->
-  <a
-    class='z-30 flex items-center gap-2 text-xl font-medium group-[.not-top]:ms-2 sm:group-[.not-top]:ms-3'
-    style='transition:margin-inline 0.3s'
-    href='/'
-    aria-label='Brand'
-    data-astro-prefetch
-  >
-    {
-      logoImage && (
-        <Image
-          id='header-avatar'
-          src={logoImage.default}
-          alt={config.logo.alt || 'Logo'}
-          class='h-8 w-8 rounded-full border border-foreground/20 transition-transform duration-600'
-          style='object-fit: cover;'
-          width={64}
-          height={64}
-          loading='eager'
-          fetchpriority='high'
-        />
-      )
-    }
-    <span>{config.title}</span>
-  </a>
+<header-component class='site-header' transition:persist='site-header'>
+  <div class='site-header__bar'>
+    <a class='site-brand' href='/' aria-label='Sukkk 首页' data-astro-prefetch>
+      {config.title}<span class='site-brand__dot' aria-hidden='true'>.</span>
+    </a>
 
-  <div class='flex items-center gap-x-2'>
-    {/* Menu links */}
-    <div
-      id='headerExpandContent'
-      class='end-0 start-0 top-12 grid border border-transparent group-[.not-top]:rounded-xl group-[.expanded]:opacity-100 dark:group-[.expanded.not-top]:bg-muted max-sm:absolute max-sm:opacity-0 max-sm:group-[.not-top]:border-border max-sm:group-[.expanded.not-top]:bg-background max-sm:group-[.not-top]:px-4 max-sm:group-[.not-top]:py-2 sm:grid-rows-1'
-    >
-      <div class='flex flex-col items-center justify-center overflow-hidden sm:flex-row'>
-        {
-          config.header.menu.map((item) => (
-            <a
-              href={item.link}
-              class='w-full flex-none grow py-2 text-right text-[0.9375rem] text-muted-foreground transition-colors duration-200 hover:text-foreground sm:w-fit sm:px-3.5'
-              aria-label='Nav menu item'
-              data-astro-prefetch={item.link.startsWith('#') ? 'false' : 'load'}
-            >
-              {item.title}
-            </a>
-          ))
-        }
-      </div>
+    <nav class='site-nav' aria-label='主导航'>
+      {
+        config.header.menu.map((item) => (
+          <a
+            href={item.link}
+            class='site-nav__link'
+            aria-label='Nav menu item'
+            data-astro-prefetch={item.link.startsWith('#') ? 'false' : 'load'}
+          >
+            {item.title}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class='site-tools'>
+      <Search />
+      <button aria-label='标签云' title='标签云' data-tagcloud-trigger class='site-tool'>
+        <Icon class='size-4' name='hashtag' />
+      </button>
+      <button aria-label='分类浏览' title='分类浏览' data-category-open class='site-tool'>
+        <Icon class='size-4' name='package' />
+      </button>
+      <button aria-label='知识图谱' title='知识图谱' data-graph-open class='site-tool'>
+        <Icon class='size-4' name='earth' />
+      </button>
     </div>
 
-    {/* buttons */}
-    <div class='z-30 flex gap-x-4 group-[.not-top]:gap-x-2' style='transition:gap 0.3s'>
-      <Search />
-      <button
-        aria-label='标签云'
-        data-tagcloud-trigger
-        class='flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground'
-      >
-        <Icon class='size-5' name='hashtag' />
-      </button>
-      <button
-        aria-label='文件管理器'
-        title='文件管理器'
-        data-category-open
-        class='flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground'
-      >
-        <Icon class='size-5' name='package' />
-      </button>
-      <button
-        aria-label='知识图谱'
-        title='知识图谱'
-        data-graph-open
-        class='flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground'
-      >
-        <Icon class='size-5' name='earth' />
-      </button>
-      <button
-        id='toggleDarkMode'
-        class='group/dark box-content flex size-5 items-center justify-center rounded-lg p-1.5 text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground'
-      >
-        <span class='sr-only'>Dark Theme</span>
-        <Icon class='system size-5' name='computer' />
-        <Icon class='light hidden size-5' name='sun' />
-        <Icon class='dark hidden size-5' name='moon' />
-      </button>
-      <button
-        id='toggleMenu'
-        class='rounded-lg p-1.5 text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground sm:hidden'
-      >
-        <span class='sr-only'>Menu</span>
-        <Icon class='size-5' name='menu' />
-      </button>
+    <div class='site-modes' role='group' aria-label='显示模式'>
+      <button type='button' class='mode-dot' data-mode-dot='night' title='夜间 N'> </button>
+      <button type='button' class='mode-dot' data-mode-dot='day' title='日间 D'> </button>
+      <button type='button' class='mode-dot' data-mode-dot='sunny' title='晴日 S'> </button>
+    </div>
+
+    <button id='toggleMenu' class='site-menu-toggle' aria-label='菜单' aria-expanded='false'>
+      <Icon class='size-4' name='menu' />
+    </button>
+  </div>
+
+  <div id='headerExpandContent' class='site-drawer'>
+    <nav class='site-drawer__nav' aria-label='主导航（移动端）'>
+      {
+        config.header.menu.map((item) => (
+          <a href={item.link} class='site-drawer__link' data-astro-prefetch='load'>
+            {item.title}
+          </a>
+        ))
+      }
+    </nav>
+    <div class='site-drawer__tools'>
+      <button data-tagcloud-trigger class='site-drawer__tool'>标签云</button>
+      <button data-category-open class='site-drawer__tool'>分类浏览</button>
+      <button data-graph-open class='site-drawer__tool'>知识图谱</button>
     </div>
   </div>
 </header-component>
 
-{/* Use inline to load icon quicker firstly */}
-<script is:inline>
-  const toggleDarkModeElement = document.getElementById('toggleDarkMode')
-  if (toggleDarkModeElement) {
-    toggleDarkModeElement.dataset.theme = localStorage.getItem('theme') || 'system'
-  }
-</script>
+<div class='shortcuts-hint' aria-hidden='true'>
+  <kbd>D</kbd> day <kbd>N</kbd> night <kbd>S</kbd> sunny
+</div>
+
 <script>
-  import { setTheme, showToast } from 'astro-pure/utils'
+  import { initModeShortcuts, setMode } from '@/components/scripts/display-mode'
 
   class HeaderComponent extends HTMLElement {
     private controller?: AbortController
@@ -130,39 +84,37 @@ const logoImage = logoImageModule ? await logoImageModule() : null
       this.controller = new AbortController()
       const { signal } = this.controller
 
-      // Header
-      let preScrollY = window.scrollY
-      this.classList.toggle('not-top', preScrollY > 20)
-      window.addEventListener(
-        'scroll',
-        () => {
-          this.classList.toggle('not-top', window.scrollY > 20)
-          this.dataset.show = (window.scrollY < 350 || window.scrollY < preScrollY).toString()
-          preScrollY = window.scrollY
-        },
-        { passive: true, signal }
-      )
+      this.querySelectorAll<HTMLElement>('[data-mode-dot]').forEach((dot) => {
+        dot.addEventListener(
+          'click',
+          () => {
+            const mode = dot.dataset.modeDot
+            if (mode === 'night' || mode === 'day' || mode === 'sunny') setMode(mode)
+          },
+          { signal }
+        )
+      })
 
-      // Dark Mode
-      const darkModeBtn = this.querySelector('#toggleDarkMode') as HTMLElement
-      darkModeBtn.addEventListener(
+      const menuToggle = this.querySelector<HTMLElement>('#toggleMenu')
+      menuToggle?.addEventListener(
         'click',
         () => {
-          const newTheme = setTheme(undefined, true)
-          darkModeBtn.dataset.theme = newTheme
-          showToast({ message: `Set theme to ${newTheme}` })
+          const expanded = this.classList.toggle('is-expanded')
+          menuToggle.setAttribute('aria-expanded', String(expanded))
         },
         { signal }
       )
 
-      // Menu
-      this.querySelector('#toggleMenu')?.addEventListener(
-        'click',
-        () => {
-          this.classList.toggle('expanded')
-        },
-        { signal }
-      )
+      this.querySelectorAll<HTMLElement>('.site-drawer a, .site-drawer button').forEach((item) => {
+        item.addEventListener(
+          'click',
+          () => {
+            this.classList.remove('is-expanded')
+            menuToggle?.setAttribute('aria-expanded', 'false')
+          },
+          { signal }
+        )
+      })
     }
 
     disconnectedCallback() {
@@ -170,146 +122,249 @@ const logoImage = logoImageModule ? await logoImageModule() : null
     }
   }
 
-  customElements.define('header-component', HeaderComponent)
+  if (!customElements.get('header-component')) {
+    customElements.define('header-component', HeaderComponent)
+  }
+
+  initModeShortcuts()
+  document.addEventListener('astro:page-load', initModeShortcuts)
 </script>
 
 <style>
-  header-component {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    margin-bottom: 2.5rem;
+    background: hsl(var(--background) / 0.86);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    transition: background-color 600ms var(--ease-out);
+  }
+
+  .site-header__bar {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .site-brand {
+    color: hsl(var(--foreground));
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .site-brand:hover {
+    color: hsl(var(--foreground));
+  }
+
+  .site-brand__dot {
+    color: hsl(var(--primary));
+  }
+
+  .site-nav {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 1.125rem;
+    margin-inline: auto;
+  }
+
+  .site-nav__link {
+    padding-block: 0.25rem;
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .site-nav__link:hover {
+    color: hsl(var(--primary));
+  }
+
+  .site-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .site-tool,
+  .site-menu-toggle {
+    display: grid;
+    width: 1.875rem;
+    height: 1.875rem;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: hsl(var(--muted-foreground));
+    background: transparent;
+    cursor: pointer;
     transition:
-      padding 0.3s,
-      transform 0.3s,
-      margin-inline 0.3s,
-      border 0.15s,
-      background-color 0.15s;
-
-    &.not-top {
-      --un-border-opacity: 1;
-      border-color: hsl(var(--border) / 0.9);
-      background-color: hsl(var(--background) / 0.82);
-      backdrop-filter: blur(16px) saturate(1.4);
-      -webkit-backdrop-filter: blur(16px) saturate(1.4);
-      padding-left: 0.375rem;
-      padding-right: 0.375rem;
-      box-shadow: var(--shadow-sm);
-    }
-    &[data-show='false']:not(.expanded) {
-      transform: translateY(-5rem);
-    }
-  }
-  @media (min-width: 800px) {
-    header-component.not-top {
-      margin-inline: 8%;
-    }
-  }
-  :global(.dark) header-component.not-top {
-    background-color: hsl(var(--muted) / 0.72);
+      color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard);
   }
 
-  /* header menu */
-  @media (max-width: 640px) {
-    header-component > a[aria-label='Brand'] {
-      min-width: 2rem;
-      flex-shrink: 0;
-    }
+  .site-tool:hover,
+  .site-menu-toggle:hover {
+    color: hsl(var(--primary));
+    background: hsl(var(--muted) / 0.8);
+  }
 
-    header-component > a[aria-label='Brand'] span {
-      display: none;
-    }
+  .site-modes {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding-inline: 0.375rem;
+  }
 
-    header-component > div > .z-30 {
-      gap: 0.5rem;
-    }
+  .mode-dot {
+    width: 5px;
+    height: 5px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: hsl(var(--muted-foreground) / 0.55);
+    cursor: pointer;
+    transition:
+      background-color 300ms var(--ease-standard),
+      transform 300ms var(--ease-standard);
+  }
+
+  .mode-dot:hover {
+    background: hsl(var(--muted-foreground));
+  }
+
+  .mode-dot.is-active {
+    background: hsl(var(--primary));
+    transform: scale(1.8);
+  }
+
+  .site-menu-toggle {
+    display: none;
+  }
+
+  .site-drawer {
+    display: none;
+  }
+
+  .shortcuts-hint {
+    position: fixed;
+    left: 1.25rem;
+    bottom: 1.5rem;
+    z-index: 30;
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    letter-spacing: 0.04em;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .shortcuts-hint kbd {
+    display: inline-block;
+    margin: 0 1px;
+    padding: 1px 6px;
+    border: 1px solid hsl(var(--muted-foreground) / 0.5);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+  }
+
+  /* Search 组件的触发按钮跟着头部走 */
+  .site-header :global(.search-button) {
+    display: grid;
+    width: 1.875rem;
+    height: 1.875rem;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: hsl(var(--muted-foreground));
+    background: transparent;
+    cursor: pointer;
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard);
+  }
+
+  .site-header :global(.search-button:hover) {
+    color: hsl(var(--primary));
+    background: hsl(var(--muted) / 0.8);
+  }
+
+  .site-header :global(.search-button svg) {
+    width: 1rem;
+    height: 1rem;
   }
 
   @media (max-width: 900px) {
-    #headerExpandContent {
-      position: absolute;
-      inset-inline: 0;
-      top: 3rem;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      pointer-events: none;
-      transition:
-        opacity 0.3s,
-        padding 0.3s,
-        border-color 0.15s,
-        grid-template-rows 0.3s;
+    .site-nav,
+    .site-tools {
+      display: none;
     }
 
-    #headerExpandContent > div {
-      flex-direction: column;
+    .site-modes {
+      margin-inline-start: auto;
     }
 
-    #headerExpandContent a {
-      width: 100%;
+    .site-menu-toggle {
+      display: grid;
+    }
+
+    .site-drawer {
+      display: none;
+    }
+
+    .site-header.is-expanded .site-drawer {
+      display: grid;
+      border-top: 1px solid hsl(var(--border) / 0.8);
+    }
+
+    .site-drawer__nav,
+    .site-drawer__tools {
+      display: grid;
+      min-height: 0;
+    }
+
+    .site-drawer__nav {
+      padding-block: 0.375rem;
+    }
+
+    .site-drawer__link {
       padding: 0.5rem 0;
-      text-align: right;
+      color: hsl(var(--muted-foreground));
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
     }
 
-    .expanded #headerExpandContent {
-      grid-template-rows: 1fr;
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .expanded.not-top #headerExpandContent,
-    header-component:not(.not-top).expanded #headerExpandContent {
-      border-color: hsl(var(--border) / var(--un-border-opacity, 1));
-      border-radius: 0.75rem;
-      padding: 0.5rem 1rem;
-      background-color: hsl(var(--background) / var(--un-bg-opacity, 1));
-    }
-    .expanded.not-top #headerExpandContent {
-      box-shadow:
-        rgb(255, 255, 255) 0px 0px 0px 0px,
-        rgba(24, 24, 27, 0.08) 0px 0px 0px 1px,
-        rgba(39, 39, 42, 0.08) 0px 10px 15px -3px,
-        rgba(39, 39, 42, 0.08) 0px 4px 6px -4px;
+    .site-drawer__tools {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-bottom: 0.75rem;
     }
 
-    /* header component after */
-    header-component #headerExpandContent::after {
-      box-sizing: content-box;
-      content: '';
-      position: absolute;
-      inset-inline: calc(-1rem - 1px);
-      bottom: 0;
-      top: -5rem;
-      z-index: -1;
-      transition: 0.3s;
-      visibility: hidden;
-      opacity: 0;
-      border-bottom: 1px solid transparent;
-    }
-    header-component:not(.not-top) #headerExpandContent::after {
-      visibility: visible;
-      bottom: -1rem;
-      opacity: 1;
-      background-color: hsl(var(--muted) / var(--un-bg-opacity, 1));
-      border-bottom-color: hsl(var(--border) / var(--un-border-opacity, 1));
+    .site-drawer__tool {
+      padding: 0.4rem 0;
+      border: 0;
+      color: hsl(var(--muted-foreground));
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      text-align: start;
+      cursor: pointer;
     }
 
-    #toggleMenu {
-      display: grid !important;
+    .site-drawer__link:hover,
+    .site-drawer__tool:hover {
+      color: hsl(var(--primary));
     }
-  }
 
-  /* dark light mode toggle */
-  #toggleDarkMode {
-    &[data-theme='dark'] {
-      & .system {
-        display: none;
-      }
-      & .dark {
-        display: block;
-      }
-    }
-    &[data-theme='light'] {
-      & .system {
-        display: none;
-      }
-      .light {
-        display: block;
-      }
+    .shortcuts-hint {
+      display: none;
     }
   }
 </style>

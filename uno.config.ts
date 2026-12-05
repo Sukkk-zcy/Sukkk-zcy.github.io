@@ -38,12 +38,12 @@ const typographyConfig: TypographyOptions = {
       'font-weight': '600',
       'letter-spacing': '-0.01em'
     },
-    'h2': {
+    h2: {
       'margin-top': '2.4em',
       'margin-bottom': '0.9em',
       'line-height': '1.35'
     },
-    'h3': {
+    h3: {
       'margin-top': '1.9em',
       'margin-bottom': '0.7em',
       'line-height': '1.4'
@@ -98,7 +98,7 @@ const typographyConfig: TypographyOptions = {
       'border-color': 'hsl(var(--border) / 0.6)',
       'border-inline-start': '2px solid hsl(var(--primary) / 0.35)',
       'border-radius': 'var(--radius-md)',
-      'padding': '1rem 1.25rem',
+      padding: '1rem 1.25rem',
       'background-color': 'hsl(var(--muted) / 0.45)',
       'font-style': 'normal',
       'box-shadow': 'none',
@@ -191,7 +191,19 @@ export default defineConfig({
   ],
   rules,
   theme: {
-    colors: themeColors
+    colors: themeColors,
+    // 圆角统一走设计令牌，避免 .rounded-lg 之类的工具类绕过 --radius
+    borderRadius: {
+      none: '0',
+      sm: 'var(--radius-sm)',
+      DEFAULT: 'var(--radius)',
+      md: 'var(--radius-md)',
+      lg: 'var(--radius-lg)',
+      xl: 'var(--radius-xl)',
+      '2xl': 'var(--radius-2xl)',
+      '3xl': 'var(--radius-2xl)',
+      full: 'var(--radius-full)'
+    }
   },
   // https://unocss.dev/guide/extracting#limitations
   safelist: [

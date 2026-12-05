@@ -8,7 +8,6 @@ import { integ } from '@/site-config'
 
 interface Props {
   meta: SiteMeta
-  highlightColor?: string
   back?: string
   hideBack?: boolean
   mainClass?: string
@@ -22,7 +21,6 @@ interface Props {
 
 const {
   meta,
-  highlightColor,
   back = '/',
   hideBack = false,
   mainClass,
@@ -35,11 +33,11 @@ const {
   ...props
 } = Astro.props
 
-const hasSidebar = mode === 'default' || mode === 'article'
+const hasSidebar = mode === 'default'
 const isSingleColumn = mode === 'centered' || mode === 'wide'
 ---
 
-<PageLayout {meta} {highlightColor} {...props}>
+<PageLayout {meta} {...props}>
   <div class='reading-progress' aria-hidden='true'>
     <div id='reading-progress-bar' class='reading-progress-bar'></div>
   </div>
@@ -68,20 +66,12 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
     )}
   >
     {
-      mode === 'article' && (
-        <aside class='article-left-rail animate'>
-          <slot name='left-sidebar' />
-        </aside>
-      )
-    }
-    {
       hasSidebar && (
         <>
           {/* Sidebar */}
           <aside
             class={cn(
               'animate top-20 min-w-48 basis-60 overflow-y-scroll max-md:hidden z-40 fixed md:sticky md:order-2 lg:shrink-0 max-md:border max-md:px-4 max-md:py-3 max-md:bg-muted max-md:rounded-xl',
-              mode === 'article' && 'article-toc-rail',
               sidebarClass
             )}
             style='max-height:calc(100vh - 7rem); display: flex; flex-direction: column;'
@@ -101,7 +91,7 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
     <article
       class={cn(
         'min-w-0 grow',
-        mode === 'article' && 'article-reading-column',
+        mode === 'article' && 'article-reading-column post-shell article-shell',
         isSingleColumn && 'single-page-column'
       )}
     >
@@ -127,8 +117,12 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
   {
     mode === 'article' && (
       <nav class='article-mobile-actions' aria-label='文章阅读工具'>
-        <button type='button' data-mobile-toc>目录</button>
-        <span data-mobile-reading-progress aria-live='off'>0%</span>
+        <button type='button' data-mobile-toc>
+          目录
+        </button>
+        <span data-mobile-reading-progress aria-live='off'>
+          0%
+        </span>
         {articleHasSeries && <a href={articleSeriesTarget}>系列</a>}
       </nav>
     )
@@ -292,7 +286,15 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
     document.querySelectorAll<HTMLButtonElement>('[data-mobile-toc]').forEach((button) => {
       if (button.dataset.ready === 'true') return
       button.dataset.ready = 'true'
-      button.addEventListener('click', () => document.getElementById('sidebar-btn')?.click())
+      button.addEventListener('click', () => {
+        const toc = document.getElementById('article-toc')
+        if (toc instanceof HTMLDetailsElement) {
+          toc.open = true
+          toc.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          return
+        }
+        document.getElementById('sidebar-btn')?.click()
+      })
     })
   }
 
@@ -493,73 +495,40 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
 
 <style is:global>
   .article-reading-layout {
-    width: min(80rem, calc(100vw - 3rem));
-    margin-inline: 50%;
-    display: grid;
-    grid-template-columns: minmax(8rem, 11rem) minmax(0, 50rem) minmax(11rem, 15.5rem);
-    gap: clamp(1rem, 2vw, 1.75rem);
-    /* 左右栏贴向容器边缘，中间内容列尽可能宽 */
-    justify-content: space-between;
-    transform: translateX(-50%);
+    width: 100%;
+    margin-inline: auto;
+    display: block;
   }
 
   .article-reading-column {
-    grid-column: 2;
+    width: 100%;
   }
 
-  .article-left-rail {
-    position: sticky;
-    top: 8.5rem !important;
-    grid-column: 1;
-    grid-row: 1;
-    align-self: start;
-    min-width: 0;
-    max-height: calc(100vh - 9rem) !important;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    scrollbar-width: thin;
+  /* 文章外壳：单列 720px 纸张，标题、元信息、正文都在同一张纸上 */
+  .article-shell {
+    padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.125rem, 3.2vw, 2rem) 2.25rem;
+    animation: article-shell-in 400ms var(--ease-out) 40ms both;
   }
 
-  .article-toc-rail {
-    grid-column: 3;
-    grid-row: 1;
-    align-self: start;
-    order: initial;
-    min-width: 0;
-    max-height: calc(100vh - 9rem) !important;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    position: sticky;
-    top: 8.5rem !important;
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted-foreground) / 0.18) transparent;
+  @keyframes article-shell-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+    to {
+      opacity: 1;
+      translate: none;
+    }
   }
 
-  /* 右侧目录滚动条收窄并透明化，避免出现一条贯穿视口的深色轨道 */
-  .article-toc-rail::-webkit-scrollbar {
-    width: 4px;
-  }
-
-  .article-toc-rail::-webkit-scrollbar-track,
-  .article-left-rail::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .article-toc-rail::-webkit-scrollbar-thumb,
-  .article-left-rail::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--muted-foreground) / 0.18);
-    border-radius: 999px;
-  }
-
-  .article-toc-rail:hover::-webkit-scrollbar-thumb,
-  .article-left-rail:hover::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--muted-foreground) / 0.32);
+  @media (prefers-reduced-motion: reduce) {
+    .article-shell {
+      animation: none;
+    }
   }
 
   .article-bottom {
-    width: min(50rem, 100%);
+    width: 100%;
     margin-inline: auto;
     display: block;
   }
@@ -599,42 +568,17 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
     display: none;
   }
 
-  @media (max-width: 1199px) and (min-width: 770px) {
-    .article-reading-layout {
-      width: 100%;
-      margin-inline: 0;
-      grid-template-columns: minmax(0, 50rem) minmax(11rem, 15rem);
-      justify-content: center;
-      transform: none;
-    }
-
-    .article-reading-column {
-      grid-column: 1;
-    }
-
-    .article-left-rail {
-      display: none;
-    }
-
-    .article-toc-rail {
-      grid-column: 2;
-    }
-  }
-
   @media (max-width: 769px) {
     .article-reading-layout {
       width: 100%;
       margin-inline: 0;
       display: block;
-      transform: none;
     }
 
-    .article-reading-column {
-      width: 100%;
-    }
-
-    .article-left-rail {
-      display: none;
+    .article-shell {
+      padding: 1.25rem 1.0625rem 1.5rem;
+      border-inline: 0;
+      border-radius: 0;
     }
 
     .article-bottom {

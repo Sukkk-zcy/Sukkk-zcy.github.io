@@ -8,11 +8,10 @@ import 'katex/dist/katex.min.css'
 import config from 'virtual:config'
 
 import { MediumZoom } from 'astro-pure/advanced'
-import { ArticleBottom, Hero, TOC } from 'astro-pure/components/pages'
+import { ArticleBottom, Hero } from 'astro-pure/components/pages'
 import PageLayout from '@/layouts/ContentLayout.astro'
 import ArticleKnowledge from '@/components/blog/ArticleKnowledge.astro'
 import ArticleOverview from '@/components/blog/ArticleOverview.astro'
-import ArticleRail from '@/components/blog/ArticleRail.astro'
 import CategoryBreadcrumbs from '@/components/blog/CategoryBreadcrumbs.astro'
 import SeriesNav from '@/components/blog/SeriesNav.astro'
 import type { Backlink } from '@/utils/backlinks'
@@ -36,13 +35,7 @@ const {
   outgoingLinks = []
 } = Astro.props
 
-const {
-  description,
-  heroImage,
-  publishDate,
-  title,
-  updatedDate
-} = data
+const { description, heroImage, publishDate, title, updatedDate } = data
 
 const socialImage = heroImage
   ? typeof heroImage.src === 'string'
@@ -50,7 +43,6 @@ const socialImage = heroImage
     : heroImage.src.src
   : config.socialCard
 const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString()
-const primaryColor = data.heroImage?.color ?? '#B19CD9'
 const currentPostSlug = getPostSlug(Astro.props.post)
 const seriesMembers = data.series
   ? posts
@@ -68,24 +60,12 @@ const hasSeries = seriesMembers.length > 1 && seriesPosition > 0
 
 <PageLayout
   meta={{ articleDate, description, ogImage: socialImage, title }}
-  highlightColor={primaryColor}
   back='/blog'
   mode='article'
   graphTarget='#blog-graph-view'
   articleHasSeries={hasSeries}
-  articleSeriesTarget='#series-navigation'
+  articleSeriesTarget='#article-toc'
 >
-  <Fragment slot='left-sidebar'>
-    <ArticleRail
-      post={Astro.props.post}
-      inboundLinks={backlinks.length}
-      outboundLinks={outgoingLinks.length}
-      readingTime={remarkPluginFrontmatter.minutesRead as string}
-    />
-  </Fragment>
-
-  {!!headings.length && <TOC {headings} slot='sidebar' />}
-
   <Fragment slot='header'>
     <CategoryBreadcrumbs post={Astro.props.post} />
     <Hero {data} {remarkPluginFrontmatter} />
@@ -96,11 +76,31 @@ const hasSeries = seriesMembers.length > 1 && seriesPosition > 0
       seriesPosition={hasSeries ? seriesPosition : undefined}
       seriesLength={hasSeries ? seriesMembers.length : undefined}
     />
+
+    {
+      headings.length > 1 && (
+        <details class='article-toc' id='article-toc'>
+          <summary>
+            <span class='article-toc__label'>目录</span>
+            <span class='article-toc__count'>{headings.length} 节</span>
+          </summary>
+          <ol class='article-toc__list'>
+            {headings
+              .filter((heading) => heading.depth <= 3)
+              .map((heading) => (
+                <li class={`article-toc__item article-toc__item--h${heading.depth}`}>
+                  <a href={`#${heading.slug}`}>{heading.text.replace(/\s*#+$/, '')}</a>
+                </li>
+              ))}
+          </ol>
+        </details>
+      )
+    }
   </Fragment>
 
   <slot />
 
-  <div slot='content-after' class='mt-8 flex flex-col gap-3 sm:gap-6 border-t pt-8'>
+  <div slot='content-after' class='article-after'>
     <SeriesNav post={Astro.props.post} {posts} />
 
     <ArticleKnowledge
@@ -280,6 +280,104 @@ const hasSeries = seriesMembers.length > 1 && seriesPosition > 0
 <style>
   .blog-graph-view {
     margin-top: 0;
+  }
+
+  /* 文内目录：折叠态只有一行等宽小字，展开后是细分隔线列表 */
+  .article-toc {
+    margin-top: 1.75rem;
+    border-top: 1px solid hsl(var(--border) / 0.8);
+    font-family: var(--font-mono);
+  }
+
+  .article-toc summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .article-toc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .article-toc summary::after {
+    content: '＋';
+    font-size: 0.75rem;
+    opacity: 0.6;
+    transition: transform 200ms var(--ease-standard);
+  }
+
+  .article-toc[open] summary::after {
+    content: '－';
+  }
+
+  .article-toc__label {
+    text-transform: uppercase;
+  }
+
+  .article-toc__count {
+    margin-inline-start: auto;
+    margin-inline-end: 0.75rem;
+    opacity: 0.6;
+  }
+
+  .article-toc__list {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0 0 0.75rem;
+    list-style: none;
+    counter-reset: toc;
+  }
+
+  .article-toc__item {
+    counter-increment: toc;
+    font-size: 0.75rem;
+    line-height: 1.9;
+  }
+
+  .article-toc__item a {
+    display: inline-flex;
+    gap: 0.625rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .article-toc__item a::before {
+    content: counter(toc, decimal-leading-zero);
+    color: hsl(var(--muted-foreground) / 0.55);
+    font-size: 0.625rem;
+  }
+
+  .article-toc__item a:hover {
+    color: hsl(var(--primary));
+  }
+
+  .article-toc__item--h3 {
+    padding-inline-start: 1.375rem;
+  }
+
+  .article-toc__item--h3 a::before {
+    content: '·';
+  }
+
+  .article-after {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid hsl(var(--border) / 0.8);
+  }
+
+  @media (max-width: 640px) {
+    .article-toc__list {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 

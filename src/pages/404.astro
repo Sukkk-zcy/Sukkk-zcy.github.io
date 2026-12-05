@@ -1,5 +1,4 @@
 ---
-import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 
 const meta = {
@@ -9,10 +8,47 @@ const meta = {
 ---
 
 <PageLayout {meta}>
-  <div class='px-4 py-10 text-center sm:px-6 lg:px-8'>
-    <h1 class='block text-7xl font-bold sm:text-9xl'>404</h1>
-    <p class='mt-3 text-muted-foreground'>Oops, something went wrong.</p>
-    <p class='text-lg'>Sorry, we couldn't find your page.</p>
-    <Button title='Back to home' href='/' variant='ahead' class='mt-5' />
-  </div>
+  <main class='not-found'>
+    <span class='mono-label'>Error</span>
+    <h1 class='not-found__code'>404</h1>
+    <p class='page-lead'>这个地址没有对应的页面，可能是链接过期或拼写有误。</p>
+    <nav class='not-found__links'>
+      <a href='/'>← 回到首页</a>
+      <a href='/blog'>浏览全部文章</a>
+      <a href='/archives'>按时间查找</a>
+    </nav>
+  </main>
 </PageLayout>
+
+<style>
+  .not-found {
+    padding-top: 2.5rem;
+  }
+
+  .not-found__code {
+    margin-top: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: clamp(4rem, 3rem + 8vw, 8rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .not-found__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+  }
+
+  .not-found__links a {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .not-found__links a:hover {
+    color: hsl(var(--primary));
+  }
+</style>

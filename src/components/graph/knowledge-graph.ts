@@ -54,10 +54,10 @@ type ContentIndex = Record<string, ContentDetails>
 
 const initialized = new WeakSet<HTMLElement>()
 const colors: Record<NodeKind, string> = {
-  blog: '#8b5cf6',
-  docs: '#0ea5e9',
-  tag: '#f59e0b',
-  category: '#10b981'
+  blog: '#c2410c',
+  docs: '#d97706',
+  tag: '#a16207',
+  category: '#7c2d12'
 }
 let indexPromise: Promise<ContentIndex> | null = null
 

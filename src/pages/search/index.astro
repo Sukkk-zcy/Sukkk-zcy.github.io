@@ -1,6 +1,5 @@
 ---
 import { PFSearch } from 'astro-pure/components/pages'
-import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import { integ } from '@/site-config'
 
@@ -11,23 +10,34 @@ const meta = {
 ---
 
 <PageLayout {meta}>
-  <Button title='Back' href='/blog' variant='back' />
-  <main class='mt-6 lg:mt-10'>
-    <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>Search</h1>
-    </div>
+  <main class='search-page'>
+    <header class='page-head'>
+      <span class='mono-label'>Find</span>
+      <h1 class='page-title'>搜索</h1>
+      <p class='page-lead'>在全站文章中查找关键词。</p>
+    </header>
 
-    <div id='content' class='animate'>
-      {
-        integ.pagefind ? (
-          <>
-            <p>Enter a search term or phrase to search the blog.</p>
-            <PFSearch />
-          </>
-        ) : (
-          <p>Pagefind is disabled.</p>
-        )
-      }
-    </div>
+    <div class='divider'></div>
+
+    {
+      integ.pagefind ? (
+        <PFSearch />
+      ) : (
+        <p class='empty-state'>
+          Pagefind 未启用。页头的搜索框使用站内索引，可直接用 <kbd>/</kbd> 聚焦。
+        </p>
+      )
+    }
   </main>
 </PageLayout>
+
+<style>
+  .page-title {
+    margin-top: 0.5rem;
+  }
+
+  .empty-state {
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+</style>

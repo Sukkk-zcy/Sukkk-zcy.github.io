@@ -31,12 +31,36 @@ export function currentMode(): DisplayMode {
   return 'day'
 }
 
-export function applyMode(mode: DisplayMode) {
-  const root = document.documentElement
+/**
+ * 解析应该使用的模式：显式选择优先，其次是旧的 theme 键，最后跟随系统。
+ * 注意不能读当前 DOM 的 class——视图切换时 Astro 会用新文档的 html 属性
+ * 覆盖当前节点，class 会先被清掉。
+ */
+export function resolveMode(): DisplayMode {
+  const stored = readStoredMode()
+  if (stored) return stored
+
+  try {
+    const legacy = localStorage.getItem('theme')
+    if (legacy === 'dark') return 'night'
+    if (legacy === 'light') return 'day'
+  } catch {
+    /* 忽略隐私模式下的读取失败 */
+  }
+
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
+}
+
+export function applyModeToDocument(doc: Document, mode: DisplayMode) {
+  const root = doc.documentElement
   root.classList.toggle('dark', mode === 'night')
   root.classList.toggle('sunny', mode === 'sunny')
   root.dataset.mode = mode
   root.setAttribute('data-theme', mode === 'night' ? 'dark' : 'light')
+}
+
+export function applyMode(mode: DisplayMode) {
+  applyModeToDocument(document, mode)
 
   const themeColor = document.querySelector('meta[name="theme-color"]')
   themeColor?.setAttribute('content', MODE_COLOR[mode])
@@ -63,8 +87,7 @@ export function cycleMode() {
 }
 
 export function applyStoredMode() {
-  const stored = readStoredMode()
-  applyMode(stored ?? currentMode())
+  applyMode(resolveMode())
 }
 
 /** D / N / S 快捷键，和参考站一致。输入框内不触发。 */

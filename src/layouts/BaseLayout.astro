@@ -131,10 +131,25 @@ const {
     </style>
 
     <script>
-      import { applyStoredMode } from '@/components/scripts/display-mode'
+      import {
+        applyModeToDocument,
+        applyStoredMode,
+        resolveMode
+      } from '@/components/scripts/display-mode'
 
-      // 视图切换后重新套用显示模式（html 不参与快照替换，但这里保持幂等）
+      // 初次进入时把模式套到当前文档
       applyStoredMode()
+
+      // 站内跳转时 Astro 会用新文档的 <html> 属性覆盖当前节点，class 会丢失；
+      // 在交换前把模式写进即将替换的新文档，避免页面闪成浅色。
+      document.addEventListener('astro:before-swap', (event) => {
+        const { newDocument } = event as Event & { newDocument: Document }
+        if (newDocument?.documentElement) {
+          applyModeToDocument(newDocument, resolveMode())
+        }
+      })
+
+      document.addEventListener('astro:after-swap', applyStoredMode)
 
       function animatePageContent() {
         const content = document.querySelector<HTMLElement>('[data-page-content]')
@@ -145,7 +160,6 @@ const {
       }
 
       animatePageContent()
-      document.addEventListener('astro:after-swap', applyStoredMode)
       document.addEventListener('astro:page-load', animatePageContent)
     </script>
   </body>

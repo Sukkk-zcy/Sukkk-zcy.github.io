@@ -2,9 +2,7 @@
 import { Footer } from 'astro-pure/components/basic'
 import type { SiteMeta } from 'astro-pure/types'
 import BaseHead from '@/components/BaseHead.astro'
-import CategoryBrowserOverlay from '@/components/categories/CategoryBrowserOverlay.astro'
 import CustomHeader from '@/components/CustomHeader.astro'
-import KnowledgeGraph from '@/components/graph/KnowledgeGraph.astro'
 import PageTransition from '@/components/PageTransition.astro'
 import TagCloudOverlay from '@/components/tags/TagCloudOverlay.astro'
 import config from '@/site-config'
@@ -90,8 +88,6 @@ const {
       </div>
       <Footer />
     </div>
-    <CategoryBrowserOverlay />
-    <KnowledgeGraph />
     <TagCloudOverlay />
     <slot name='overlay' />
 

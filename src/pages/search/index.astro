@@ -1,7 +1,5 @@
 ---
-import { PFSearch } from 'astro-pure/components/pages'
 import PageLayout from '@/layouts/BaseLayout.astro'
-import { integ } from '@/site-config'
 
 const meta = {
   description: 'Search relative posts of the whole blog',
@@ -14,30 +12,261 @@ const meta = {
     <header class='page-head'>
       <span class='mono-label'>Find</span>
       <h1 class='page-title'>搜索</h1>
-      <p class='page-lead'>在全站文章中查找关键词。</p>
+      <p class='page-lead'>输入关键词，检索全部文章的标题、摘要、标签与正文。</p>
     </header>
 
     <div class='divider'></div>
 
-    {
-      integ.pagefind ? (
-        <PFSearch />
-      ) : (
-        <p class='empty-state'>
-          Pagefind 未启用。页头的搜索框使用站内索引，可直接用 <kbd>/</kbd> 聚焦。
-        </p>
-      )
-    }
+    <form class='search-form' role='search' data-search-form>
+      <input
+        type='search'
+        name='q'
+        placeholder='关键词，例如 P4、OpenFlow、图床'
+        autocomplete='off'
+        aria-label='搜索关键词'
+        data-search-input
+      />
+      <kbd>/</kbd>
+    </form>
+
+    <p class='search-status' data-search-status aria-live='polite'>加载索引中…</p>
+
+    <div class='entries' data-search-results></div>
   </main>
 </PageLayout>
+
+<script>
+  type IndexEntry = {
+    slug: string
+    title: string
+    description?: string
+    content?: string
+    tags?: string[]
+    categories?: string[]
+    publishDate?: string
+  }
+
+  type SearchDoc = IndexEntry & { haystack: string }
+
+  const form = document.querySelector<HTMLFormElement>('[data-search-form]')
+  const input = document.querySelector<HTMLInputElement>('[data-search-input]')
+  const status = document.querySelector<HTMLElement>('[data-search-status]')
+  const results = document.querySelector<HTMLElement>('[data-search-results]')
+
+  let docsPromise: Promise<SearchDoc[]> | null = null
+
+  const formatDate = (value?: string) => {
+    if (!value) return ''
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return ''
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())}`
+  }
+
+  function loadDocs() {
+    docsPromise ??= fetch('/contentIndex.json')
+      .then((response) => {
+        if (!response.ok) throw new Error('索引加载失败')
+        return response.json() as Promise<Record<string, IndexEntry>>
+      })
+      .then((index) =>
+        Object.values(index).map((entry) => ({
+          ...entry,
+          haystack: [
+            entry.title,
+            entry.description ?? '',
+            (entry.tags ?? []).join(' '),
+            (entry.categories ?? []).join(' '),
+            entry.content ?? ''
+          ]
+            .join(' ')
+            .toLocaleLowerCase()
+        }))
+      )
+    return docsPromise
+  }
+
+  function makeEntry(doc: SearchDoc) {
+    const article = document.createElement('article')
+    article.className = 'entry-card'
+
+    const link = document.createElement('a')
+    link.className = 'entry-link'
+    link.href = `/${doc.slug}`
+
+    const meta = document.createElement('div')
+    meta.className = 'entry-meta entry-meta--top'
+    const chips = [formatDate(doc.publishDate), ...(doc.tags ?? []).slice(0, 3).map((t) => `#${t}`)]
+    chips.filter(Boolean).forEach((text) => {
+      const chip = document.createElement('span')
+      chip.className = 'meta-chip'
+      chip.textContent = text
+      meta.append(chip)
+    })
+
+    const title = document.createElement('h2')
+    title.className = 'entry-title'
+    title.textContent = doc.title
+
+    const excerpt = document.createElement('p')
+    excerpt.className = 'entry-excerpt'
+    const plain = (doc.content ?? '').replace(/\s+/g, ' ').trim()
+    excerpt.textContent = doc.description?.trim() || plain.slice(0, 120)
+
+    link.append(meta, title, excerpt)
+    article.append(link)
+    return article
+  }
+
+  function render(list: SearchDoc[]) {
+    if (!results || !status) return
+    results.replaceChildren(...list.map((doc) => makeEntry(doc)))
+    if (!list.length) {
+      status.textContent = allDocs.length ? '没有匹配的文章' : '索引里还没有文章'
+      return
+    }
+    status.textContent = `找到 ${list.length} 篇文章`
+  }
+
+  let allDocs: SearchDoc[] = []
+
+  async function runSearch(query: string) {
+    if (!results || !status) return
+    try {
+      if (!allDocs.length) allDocs = await loadDocs()
+    } catch {
+      status.textContent = '索引加载失败，请刷新页面重试'
+      return
+    }
+
+    const tokens = query.toLocaleLowerCase().split(/\s+/).filter(Boolean)
+    if (!tokens.length) {
+      results.replaceChildren()
+      status.textContent = `共 ${allDocs.length} 篇文章，输入关键词开始搜索`
+      return
+    }
+
+    const matched = allDocs
+      .filter((doc) => tokens.every((token) => doc.haystack.includes(token)))
+      .sort((a, b) => {
+        const timeA = a.publishDate ? new Date(a.publishDate).getTime() : 0
+        const timeB = b.publishDate ? new Date(b.publishDate).getTime() : 0
+        return timeB - timeA
+      })
+      .slice(0, 20)
+    render(matched)
+  }
+
+  function syncUrl(query: string) {
+    const url = new URL(window.location.href)
+    if (query) url.searchParams.set('q', query)
+    else url.searchParams.delete('q')
+    window.history.replaceState(null, '', url.pathname + url.search)
+  }
+
+  if (form && input && status && results) {
+    const initial = new URLSearchParams(window.location.search).get('q') ?? ''
+    if (initial) {
+      input.value = initial
+      void runSearch(initial)
+    } else {
+      void runSearch('')
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      const query = input.value.trim()
+      syncUrl(query)
+      void runSearch(query)
+    })
+
+    let timer = 0
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer)
+      const query = input.value.trim()
+      timer = window.setTimeout(() => {
+        syncUrl(query)
+        void runSearch(query)
+      }, 220)
+    })
+
+    document.addEventListener('keydown', (event) => {
+      const active = document.activeElement as HTMLElement | null
+      if (
+        event.key === '/' &&
+        active?.tagName !== 'INPUT' &&
+        active?.tagName !== 'TEXTAREA' &&
+        !active?.isContentEditable
+      ) {
+        event.preventDefault()
+        input.focus()
+      }
+    })
+  }
+</script>
 
 <style>
   .page-title {
     margin-top: 0.5rem;
   }
 
-  .empty-state {
-    text-transform: none;
-    letter-spacing: 0.02em;
+  .search-form {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .search-form input {
+    width: 100%;
+    padding: 0.35rem 0;
+    border: 0;
+    color: hsl(var(--foreground));
+    background: transparent;
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    outline: none;
+  }
+
+  .search-form input::placeholder {
+    color: hsl(var(--muted-foreground) / 0.55);
+    font-size: 1.125rem;
+  }
+
+  .search-form:focus-within {
+    border-bottom-color: hsl(var(--primary));
+  }
+
+  .search-form kbd {
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    padding: 1px 6px;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-sm);
+  }
+
+  .search-status {
+    margin-top: 0.9rem;
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+  }
+
+  .entries {
+    margin-top: 1.25rem;
+  }
+
+  .entry-meta--top {
+    margin-top: 0;
+    margin-bottom: 0.6rem;
+  }
+
+  .entry-card:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 </style>

@@ -2,8 +2,6 @@
 import config from 'virtual:config'
 
 import { Icon } from 'astro-pure/user'
-
-import Search from './Search.astro'
 ---
 
 <header-component class='site-header' transition:persist='site-header'>
@@ -28,15 +26,11 @@ import Search from './Search.astro'
     </nav>
 
     <div class='site-tools'>
-      <Search />
+      <a class='site-tool' href='/search' aria-label='搜索' title='搜索' data-astro-prefetch>
+        <Icon class='size-4' name='search' />
+      </a>
       <button aria-label='标签云' title='标签云' data-tagcloud-trigger class='site-tool'>
         <Icon class='size-4' name='hashtag' />
-      </button>
-      <button aria-label='分类浏览' title='分类浏览' data-category-open class='site-tool'>
-        <Icon class='size-4' name='package' />
-      </button>
-      <button aria-label='知识图谱' title='知识图谱' data-graph-open class='site-tool'>
-        <Icon class='size-4' name='earth' />
       </button>
     </div>
 
@@ -62,9 +56,8 @@ import Search from './Search.astro'
       }
     </nav>
     <div class='site-drawer__tools'>
+      <a href='/search' class='site-drawer__tool' data-astro-prefetch>搜索</a>
       <button data-tagcloud-trigger class='site-drawer__tool'>标签云</button>
-      <button data-category-open class='site-drawer__tool'>分类浏览</button>
-      <button data-graph-open class='site-drawer__tool'>知识图谱</button>
     </div>
   </div>
 </header-component>
@@ -275,32 +268,6 @@ import Search from './Search.astro'
     font-size: 0.5625rem;
   }
 
-  /* Search 组件的触发按钮跟着头部走 */
-  .site-header :global(.search-button) {
-    display: grid;
-    width: 1.875rem;
-    height: 1.875rem;
-    place-items: center;
-    border: 0;
-    border-radius: var(--radius-sm);
-    color: hsl(var(--muted-foreground));
-    background: transparent;
-    cursor: pointer;
-    transition:
-      color var(--duration-base) var(--ease-standard),
-      background-color var(--duration-base) var(--ease-standard);
-  }
-
-  .site-header :global(.search-button:hover) {
-    color: hsl(var(--primary));
-    background: hsl(var(--muted) / 0.8);
-  }
-
-  .site-header :global(.search-button svg) {
-    width: 1rem;
-    height: 1rem;
-  }
-
   @media (max-width: 900px) {
     .site-nav,
     .site-tools {
@@ -343,7 +310,7 @@ import Search from './Search.astro'
     }
 
     .site-drawer__tools {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       padding-bottom: 0.75rem;
     }
 

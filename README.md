@@ -16,7 +16,7 @@
 - [Astro](https://astro.build) - 静态站点生成
 - [astro-pure](https://github.com/cworld1/astro-pure) - 主题框架
 - [UnoCSS](https://unocss.dev) - 原子化样式
-- [FlexSearch](https://github.com/nextapps-de/flexsearch) - 全文搜索
+- 站内搜索基于 `contentIndex.json` 内容索引，按关键词做子串匹配。
 - [Mermaid](https://mermaid.js.org) - 图表支持
 
 ## 本地开发

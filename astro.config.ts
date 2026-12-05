@@ -59,6 +59,19 @@ export default defineConfig({
   // adapter: vercel(),
   // output: 'server',
   output: 'static',
+
+  // [Redirects]
+  // 标签收敛后，旧的“分类同名标签”地址仍可能被外部收藏或搜索结果引用。
+  // 只保留历史上真实出现过的写法（front matter 与站内链接中的原始大小写）。
+  // Windows 文件系统大小写不敏感，同时写大小写两组键会被折叠成同一个目录，
+  // 而 GitHub Pages 按路径大小写精确匹配，因此不能覆盖 /tags/sdn、/tags/p4。
+  // 静态托管只能为每个条目生成一个 meta refresh 页面（不是 HTTP 301），
+  // 由浏览器跳转到对应的分类目录。
+  redirects: {
+    '/tags/SDN': '/categories/SDN',
+    '/tags/P4': '/categories/P4',
+    '/tags/开发工具': '/categories/Devtools'
+  },
   // Local (standalone)
   // adapter: node({ mode: 'standalone' }),
   // output: 'server',
@@ -132,6 +145,9 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const parts = new URL(page).pathname.split('/').filter(Boolean)
+        // 已合并的标签地址只是重定向页，不进入 sitemap
+        const legacyTags = new Set(['SDN', 'sdn', 'P4', 'p4', '开发工具'])
+        if (parts[0] === 'tags' && parts.length === 2 && legacyTags.has(parts[1])) return false
         if (parts[0] !== 'blog') return true
         if (parts.length === 1) return true // /blog (list page)
         if (parts.length === 2) return /^\d+$/.test(parts[1]) // pagination /blog/2

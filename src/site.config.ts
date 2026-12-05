@@ -30,12 +30,14 @@ export const theme: ThemeUserConfig = {
   customCss: [],
 
   header: {
+    // 顶层导航只保留“内容入口”：博客 / 分类 / 归档 / 友链 / 关于。
+    // 标签是跨目录的二级维度，入口在 /blog 的“沿标签发现”、每篇文章的标签
+    // 以及页头的标签云按钮，不再占用顶层导航位。
     menu: [
       { title: '博客', link: '/blog' },
       { title: '分类', link: '/categories' },
-      { title: '标签', link: '/tags' },
+      { title: '归档', link: '/archives' },
       { title: '友链', link: '/links' },
-      { title: '时光机', link: '/archives' },
       { title: '关于', link: '/about' }
     ]
   },

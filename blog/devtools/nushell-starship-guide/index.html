@@ -1,0 +1,890 @@
+<!DOCTYPE html><html lang="zh-CN" class="overflow-y-scroll astro-37fxchfa" data-astro-transition-scope="astro-mo47iqwu-1"> <head><script>
+      ;(function () {
+        var mode = ''
+        try {
+          mode = localStorage.getItem('display-mode') || ''
+        } catch (e) {}
+        if (mode !== 'night' && mode !== 'day' && mode !== 'sunny') {
+          var legacy = ''
+          try {
+            legacy = localStorage.getItem('theme') || ''
+          } catch (e) {}
+          if (legacy === 'dark') mode = 'night'
+          else if (legacy === 'light') mode = 'day'
+          else mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
+        }
+        var root = document.documentElement
+        root.classList.toggle('dark', mode === 'night')
+        root.classList.toggle('sunny', mode === 'sunny')
+        root.dataset.mode = mode
+        root.setAttribute('data-theme', mode === 'night' ? 'dark' : 'light')
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) {
+          meta.setAttribute(
+            'content',
+            mode === 'night' ? '#0a0a0a' : mode === 'sunny' ? '#f8f4ec' : '#f5f0eb'
+          )
+        }
+      })()
+    </script><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no, viewport-fit=cover" name="viewport"><meta content="IE=edge" http-equiv="X-UA-Compatible"><title>Nushell + Starship 终端环境配置指南</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="dns-prefetch" href="https://dummyjson.com"><link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon/favicon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/favicon/favicon-180.png"><link rel="canonical" href="https://sukkk-zcy.github.io/blog/devtools/nushell-starship-guide"><meta content="Nushell + Starship 终端环境配置指南" name="title"><meta content="Nushell 与 Starship 的安装与配置全流程：结构化 Shell 的语法要点、提示符主题定制、性能诊断与跨 Shell 复用。" name="description"><meta content="Sukkk" name="author"><meta name="color-scheme" content="light dark"><meta content="article" property="og:type"><meta content="Nushell + Starship 终端环境配置指南" property="og:title"><meta content="Nushell 与 Starship 的安装与配置全流程：结构化 Shell 的语法要点、提示符主题定制、性能诊断与跨 Shell 复用。" property="og:description"><meta content="https://sukkk-zcy.github.io/blog/devtools/nushell-starship-guide" property="og:url"><meta content="Sukkk" property="og:site_name"><meta content="zh_CN" property="og:locale"><meta content="https://sukkk-zcy.github.io/og-cover.png" property="og:image"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="image/png" property="og:image:type"><meta content="Sukkk - 记录技术笔记和成长历程" property="og:image:alt"><meta content="Sukkk" property="article:author"><meta content="2026-06-28T00:00:00.000Z" property="article:published_time"><meta content="summary_large_image" property="twitter:card"><meta content="https://sukkk-zcy.github.io/blog/devtools/nushell-starship-guide" property="twitter:url"><meta content="Nushell + Starship 终端环境配置指南" property="twitter:title"><meta content="Nushell 与 Starship 的安装与配置全流程：结构化 Shell 的语法要点、提示符主题定制、性能诊断与跨 Shell 复用。" property="twitter:description"><meta content="https://sukkk-zcy.github.io/og-cover.png" property="twitter:image"><link href="/sitemap-index.xml" rel="sitemap"><link rel="alternate" type="application/rss+xml" title="Sukkk" href="https://sukkk-zcy.github.io/rss.xml"><meta content="Astro v6.4.8" name="generator"><script type="module">console.log("%c Sukkk Blog %c https://github.com/Sukkk-zcy","color:#fff;background:linear-gradient(90deg,#448bff,#44e9ff);padding:5px 0;","color:#000;background:linear-gradient(90deg,#44e9ff,#ffffff);padding:5px 10px 5px 0px;");</script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B9LQvgpz.js"></script><link rel="stylesheet" href="/_astro/BaseLayout.srL8oXcw.css"><style>.tippy-box[data-animation=fade][data-state=hidden]{opacity:0}[data-tippy-root]{max-width:calc(100vw - 10px)}.tippy-box{position:relative;background-color:#333;color:#fff;border-radius:4px;font-size:14px;line-height:1.4;white-space:normal;outline:0;transition-property:transform,visibility,opacity}.tippy-box[data-placement^=top]>.tippy-arrow{bottom:0}.tippy-box[data-placement^=top]>.tippy-arrow:before{bottom:-7px;left:0;border-width:8px 8px 0;border-top-color:initial;transform-origin:center top}.tippy-box[data-placement^=bottom]>.tippy-arrow{top:0}.tippy-box[data-placement^=bottom]>.tippy-arrow:before{top:-7px;left:0;border-width:0 8px 8px;border-bottom-color:initial;transform-origin:center bottom}.tippy-box[data-placement^=left]>.tippy-arrow{right:0}.tippy-box[data-placement^=left]>.tippy-arrow:before{border-width:8px 0 8px 8px;border-left-color:initial;right:-7px;transform-origin:center left}.tippy-box[data-placement^=right]>.tippy-arrow{left:0}.tippy-box[data-placement^=right]>.tippy-arrow:before{left:-7px;border-width:8px 8px 8px 0;border-right-color:initial;transform-origin:center right}.tippy-box[data-inertia][data-state=visible]{transition-timing-function:cubic-bezier(.54,1.5,.38,1.11)}.tippy-arrow{width:16px;height:16px;color:#333}.tippy-arrow:before{content:"";position:absolute;border-color:transparent;border-style:solid}.tippy-content{position:relative;padding:5px 9px;z-index:1}
+</style><link rel="stylesheet" href="/_astro/_..DXQBXgqy.css"><link rel="stylesheet" href="/_astro/PFSearch.DoZA-3oD.css"><style>:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}
+.expand-content:where(.astro-znbwadyx){grid-template-rows:0fr}.expanded:where(.astro-znbwadyx) .expand-content:where(.astro-znbwadyx){grid-template-rows:1fr}svg:where(.astro-udet5etc){color:var(--sl-icon-color);font-size:var(--sl-icon-size, 1em);width:1.5em;height:1.5em}.aside:where(.astro-x75cnk7d)>.aside-container:where(.astro-x75cnk7d){--un-bg-opacity: .07;&.aside-tip{--primary: 234 60% 60%}&.aside-caution{--primary: 41 90% 50%}&.aside-danger{--primary: 339 90% 60%}.aside-content{>:where(.astro-x75cnk7d):first-child{margin-top:0}>:where(.astro-x75cnk7d):last-child{margin-bottom:0}}}.sl-steps{--bullet-size: 1.75rem ;--bullet-margin: .375rem;list-style:none!important;counter-reset:steps-counter var(--sl-steps-start, 0);padding-inline-start:0!important}.sl-steps>li{counter-increment:steps-counter;position:relative;padding-inline-start:calc(var(--bullet-size) + 1rem);padding-bottom:1px;min-height:calc(var(--bullet-size) + var(--bullet-margin))}.sl-steps>li+li{margin-top:0}.sl-steps>li:before{content:counter(steps-counter);position:absolute;top:0;inset-inline-start:0;width:var(--bullet-size);height:var(--bullet-size);line-height:var(--bullet-size);font-size:.8125rem;font-weight:600;text-align:center;color:hsl(var(--foreground) / var(--un-text-opacity, 1));background-color:hsl(var(--card) / var(--un-bg-opacity, 1));border-radius:99rem;box-shadow:inset 0 0 0 1px hsl(var(--border) / var(--un-border-opacity, 1))}.sl-steps>li:after{--guide-width: 1px;content:"";position:absolute;top:calc(var(--bullet-size) + var(--bullet-margin));bottom:var(--bullet-margin);inset-inline-start:calc((var(--bullet-size) - var(--guide-width)) / 2);width:var(--guide-width);background-color:hsl(var(--border) / var(--un-border-opacity, 1))}.sl-steps>li>:first-child{--lh: 1.75em ;--shift-y: calc(.5 * (var(--bullet-size) - var(--lh)));margin-top:0;transform:translateY(var(--shift-y));margin-bottom:var(--shift-y);color:hsl(var(--foreground) / var(--un-text-opacity, 1))}.sl-steps>li>:first-child:where(h1,h2,h3,h4,h5,h6){--lh: 1.2em }
+</style><script type="module" src="/_astro/page.BwBBvms9.js"></script><style>[data-astro-transition-scope="astro-mo47iqwu-1"] { view-transition-name: astro-mo47iqwu-1; }@layer astro { ::view-transition-old(astro-mo47iqwu-1) { animation: none; opacity: 0; mix-blend-mode: normal; }::view-transition-new(astro-mo47iqwu-1) { animation: none; mix-blend-mode: normal; }::view-transition-group(astro-mo47iqwu-1) { animation: none } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-mo47iqwu-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-mo47iqwu-1"] { animation: none; mix-blend-mode: normal; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-mo47iqwu-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-mo47iqwu-1"] { animation: none; mix-blend-mode: normal; }</style></head> <body class="bg-background text-foreground astro-37fxchfa" class="astro-scuu7fyy">  <div class="site-atmosphere astro-37fxchfa" aria-hidden="true"> <div class="site-atmosphere__glow astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--1 astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--2 astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--3 astro-37fxchfa"></div> </div> <div class="site-atmosphere__noise astro-37fxchfa" aria-hidden="true"></div> <div id="main-container" class="relative z-[1] mx-auto w-full max-w-[52rem] min-h-[100dvh] flex flex-col justify-between astro-37fxchfa"> <header-component class="site-header astro-eag27k4z" data-astro-transition-persist="site-header"> <div class="site-header__scrim astro-eag27k4z" aria-hidden="true"></div> <div class="site-header__bar astro-eag27k4z"> <a class="site-brand astro-eag27k4z" href="/" aria-label="Sukkk 首页" data-astro-prefetch> Sukkk<span class="site-brand__dot astro-eag27k4z" aria-hidden="true">.</span> </a> <nav class="site-nav astro-eag27k4z" aria-label="主导航"> <a href="/blog" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 博客 </a><a href="/categories" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 分类 </a><a href="/archives" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 归档 </a><a href="/links" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 友链 </a><a href="/about" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 关于 </a> </nav> <div class="site-tools astro-eag27k4z"> <a class="site-tool astro-eag27k4z" href="/search" aria-label="搜索" title="搜索" data-astro-prefetch> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5 10a5 5 0 1 1 10 0a5 5 0 0 1-10 0m5-7a7 7 0 1 0 4.192 12.606l5.1 5.101a1 1 0 0 0 1.415-1.414l-5.1-5.1A7 7 0 0 0 10 3"/></g></svg> </a> <button aria-label="标签云" title="标签云" data-tagcloud-trigger class="site-tool astro-eag27k4z"> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> </button> </div> <div class="site-modes astro-eag27k4z" role="group" aria-label="显示模式"> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="night" title="夜间 N"></button> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="day" title="日间 D"></button> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="sunny" title="晴日 S"></button> </div> <button id="toggleMenu" class="site-menu-toggle astro-eag27k4z" aria-label="菜单" aria-expanded="false"> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M20 18a1 1 0 0 1 .117 1.993L20 20H4a1 1 0 0 1-.117-1.993L4 18zm0-7a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2zm0-7a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2z"/></g></svg> </button> </div> <div id="headerExpandContent" class="site-drawer astro-eag27k4z"> <nav class="site-drawer__nav astro-eag27k4z" aria-label="主导航（移动端）"> <a href="/blog" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 博客 </a><a href="/categories" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 分类 </a><a href="/archives" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 归档 </a><a href="/links" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 友链 </a><a href="/about" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 关于 </a> </nav> <div class="site-drawer__tools astro-eag27k4z"> <a href="/search" class="site-drawer__tool astro-eag27k4z" data-astro-prefetch> <svg aria-hidden="true" class="size-3.5 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5 10a5 5 0 1 1 10 0a5 5 0 0 1-10 0m5-7a7 7 0 1 0 4.192 12.606l5.1 5.101a1 1 0 0 0 1.415-1.414l-5.1-5.1A7 7 0 0 0 10 3"/></g></svg> <span class="astro-eag27k4z">搜索</span> </a> <button type="button" data-tagcloud-trigger class="site-drawer__tool astro-eag27k4z"> <svg aria-hidden="true" class="size-3.5 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> <span class="astro-eag27k4z">标签云</span> </button> </div> </div> </header-component> <div class="shortcuts-hint astro-eag27k4z" aria-hidden="true"> <kbd class="astro-eag27k4z">D</kbd> day <kbd class="astro-eag27k4z">N</kbd> night <kbd class="astro-eag27k4z">S</kbd> sunny
+</div> <script type="module" src="/_astro/CustomHeader.astro_astro_type_script_index_0_lang.BP1nxJJh.js"></script> <div id="page-content" class="flex-1 w-full astro-37fxchfa" data-page-content> <div class="article-progress astro-scuu7fyy" aria-hidden="true"></div><main class="mt-6 items-start article-reading-layout astro-scuu7fyy">  <article class="min-w-0 grow article-reading-column post-shell article-shell astro-scuu7fyy">  <div id="content-header" class="animate astro-scuu7fyy">  <nav class="category-breadcrumbs astro-764t2oga" aria-label="Article category"><a href="/categories" data-astro-prefetch class="astro-764t2oga">
+分类
+</a><span aria-hidden="true" class="astro-764t2oga">/</span><a href="/categories/Devtools" data-astro-prefetch class="astro-764t2oga">开发工具</a></nav> <div class="post-head astro-dzhm7s2a"> <div class="post-meta astro-dzhm7s2a"> <time datetime="2026-06-28T00:00:00.000Z" class="astro-dzhm7s2a">2026.06.28</time>  <span class="astro-dzhm7s2a">11 min</span> <span class="astro-dzhm7s2a">中文</span> <span class="post-tags astro-dzhm7s2a"> <a aria-label="View more blogs with the tag 终端" href="/tags/终端" class="astro-dzhm7s2a">
+#终端 </a> </span>  </div> <h1 class="post-title astro-dzhm7s2a">Nushell + Starship 终端环境配置指南</h1> <p class="post-description astro-dzhm7s2a">Nushell 与 Starship 的安装与配置全流程：结构化 Shell 的语法要点、提示符主题定制、性能诊断与跨 Shell 复用。</p>  </div> <section class="article-overview astro-bkofsxsv" data-article-overview aria-label="系列位置"><span class="mono-label astro-bkofsxsv">Series</span><p class="article-overview__line astro-bkofsxsv">开发环境搭建<span class="article-overview__index astro-bkofsxsv">03 / 03</span></p></section> <details class="article-toc astro-bvzihdzo" id="article-toc"> <summary class="astro-bvzihdzo"> <span class="article-toc__label astro-bvzihdzo">目录</span> <span class="article-toc__count astro-bvzihdzo">26 节</span> </summary> <ol class="article-toc__list astro-bvzihdzo"> <li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#简介" class="astro-bvzihdzo">简介</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#nushell" class="astro-bvzihdzo">Nushell</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#starship" class="astro-bvzihdzo">Starship</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#安装-nushell" class="astro-bvzihdzo">安装 Nushell</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#方式一winget推荐--windows" class="astro-bvzihdzo">方式一：winget（推荐 / Windows）</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#方式二scoop" class="astro-bvzihdzo">方式二：Scoop</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#方式三cargo" class="astro-bvzihdzo">方式三：cargo</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#设置-nushell-为默认-shell" class="astro-bvzihdzo">设置 Nushell 为默认 Shell</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#配置-nushell" class="astro-bvzihdzo">配置 Nushell</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#配置说明" class="astro-bvzihdzo">配置说明</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#别名一览" class="astro-bvzihdzo">别名一览</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#安装-starship" class="astro-bvzihdzo">安装 Starship</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#方式一wingetwindows" class="astro-bvzihdzo">方式一：winget（Windows）</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#方式二官方安装脚本linux--macos--wsl" class="astro-bvzihdzo">方式二：官方安装脚本（Linux / macOS / WSL）</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#验证安装" class="astro-bvzihdzo">验证安装</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#配置-starship" class="astro-bvzihdzo">配置 Starship</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#使用预设快速起步" class="astro-bvzihdzo">使用预设快速起步</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#自定义配置" class="astro-bvzihdzo">自定义配置</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#配置结构解析" class="astro-bvzihdzo">配置结构解析</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#检查配置" class="astro-bvzihdzo">检查配置</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#nushell--starship-集成" class="astro-bvzihdzo">Nushell + Starship 集成</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#额外技巧" class="astro-bvzihdzo">额外技巧</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#1-目录名替换" class="astro-bvzihdzo">1. 目录名替换</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#2-提示符颜色随退出状态变化" class="astro-bvzihdzo">2. 提示符颜色随退出状态变化</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#3-调试慢提示符" class="astro-bvzihdzo">3. 调试慢提示符</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#参考" class="astro-bvzihdzo">参考</a> </li> </ol> </details> </div>  <div id="content" class="max-w-none animate mt-4 md:min-w-[45ch] overflow-x-hidden prose astro-scuu7fyy">    <h2 id="简介">简介<a class="anchor" href="#简介">#</a></h2>
+<h3 id="nushell">Nushell<a class="anchor" href="#nushell">#</a></h3>
+<p><a href="https://www.nushell.sh/" rel="nofollow noopener noreferrer" target="_blank">Nushell<span style="user-select:none"> ↗</span></a>（简称 Nu）是一个全新的 Shell，与传统 Shell 最大的区别在于它将一切视为<strong>结构化数据</strong>（表格、列表、记录），而不是纯文本流。这意味着你可以像操作数据库一样操作命令行输出：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="nu"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">ls</span><span style="color:#D73A49;--shiki-dark:#F97583"> |</span><span style="color:#D73A49;--shiki-dark:#F97583"> where</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> size</span><span style="color:#D73A49;--shiki-dark:#F97583"> ></span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1mb</span><span style="color:#D73A49;--shiki-dark:#F97583"> |</span><span style="color:#D73A49;--shiki-dark:#F97583"> sort-by</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> modified</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">nu</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="ls | where size > 1mb | sort-by modified" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>Nu 同时支持 Windows / macOS / Linux，写作时稳定版为 <strong>0.113.1</strong>。</p>
+<h3 id="starship">Starship<a class="anchor" href="#starship">#</a></h3>
+<p><a href="https://starship.rs/" rel="nofollow noopener noreferrer" target="_blank">Starship<span style="user-select:none"> ↗</span></a> 是一个用 Rust 编写的 Shell 提示符工具，速度极快（每次渲染约 1-5ms），使用<strong>单一的 TOML 配置文件</strong>，可以跨 Shell（Bash、Zsh、Fish、PowerShell、Nushell）共享同一套配置。写作时版本为 <strong>1.25.1</strong>。</p>
+<hr>
+<h2 id="安装-nushell">安装 Nushell<a class="anchor" href="#安装-nushell">#</a></h2>
+<aside aria-label="运行环境" class="aside my-3 overflow-hidden rounded-xl border astro-x75cnk7d"> <div class="aside-container border-l-8 border-primary px-4 py-3 bg-primary aside-tip astro-x75cnk7d"> <p class="not-prose flex items-center gap-x-2 font-medium text-primary astro-x75cnk7d" aria-hidden="true"> <svg aria-hidden="true" class="astro-x75cnk7d astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M13 20a1 1 0 1 1 0 2h-2a1 1 0 1 1 0-2zM12 2c4.41 0 8 3.543 8 7.933c0 3.006-1.522 5.196-2.78 6.494l-.284.283l-.27.252l-.252.22l-.33.27l-.328.244c-.196.138-.34.329-.466.535l-.145.251l-.141.252c-.24.412-.518.766-1.111.766h-3.786c-.593 0-.871-.354-1.11-.766l-.213-.378c-.145-.253-.305-.494-.54-.66l-.232-.171l-.199-.155l-.227-.188l-.252-.22l-.27-.252l-.285-.283C5.522 15.129 4 12.939 4 9.933C4 5.543 7.59 2 12 2m0 2C8.677 4 6 6.665 6 9.933c0 2.624 1.533 4.494 2.593 5.471l.245.218l.22.182l.27.208l.072.052c.315.222.549.531.762.854l.373.582h2.93l.373-.582c.213-.323.447-.632.762-.854l.243-.182l.206-.165l.233-.2C16.342 14.576 18 12.662 18 9.933C18 6.665 15.323 4 12 4m.293 2.293a1 1 0 0 1 1.497 1.32l-.083.094L12.414 9l1.286 1.286c.364.364.392.937.084 1.333l-.084.095l-1.993 1.993a1 1 0 0 1-1.497-1.32l.083-.094L11.586 11L10.3 9.714a1.01 1.01 0 0 1-.084-1.333l.084-.095z"/></g></svg> 运行环境 </p> <div class="aside-content mt-2 astro-x75cnk7d"> <p>Nushell 在 Windows 上可以直接跑，但如果你同时做 Linux 侧的开发（比如 <a href="/blog/sdn/sdn-04-mininet-experiment">Mininet 网络实验</a>），建议在 <a href="/blog/devtools/wsl2-setup-guide" class="wikilink" data-wikilink="true">WSL2 + Ubuntu 24.04</a> 里也装一份，两边配置可以完全复用——Starship 是真跨 Shell 的。</p> </div> </div> </aside>
+<h3 id="方式一winget推荐--windows">方式一：winget（推荐 / Windows）<a class="anchor" href="#方式一winget推荐--windows">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="powershell"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">winget install nushell</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">powershell</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="winget install nushell" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h3 id="方式二scoop">方式二：Scoop<a class="anchor" href="#方式二scoop">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="powershell"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">scoop install nu</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">powershell</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="scoop install nu" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h3 id="方式三cargo">方式三：cargo<a class="anchor" href="#方式三cargo">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">cargo</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> nu</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --locked</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="cargo install nu --locked" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>安装完成后，在终端输入 <code>nu</code> 即可进入 Nushell。</p>
+<h3 id="设置-nushell-为默认-shell">设置 Nushell 为默认 Shell<a class="anchor" href="#设置-nushell-为默认-shell">#</a></h3>
+<p>在 Windows Terminal 中，进入设置 → 配置文件 → 添加新配置文件，命令行指向 Nu 可执行文件路径：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><pre><code><span class="line"><span>C:\Users\&#x3C;用户名>\AppData\Local\Programs\nu\bin\nu.exe</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">text</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="C:\Users\<用户名>\AppData\Local\Programs\nu\bin\nu.exe" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>也可以在 PowerShell 中通过 <code>$PROFILE</code> 添加：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="powershell"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">nu</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">powershell</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="nu" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<hr>
+<h2 id="配置-nushell">配置 Nushell<a class="anchor" href="#配置-nushell">#</a></h2>
+<p>Nushell 的配置文件位于 <code>%AppData%\nushell\config.nu</code>，在 Nu 中可以用以下命令直接打开：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="nu"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">config nu</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">nu</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="config nu" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>以下是实际使用的配置（<code>C:\Users\&#x3C;用户名>\AppData\Roaming\nushell\config.nu</code>）：</p>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="nu"><pre><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># Nushell Configuration</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">use</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> std</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># ─── Starship Prompt ───────────────────────────────────────────</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.STARSHIP_SHELL </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "nu"</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.PROMPT_COMMAND </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { ||</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    starship</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> prompt</span><span style="color:#D73A49;--shiki-dark:#F97583"> --</span><span style="color:#E36209;--shiki-dark:#FFAB70">cmd-duration</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> $env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.CMD_DURATION_MS </span><span style="color:#032F62;--shiki-dark:#9ECBFF">$"--status=(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.LAST_EXIT_CODE</span><span style="color:#032F62;--shiki-dark:#9ECBFF">)"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.PROMPT_COMMAND_RIGHT </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ""</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.PROMPT_INDICATOR </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ""</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.PROMPT_INDICATOR_VI_INSERT </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ": "</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.PROMPT_INDICATOR_VI_NORMAL </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "〉"</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.PROMPT_MULTILINE_INDICATOR </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "::: "</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># ─── Editor ───────────────────────────────────────────────────</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.EDITOR </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "notepad"</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.VISUAL </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "notepad"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># ─── Aliases ──────────────────────────────────────────────────</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">alias</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> ll</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> ls</span><span style="color:#D73A49;--shiki-dark:#F97583"> -</span><span style="color:#E36209;--shiki-dark:#FFAB70">l</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">alias</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> la</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> ls</span><span style="color:#D73A49;--shiki-dark:#F97583"> -</span><span style="color:#E36209;--shiki-dark:#FFAB70">a</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">alias</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> lla</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> ls</span><span style="color:#D73A49;--shiki-dark:#F97583"> -</span><span style="color:#E36209;--shiki-dark:#FFAB70">la</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">alias</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> g</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> git</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">alias</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> c</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> clear</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">alias</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> vim</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> nvim</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">alias</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> python</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> python3</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># ─── PATH ─────────────────────────────────────────────────────</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.Path </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.Path </span><span style="color:#D73A49;--shiki-dark:#F97583">|</span><span style="color:#D73A49;--shiki-dark:#F97583"> split row</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">char esep</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">|</span><span style="color:#D73A49;--shiki-dark:#F97583"> append</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> 'C:\Users\&#x3C;用户名>\AppData\Local\Programs\nu\bin'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># ─── Default Configurations ──────────────────────────────────</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.config.show_banner </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # 隐藏启动 banner</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.config.history.max_size </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 10000</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">nu</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="# Nushell Configuration
+
+use std
+
+# ─── Starship Prompt ───────────────────────────────────────────
+$env.STARSHIP_SHELL = &#x22;nu&#x22;
+$env.PROMPT_COMMAND = { ||
+    starship prompt --cmd-duration $env.CMD_DURATION_MS $&#x22;--status=($env.LAST_EXIT_CODE)&#x22;
+}
+$env.PROMPT_COMMAND_RIGHT = &#x22;&#x22;
+$env.PROMPT_INDICATOR = &#x22;&#x22;
+$env.PROMPT_INDICATOR_VI_INSERT = &#x22;: &#x22;
+$env.PROMPT_INDICATOR_VI_NORMAL = &#x22;〉&#x22;
+$env.PROMPT_MULTILINE_INDICATOR = &#x22;::: &#x22;
+
+# ─── Editor ───────────────────────────────────────────────────
+$env.EDITOR = &#x22;notepad&#x22;
+$env.VISUAL = &#x22;notepad&#x22;
+
+# ─── Aliases ──────────────────────────────────────────────────
+alias ll = ls -l
+alias la = ls -a
+alias lla = ls -la
+alias g = git
+alias c = clear
+alias vim = nvim
+alias python = python3
+
+# ─── PATH ─────────────────────────────────────────────────────
+$env.Path = ($env.Path | split row (char esep) | append &#x27;C:\Users\<用户名>\AppData\Local\Programs\nu\bin&#x27;)
+
+# ─── Default Configurations ──────────────────────────────────
+$env.config.show_banner = false   # 隐藏启动 banner
+$env.config.history.max_size = 10000" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<h3 id="配置说明">配置说明<a class="anchor" href="#配置说明">#</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>配置项</th><th>说明</th></tr></thead><tbody><tr><td><code>$env.STARSHIP_SHELL = "nu"</code></td><td>告诉 Starship 当前 Shell 是 Nushell</td></tr><tr><td><code>$env.PROMPT_COMMAND</code></td><td>设置 Starship 为主提示符，传递持续时间和退出状态码</td></tr><tr><td><code>$env.PROMPT_INDICATOR</code></td><td>普通模式下提示符为空（由 Starship 接管）</td></tr><tr><td><code>$env.PROMPT_INDICATOR_VI_INSERT</code></td><td>VI 插入模式提示符设为 <code>: </code></td></tr><tr><td><code>$env.PROMPT_INDICATOR_VI_NORMAL</code></td><td>VI 普通模式提示符</td></tr><tr><td><code>show_banner = false</code></td><td>隐藏 Nushell 启动时的 logo 横幅</td></tr><tr><td><code>history.max_size = 10000</code></td><td>限制历史记录最大条数</td></tr></tbody></table></div>
+<h3 id="别名一览">别名一览<a class="anchor" href="#别名一览">#</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>别名</th><th>等价命令</th></tr></thead><tbody><tr><td><code>ll</code></td><td><code>ls -l</code></td></tr><tr><td><code>la</code></td><td><code>ls -a</code></td></tr><tr><td><code>lla</code></td><td><code>ls -la</code></td></tr><tr><td><code>g</code></td><td><code>git</code></td></tr><tr><td><code>c</code></td><td><code>clear</code></td></tr><tr><td><code>vim</code></td><td><code>nvim</code></td></tr><tr><td><code>python</code></td><td><code>python3</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="安装-starship">安装 Starship<a class="anchor" href="#安装-starship">#</a></h2>
+<h3 id="方式一wingetwindows">方式一：winget（Windows）<a class="anchor" href="#方式一wingetwindows">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="powershell"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">winget install starship</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">powershell</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="winget install starship" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h3 id="方式二官方安装脚本linux--macos--wsl">方式二：官方安装脚本（Linux / macOS / WSL）<a class="anchor" href="#方式二官方安装脚本linux--macos--wsl">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">curl</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -sS</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> https://starship.rs/install.sh</span><span style="color:#D73A49;--shiki-dark:#F97583"> |</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> sh</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="curl -sS https://starship.rs/install.sh | sh" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>Windows 下不要在 PowerShell 里直接执行上面的脚本，用上文的 winget，或官方给出的 PowerShell 命令：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="powershell"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">iwr </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8">useb https:</span><span style="color:#D73A49;--shiki-dark:#F97583">//</span><span style="color:#24292E;--shiki-dark:#E1E4E8">starship.rs</span><span style="color:#D73A49;--shiki-dark:#F97583">/</span><span style="color:#24292E;--shiki-dark:#E1E4E8">install.ps1 </span><span style="color:#D73A49;--shiki-dark:#F97583">|</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> iex</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">powershell</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="iwr -useb https://starship.rs/install.ps1 | iex" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h3 id="验证安装">验证安装<a class="anchor" href="#验证安装">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="powershell"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">starship </span><span style="color:#D73A49;--shiki-dark:#F97583">--</span><span style="color:#24292E;--shiki-dark:#E1E4E8">version</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># starship 1.25.1</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">powershell</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="starship --version
+# starship 1.25.1" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<hr>
+<h2 id="配置-starship">配置 Starship<a class="anchor" href="#配置-starship">#</a></h2>
+<p>Starship 的配置文件位于 <code>~\.config\starship.toml</code>（即 <code>C:\Users\&#x3C;用户名>\.config\starship.toml</code>）。</p>
+<h3 id="使用预设快速起步">使用预设快速起步<a class="anchor" href="#使用预设快速起步">#</a></h3>
+<p>Starship 内置了 12 个官方预设，推荐使用 Gruvbox Rainbow：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="powershell"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">starship preset gruvbox</span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8">rainbow </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8">o ~\.config\starship.toml</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">powershell</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="starship preset gruvbox-rainbow -o ~\.config\starship.toml" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>其他热门预设：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>预设</th><th>风格</th></tr></thead><tbody><tr><td><code>gruvbox-rainbow</code></td><td>温暖大地色 + Powerline 箭头（推荐）</td></tr><tr><td><code>tokyo-night</code></td><td>深色蓝紫冷色调</td></tr><tr><td><code>pastel-powerline</code></td><td>粉彩 Powerline 风格</td></tr><tr><td><code>catppuccin-powerline</code></td><td>Catppuccin 主题</td></tr><tr><td><code>pure-preset</code></td><td>极简单行提示符</td></tr><tr><td><code>no-runtime-versions</code></td><td>不显示运行时版本信息</td></tr></tbody></table></div>
+<h3 id="自定义配置">自定义配置<a class="anchor" href="#自定义配置">#</a></h3>
+<p>以下是在 Gruvbox Rainbow 预设基础上实际使用的完整配置：</p>
+<blockquote>
+<p>说明：配置里的图标、Powerline 分隔箭头原本都是 Nerd Font 私有区（PUA）字符，未安装并启用 Nerd Font 的终端会显示为空白。下面的配置保留整体结构，图标位置用注释 <code># [Nerd Font 图标]</code> 标出，启用字体后按注释替换成对应字符即可；<code>format</code> 中形如 <code>[](bg:... fg:...)</code> 的空方括号就是分隔箭头的占位。替换为普通字符（如 <code>❯</code>）时提示符也能正常工作，只是没有图标和箭头效果。</p>
+</blockquote>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="toml"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">"$schema" = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'https://starship.rs/config-schema.json'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">scan_timeout = </span><span style="color:#005CC5;--shiki-dark:#79B8FF">500</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"""</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">[](color_orange)\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$os\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$username\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">[](bg:color_yellow fg:color_orange)\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$directory\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">[](fg:color_yellow bg:color_aqua)\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$git_branch\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$git_status\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">[](fg:color_aqua bg:color_blue)\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$c\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$cpp\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$rust\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$golang\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$nodejs\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$bun\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$php\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$java\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$kotlin\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$haskell\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$python\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">[](fg:color_blue bg:color_bg3)\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$docker_context\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$conda\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$pixi\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">[](fg:color_bg3 bg:color_bg1)\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$time\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">[ ](fg:color_bg1)\</span></span>
+<span class="line"><span style="color:#032F62;--shiki-dark:#9ECBFF">$line_break$character"""</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">palette = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'gruvbox_dark'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">palettes</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">gruvbox_dark</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">color_fg0 = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#fbf1c7'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">color_bg1 = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#3c3836'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">color_bg3 = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#665c54'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">color_blue = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#458588'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">color_aqua = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#689d6a'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">color_green = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#98971a'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">color_orange = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#d65d0e'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">color_purple = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#b16286'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">color_red = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#cc241d'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">color_yellow = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'#d79921'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">os</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">disabled = </span><span style="color:#005CC5;--shiki-dark:#79B8FF">false</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_orange fg:color_fg0"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">os</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">symbols</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">Windows = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">""</span><span style="color:#6A737D;--shiki-dark:#6A737D">      # [Nerd Font 图标] Windows 徽标</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">Ubuntu = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">""</span><span style="color:#6A737D;--shiki-dark:#6A737D">       # [Nerd Font 图标] Ubuntu 徽标</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># ... 其他系统图标同理</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">username</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">show_always = </span><span style="color:#005CC5;--shiki-dark:#79B8FF">true</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style_user = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_orange fg:color_fg0"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style_root = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_orange fg:color_fg0"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[ $user ]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">directory</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"fg:color_fg0 bg:color_yellow"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"[ $path ]($style)"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">truncation_length = </span><span style="color:#005CC5;--shiki-dark:#79B8FF">3</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">truncation_symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"…/"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">directory</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">substitutions</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">"Documents" = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">" "</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">"Downloads" = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">" "</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">"Music" = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">" "</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">"Pictures" = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">" "</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">"Developer" = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">" "</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">git_branch</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">""</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # [Nerd Font 图标]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_aqua"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol $branch ](fg:color_fg0 bg:color_aqua)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">git_status</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_aqua"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[($all_status$ahead_behind )](fg:color_fg0 bg:color_aqua)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 语言模块（统一蓝底风格）</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">nodejs</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">""</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # [Nerd Font 图标]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_blue"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">bun</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">""</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # [Nerd Font 图标]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_blue"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">c</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">" "</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # [Nerd Font 图标]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_blue"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">cpp</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">" "</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # [Nerd Font 图标]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_blue"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">rust</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">""</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # [Nerd Font 图标]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_blue"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">golang</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">""</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # [Nerd Font 图标]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_blue"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">python</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">""</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # [Nerd Font 图标]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_blue"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">docker_context</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">""</span><span style="color:#6A737D;--shiki-dark:#6A737D">   # [Nerd Font 图标]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_bg3"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol( $context) ](fg:#83a598 bg:color_bg3)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">conda</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_bg3"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol( $environment) ](fg:#83a598 bg:color_bg3)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">pixi</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_bg3"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $symbol( $version)( $environment) ](fg:color_fg0 bg:color_bg3)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">time</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">disabled = </span><span style="color:#005CC5;--shiki-dark:#79B8FF">false</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">time_format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"%R"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">style = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">"bg:color_bg1"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">format = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[ $time ](fg:color_fg0 bg:color_bg1)]($style)'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">line_break</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">disabled = </span><span style="color:#005CC5;--shiki-dark:#79B8FF">false</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 下列符号中方括号 [] 内为 Nerd Font 箭头字符，当前留空</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">[</span><span style="color:#6F42C1;--shiki-dark:#B392F0">character</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">disabled = </span><span style="color:#005CC5;--shiki-dark:#79B8FF">false</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">success_symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[](bold fg:color_green)]'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">error_symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[[](bold fg:color_red)]'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">vimcmd_symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[](bold fg:color_green)'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">vimcmd_replace_one_symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[](bold fg:color_purple)'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">vimcmd_replace_symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[](bold fg:color_purple)'</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">vimcmd_visual_symbol = </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'[](bold fg:color_yellow)'</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">toml</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="&#x22;$schema&#x22; = &#x27;https://starship.rs/config-schema.json&#x27;
+
+scan_timeout = 500
+
+format = &#x22;&#x22;&#x22;
+[](color_orange)\
+$os\
+$username\
+[](bg:color_yellow fg:color_orange)\
+$directory\
+[](fg:color_yellow bg:color_aqua)\
+$git_branch\
+$git_status\
+[](fg:color_aqua bg:color_blue)\
+$c\
+$cpp\
+$rust\
+$golang\
+$nodejs\
+$bun\
+$php\
+$java\
+$kotlin\
+$haskell\
+$python\
+[](fg:color_blue bg:color_bg3)\
+$docker_context\
+$conda\
+$pixi\
+[](fg:color_bg3 bg:color_bg1)\
+$time\
+[ ](fg:color_bg1)\
+$line_break$character&#x22;&#x22;&#x22;
+
+palette = &#x27;gruvbox_dark&#x27;
+
+[palettes.gruvbox_dark]
+color_fg0 = &#x27;#fbf1c7&#x27;
+color_bg1 = &#x27;#3c3836&#x27;
+color_bg3 = &#x27;#665c54&#x27;
+color_blue = &#x27;#458588&#x27;
+color_aqua = &#x27;#689d6a&#x27;
+color_green = &#x27;#98971a&#x27;
+color_orange = &#x27;#d65d0e&#x27;
+color_purple = &#x27;#b16286&#x27;
+color_red = &#x27;#cc241d&#x27;
+color_yellow = &#x27;#d79921&#x27;
+
+[os]
+disabled = false
+style = &#x22;bg:color_orange fg:color_fg0&#x22;
+
+[os.symbols]
+Windows = &#x22;&#x22;      # [Nerd Font 图标] Windows 徽标
+Ubuntu = &#x22;&#x22;       # [Nerd Font 图标] Ubuntu 徽标
+# ... 其他系统图标同理
+
+[username]
+show_always = true
+style_user = &#x22;bg:color_orange fg:color_fg0&#x22;
+style_root = &#x22;bg:color_orange fg:color_fg0&#x22;
+format = &#x27;[ $user ]($style)&#x27;
+
+[directory]
+style = &#x22;fg:color_fg0 bg:color_yellow&#x22;
+format = &#x22;[ $path ]($style)&#x22;
+truncation_length = 3
+truncation_symbol = &#x22;…/&#x22;
+
+[directory.substitutions]
+&#x22;Documents&#x22; = &#x22; &#x22;
+&#x22;Downloads&#x22; = &#x22; &#x22;
+&#x22;Music&#x22; = &#x22; &#x22;
+&#x22;Pictures&#x22; = &#x22; &#x22;
+&#x22;Developer&#x22; = &#x22; &#x22;
+
+[git_branch]
+symbol = &#x22;&#x22;   # [Nerd Font 图标]
+style = &#x22;bg:color_aqua&#x22;
+format = &#x27;[[ $symbol $branch ](fg:color_fg0 bg:color_aqua)]($style)&#x27;
+
+[git_status]
+style = &#x22;bg:color_aqua&#x22;
+format = &#x27;[[($all_status$ahead_behind )](fg:color_fg0 bg:color_aqua)]($style)&#x27;
+
+# 语言模块（统一蓝底风格）
+[nodejs]
+symbol = &#x22;&#x22;   # [Nerd Font 图标]
+style = &#x22;bg:color_blue&#x22;
+format = &#x27;[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)&#x27;
+
+[bun]
+symbol = &#x22;&#x22;   # [Nerd Font 图标]
+style = &#x22;bg:color_blue&#x22;
+format = &#x27;[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)&#x27;
+
+[c]
+symbol = &#x22; &#x22;   # [Nerd Font 图标]
+style = &#x22;bg:color_blue&#x22;
+format = &#x27;[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)&#x27;
+
+[cpp]
+symbol = &#x22; &#x22;   # [Nerd Font 图标]
+style = &#x22;bg:color_blue&#x22;
+format = &#x27;[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)&#x27;
+
+[rust]
+symbol = &#x22;&#x22;   # [Nerd Font 图标]
+style = &#x22;bg:color_blue&#x22;
+format = &#x27;[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)&#x27;
+
+[golang]
+symbol = &#x22;&#x22;   # [Nerd Font 图标]
+style = &#x22;bg:color_blue&#x22;
+format = &#x27;[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)&#x27;
+
+[python]
+symbol = &#x22;&#x22;   # [Nerd Font 图标]
+style = &#x22;bg:color_blue&#x22;
+format = &#x27;[[ $symbol( $version) ](fg:color_fg0 bg:color_blue)]($style)&#x27;
+
+[docker_context]
+symbol = &#x22;&#x22;   # [Nerd Font 图标]
+style = &#x22;bg:color_bg3&#x22;
+format = &#x27;[[ $symbol( $context) ](fg:#83a598 bg:color_bg3)]($style)&#x27;
+
+[conda]
+style = &#x22;bg:color_bg3&#x22;
+format = &#x27;[[ $symbol( $environment) ](fg:#83a598 bg:color_bg3)]($style)&#x27;
+
+[pixi]
+style = &#x22;bg:color_bg3&#x22;
+format = &#x27;[[ $symbol( $version)( $environment) ](fg:color_fg0 bg:color_bg3)]($style)&#x27;
+
+[time]
+disabled = false
+time_format = &#x22;%R&#x22;
+style = &#x22;bg:color_bg1&#x22;
+format = &#x27;[[ $time ](fg:color_fg0 bg:color_bg1)]($style)&#x27;
+
+[line_break]
+disabled = false
+
+# 下列符号中方括号 [] 内为 Nerd Font 箭头字符，当前留空
+[character]
+disabled = false
+success_symbol = &#x27;[[](bold fg:color_green)]&#x27;
+error_symbol = &#x27;[[](bold fg:color_red)]&#x27;
+vimcmd_symbol = &#x27;[](bold fg:color_green)&#x27;
+vimcmd_replace_one_symbol = &#x27;[](bold fg:color_purple)&#x27;
+vimcmd_replace_symbol = &#x27;[](bold fg:color_purple)&#x27;
+vimcmd_visual_symbol = &#x27;[](bold fg:color_yellow)&#x27;" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<h3 id="配置结构解析">配置结构解析<a class="anchor" href="#配置结构解析">#</a></h3>
+<p>整条提示符由 Powerline 风格的分段箭头连接，自左向右依次为：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>模块</th><th>背景色</th><th>显示内容</th></tr></thead><tbody><tr><td><code>$os</code></td><td>橙色</td><td>当前操作系统图标</td></tr><tr><td><code>$username</code></td><td>橙色</td><td>用户名</td></tr><tr><td><code>$directory</code></td><td>黄色</td><td>当前目录路径（截断至 3 级）</td></tr><tr><td><code>$git_branch</code></td><td>青色</td><td>Git 分支名</td></tr><tr><td><code>$git_status</code></td><td>青色</td><td>Git 状态（修改/暂存/冲突/ ahead/behind）</td></tr><tr><td>语言模块</td><td>蓝色</td><td>C/C++/Rust/Go/Node.js/Bun/PHP/Java/Kotlin/Haskell/Python 版本</td></tr><tr><td><code>$docker_context</code></td><td>灰 3</td><td>Docker 上下文</td></tr><tr><td><code>$conda</code></td><td>灰 3</td><td>Conda 环境</td></tr><tr><td><code>$pixi</code></td><td>灰 3</td><td>Pixi 环境</td></tr><tr><td><code>$time</code></td><td>灰 1</td><td>当前时间（24h）</td></tr><tr><td><code>$character</code></td><td>—</td><td>提示符箭头（绿色成功 / 红色失败）</td></tr></tbody></table></div>
+<h3 id="检查配置">检查配置<a class="anchor" href="#检查配置">#</a></h3>
+<p>Starship 提供了方便的调试命令：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 查看当前渲染的配置值</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">starship</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> config</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 查看各模块渲染耗时</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">starship</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> timings</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 查看预设默认配置</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">starship</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> preset</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> gruvbox-rainbow</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># 检查 TOML 语法（需要 taplo）</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">taplo</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> lint</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ~</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\.</span><span style="color:#032F62;--shiki-dark:#9ECBFF">config</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\s</span><span style="color:#032F62;--shiki-dark:#9ECBFF">tarship.toml</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="# 查看当前渲染的配置值
+starship config
+
+# 查看各模块渲染耗时
+starship timings
+
+# 查看预设默认配置
+starship preset gruvbox-rainbow
+
+# 检查 TOML 语法（需要 taplo）
+taplo lint ~\.config\starship.toml" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<hr>
+<h2 id="nushell--starship-集成">Nushell + Starship 集成<a class="anchor" href="#nushell--starship-集成">#</a></h2>
+<p>将 Nushell 和 Starship 结合使用的关键配置在 <code>config.nu</code> 中：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="nu"><pre><code><span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.STARSHIP_SHELL </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "nu"</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.PROMPT_COMMAND </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> { ||</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    starship</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> prompt</span><span style="color:#D73A49;--shiki-dark:#F97583"> --</span><span style="color:#E36209;--shiki-dark:#FFAB70">cmd-duration</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> $env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.CMD_DURATION_MS </span><span style="color:#032F62;--shiki-dark:#9ECBFF">$"--status=(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">$env</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.LAST_EXIT_CODE</span><span style="color:#032F62;--shiki-dark:#9ECBFF">)"</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">nu</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="$env.STARSHIP_SHELL = &#x22;nu&#x22;
+$env.PROMPT_COMMAND = { ||
+    starship prompt --cmd-duration $env.CMD_DURATION_MS $&#x22;--status=($env.LAST_EXIT_CODE)&#x22;
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>这段配置做了三件事：</p>
+<ol>
+<li><strong><code>$env.STARSHIP_SHELL = "nu"</code></strong> — 设置环境变量，Starship 据此加载 Nushell 特有的提示符模块</li>
+<li><strong><code>$env.PROMPT_COMMAND</code></strong> — 定义一个闭包，每次绘制提示符时调用 <code>starship prompt</code>，并传入命令执行时间 <code>CMD_DURATION_MS</code> 和上一条命令的退出状态码 <code>LAST_EXIT_CODE</code></li>
+<li><strong>清空其它提示符变量</strong> — <code>PROMPT_COMMAND_RIGHT</code>、<code>PROMPT_INDICATOR</code> 等设为空，完全由 Starship 接管渲染</li>
+</ol>
+<hr>
+<h2 id="额外技巧">额外技巧<a class="anchor" href="#额外技巧">#</a></h2>
+<h3 id="1-目录名替换">1. 目录名替换<a class="anchor" href="#1-目录名替换">#</a></h3>
+<p><code>[directory.substitutions]</code> 用于把常见目录名替换成更短的显示文本。当前配置把五个常用目录替换为空格，效果是路径里只保留层级分隔、不显示目录名：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>原目录</th><th>当前替换值</th><th>说明</th></tr></thead><tbody><tr><td><code>Documents</code></td><td>空格</td><td>不显示目录名</td></tr><tr><td><code>Downloads</code></td><td>空格</td><td>不显示目录名</td></tr><tr><td><code>Music</code></td><td>空格</td><td>不显示目录名</td></tr><tr><td><code>Pictures</code></td><td>空格</td><td>不显示目录名</td></tr><tr><td><code>Developer</code></td><td>空格</td><td>不显示目录名</td></tr></tbody></table></div>
+<p>如果想让目录更醒目，可以把替换值改成 Nerd Font 图标或短文本，例如 <code>"Documents" = "📄"</code>、<code>"Downloads" = "⬇"</code>；图标字符同样需要终端支持。</p>
+<h3 id="2-提示符颜色随退出状态变化">2. 提示符颜色随退出状态变化<a class="anchor" href="#2-提示符颜色随退出状态变化">#</a></h3>
+<p>Starship 的 <code>$character</code> 模块会根据上一条命令的退出码自动切换颜色：成功显示绿色箭头，失败显示红色箭头，无需额外配置；箭头本身是 Nerd Font 字符。</p>
+<h3 id="3-调试慢提示符">3. 调试慢提示符<a class="anchor" href="#3-调试慢提示符">#</a></h3>
+<p>如果感觉提示符响应变慢，使用 <code>starship timings</code> 查看各模块耗时。常见的耗时模块是 <code>git_status</code>，可以设置 <code>scan_timeout = 500</code>（当前已配置）来限制 Git 扫描超时。</p>
+<hr>
+<h2 id="参考">参考<a class="anchor" href="#参考">#</a></h2>
+<ul>
+<li><a href="https://www.nushell.sh/book/" rel="nofollow noopener noreferrer" target="_blank">Nushell 官方文档<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://github.com/nushell/nushell" rel="nofollow noopener noreferrer" target="_blank">Nushell GitHub<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://starship.rs/guide/" rel="nofollow noopener noreferrer" target="_blank">Starship 官方文档<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://starship.rs/presets/" rel="nofollow noopener noreferrer" target="_blank">Starship 预设列表<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://starship.rs/presets/gruvbox-rainbow" rel="nofollow noopener noreferrer" target="_blank">Gruvbox Rainbow 预设<span style="user-select:none"> ↗</span></a></li>
+</ul>    </div> <div class="article-after astro-bvzihdzo"> <nav id="series-navigation" class="series-nav rounded-xl border px-3 py-3 sm:px-4 astro-bvzihdzo astro-jqgzt6pz" aria-label="开发环境搭建 系列导航"><div class="series-header astro-jqgzt6pz"><h3 class="series-title astro-jqgzt6pz">开发环境搭建</h3><span class="series-progress astro-jqgzt6pz">第 3 / 3 篇</span></div><div class="series-progress-track astro-jqgzt6pz" role="progressbar" aria-label="开发环境搭建 阅读进度" aria-valuemin="1" aria-valuemax="3" aria-valuenow="3" aria-valuetext="第 3 / 3 篇"><span style="width:100%" class="astro-jqgzt6pz"></span></div><ol class="series-list astro-jqgzt6pz"><li class="series-item astro-jqgzt6pz"><a class="series-link astro-jqgzt6pz" href="/blog/devtools/wsl2-setup-guide"><span class="series-index astro-jqgzt6pz">1</span><span class="series-name astro-jqgzt6pz">WSL2 + Ubuntu 24.04 环境搭建</span></a></li><li class="series-item astro-jqgzt6pz"><a class="series-link astro-jqgzt6pz" href="/blog/devtools/wsl-dashboard-guide"><span class="series-index astro-jqgzt6pz">2</span><span class="series-name astro-jqgzt6pz">WSL Dashboard：WSL 实例图形化管理工具推荐</span></a></li><li class="series-item is-current astro-jqgzt6pz"><span class="series-link astro-jqgzt6pz" aria-current="page"><span class="series-index astro-jqgzt6pz">3</span><span class="series-name astro-jqgzt6pz">Nushell + Starship 终端环境配置指南</span></span></li></ol><div class="series-pager astro-jqgzt6pz"><a class="series-pager-link astro-jqgzt6pz" href="/blog/devtools/wsl-dashboard-guide" rel="prev"><span class="series-pager-label astro-jqgzt6pz">上一篇</span><span class="series-pager-title astro-jqgzt6pz">WSL Dashboard：WSL 实例图形化管理工具推荐</span></a><span class="series-pager-empty astro-jqgzt6pz">已是最后一篇</span></div></nav> <details class="article-knowledge astro-n43itdb3"> <summary class="astro-n43itdb3"> <span class="astro-n43itdb3"> <strong class="astro-n43itdb3">知识关联</strong> <small class="astro-n43itdb3">2 条关联链接 · 含局部知识图谱</small> </span> <span class="knowledge-toggle astro-n43itdb3" aria-hidden="true">展开</span> </summary> <div class="article-knowledge-content astro-n43itdb3"> <div id="wikilinks-section" class="wikilinks-container flex flex-col gap-3 astro-n43itdb3"> <section class="outgoing-links-section rounded-xl border px-3 sm:px-4 py-2 sm:py-3 astro-n43itdb3 astro-mw4si2mf"><div class="links-header astro-mw4si2mf"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground astro-mw4si2mf"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" class="astro-mw4si2mf"></path><polyline points="15 3 21 3 21 9" class="astro-mw4si2mf"></polyline><line x1="10" y1="14" x2="21" y2="3" class="astro-mw4si2mf"></line></svg><h3 class="links-title astro-mw4si2mf">相关链接</h3><span class="links-count astro-mw4si2mf">(2)</span></div><ul class="links-list astro-mw4si2mf"><li class="links-item astro-mw4si2mf"><div class="links-row astro-mw4si2mf"><a href="/blog/devtools/wsl2-setup-guide" class="links-link group astro-mw4si2mf"><span class="links-link-title astro-mw4si2mf">WSL2 + Ubuntu 24.04 环境搭建</span><span class="links-date astro-mw4si2mf">2026/06/19</span></a><button class="outgoing-locate-btn astro-mw4si2mf" data-target="devtools/wsl2-setup-guide" title="定位到引用处" aria-label="定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-mw4si2mf"><circle cx="12" cy="12" r="10" class="astro-mw4si2mf"></circle><circle cx="12" cy="12" r="3" class="astro-mw4si2mf"></circle></svg></button></div></li><li class="links-item astro-mw4si2mf"><div class="links-row astro-mw4si2mf"><a href="/blog/sdn/sdn-04-mininet-experiment" class="links-link group astro-mw4si2mf"><span class="links-link-title astro-mw4si2mf">Mininet 网络实验</span><span class="links-date astro-mw4si2mf">2026/06/20</span></a><button class="outgoing-locate-btn astro-mw4si2mf" data-target="sdn/sdn-04-mininet-experiment" title="定位到引用处" aria-label="定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-mw4si2mf"><circle cx="12" cy="12" r="10" class="astro-mw4si2mf"></circle><circle cx="12" cy="12" r="3" class="astro-mw4si2mf"></circle></svg></button></div></li></ul></section><script type="module">function l(){document.querySelectorAll(".outgoing-locate-btn").forEach(t=>{t.dataset.locateReady!=="true"&&(t.dataset.locateReady="true",t.addEventListener("click",a=>{a.preventDefault();const i=t.dataset.target;if(!i)return;const n=i.split("/").filter(Boolean).at(-1),r=document.querySelectorAll("#content a[href]");for(const e of r){const o=(e.getAttribute("href")||"").split("#",1)[0].replace(/^\/(?:blog|docs)\//,"").replace(/\/$/,""),s=o.split("/").filter(Boolean).at(-1);if(o===i||s===n){e.scrollIntoView({behavior:"smooth",block:"center"}),e.classList.remove("wikilink-highlight"),e.offsetWidth,e.classList.add("wikilink-highlight"),setTimeout(()=>e.classList.remove("wikilink-highlight"),2e3);break}}}))})}l();document.addEventListener("astro:page-load",l);</script>  </div> <section id="blog-graph-view" class="graph-view-container blog-graph-view astro-n43itdb3 astro-5lsr7mwr" data-graph-view data-current-slug="blog/devtools/nushell-starship-guide" aria-labelledby="blog-graph-view-title"> <header class="graph-view-header astro-5lsr7mwr"> <div class="astro-5lsr7mwr"> <span class="astro-5lsr7mwr">Knowledge map</span> <h2 id="blog-graph-view-title" class="astro-5lsr7mwr">知识图谱</h2> <p class="astro-5lsr7mwr">当前文章与分类、标签和引用关系。</p> </div> <div class="graph-view-actions astro-5lsr7mwr"> <span class="graph-view-stats astro-5lsr7mwr" data-graph-stats>准备中</span> </div> </header> <div class="graph-canvas astro-5lsr7mwr" data-graph-canvas> <p data-graph-status class="astro-5lsr7mwr">正在构建知识图谱...</p> </div> <footer class="graph-view-footer astro-5lsr7mwr"> <span class="astro-5lsr7mwr">拖动节点 · 滚动缩放 · 点击打开</span> <button type="button" data-graph-reset class="astro-5lsr7mwr">重置视图</button> </footer> </section> <script type="module" src="/_astro/GraphView.astro_astro_type_script_index_0_lang.DTRrxNLH.js"></script> </div> </details>  <div class="flex max-sm:flex-col sm:justify-between gap-2 astro-bvzihdzo"> <span class="min-w-0"> <a href="/blog/devtools/cloudflare-imgbed-setup" class="group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 no-underline transition-colors duration-300 hover:bg-muted max-sm:max-w-[80%] sm:flex"> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 rotate-180 stroke-muted-foreground transition-colors group-hover:stroke-primary"> <line x1="5" y1="12" x2="19" y2="12" class="translate-x-4 scale-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100"></line> <polyline points="12 5 19 12 12 19" class="translate-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1"></polyline> </svg> <p class="truncate font-medium transition-colors">CloudFlare ImgBed 图床搭建</p> </a> </span> <span class="min-w-0"> <a href="/blog/devtools/platformio-notes" class="group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 text-right no-underline transition-colors duration-300 hover:bg-muted max-sm:float-end max-sm:max-w-[80%] sm:flex"> <p class="truncate font-medium transition-colors">PlatformIO 首次安装使用注意事项</p> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 stroke-muted-foreground transition-colors group-hover:stroke-primary"> <line x1="5" y1="12" x2="19" y2="12" class="translate-x-4 scale-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100"></line> <polyline points="12 5 19 12 12 19" class="translate-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1"></polyline> </svg> </a> </span> </div> </div> </article> </main> <nav class="article-mobile-actions astro-scuu7fyy" aria-label="文章阅读工具"> <button type="button" data-mobile-toc class="astro-scuu7fyy">
+目录
+</button> <span data-mobile-reading-progress aria-live="off" class="astro-scuu7fyy">
+0%
+</span> <a href="#article-toc" class="astro-scuu7fyy">系列</a> </nav><div class="bottom mt-6 items-start gap-x-10 md:flex article-bottom astro-scuu7fyy">  <div class="flex-1 text-muted-foreground md:min-w-[50ch] astro-scuu7fyy">  </div> <div class="min-w-48 basis-60 astro-scuu7fyy">  </div> </div>   </div> <footer class="mx-auto mb-5 mt-16 w-full astro-hd5q5qpd"> <div class="border-t pt-5 astro-hd5q5qpd"> <div class="flex items-center gap-y-3 max-sm:flex-col sm:justify-between sm:gap-y-0 astro-hd5q5qpd"> <div class="flex items-center gap-x-4 gap-y-2 text-muted-foreground max-sm:flex-col astro-hd5q5qpd">   <div class="astro-hd5q5qpd"> © 2026 Sukkk  </div> <span class="astro-hd5q5qpd"> <a href="https://github.com/withastro/astro" target="_blank" class="astro-hd5q5qpd">
+Astro
+</a>
+powered
+</span> </div>  <div class="flex items-center gap-x-4 astro-hd5q5qpd"> <a href="https://github.com/Sukkk-zcy" rel="me" class="sl-flex astro-hd5q5qpd"> <span class="sr-only astro-hd5q5qpd">GitHub</span> <svg aria-hidden="true" class="astro-hd5q5qpd astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M6.315 6.176c-.25-.638-.24-1.367-.129-2.034a6.8 6.8 0 0 1 2.12 1.07c.28.214.647.283.989.18A9.3 9.3 0 0 1 12 5c.961 0 1.874.14 2.703.391c.342.104.709.034.988-.18a6.8 6.8 0 0 1 2.119-1.07c.111.667.12 1.396-.128 2.033c-.15.384-.075.826.208 1.14C18.614 8.117 19 9.04 19 10c0 2.114-1.97 4.187-5.134 4.818c-.792.158-1.101 1.155-.495 1.726c.389.366.629.882.629 1.456v3a1 1 0 0 0 2 0v-3c0-.57-.12-1.112-.334-1.603C18.683 15.35 21 12.993 21 10c0-1.347-.484-2.585-1.287-3.622c.21-.82.191-1.646.111-2.28c-.071-.568-.17-1.312-.57-1.756c-.595-.659-1.58-.271-2.28-.032a9 9 0 0 0-2.125 1.045A11.4 11.4 0 0 0 12 3c-.994 0-1.953.125-2.851.356a9 9 0 0 0-2.125-1.045c-.7-.24-1.686-.628-2.281.031c-.408.452-.493 1.137-.566 1.719l-.005.038c-.08.635-.098 1.462.112 2.283C3.484 7.418 3 8.654 3 10c0 2.992 2.317 5.35 5.334 6.397A4 4 0 0 0 8 17.98l-.168.034c-.717.099-1.176.01-1.488-.122c-.76-.322-1.152-1.133-1.63-1.753c-.298-.385-.732-.866-1.398-1.088a1 1 0 0 0-.632 1.898c.558.186.944 1.142 1.298 1.566c.373.448.869.916 1.58 1.218c.682.29 1.483.393 2.438.276V21a1 1 0 0 0 2 0v-3c0-.574.24-1.09.629-1.456c.607-.572.297-1.568-.495-1.726C6.969 14.187 5 12.114 5 10c0-.958.385-1.881 1.108-2.684c.283-.314.357-.756.207-1.14"/></g></svg> </a><a href="/rss.xml" rel="me" class="sl-flex astro-hd5q5qpd"> <span class="sr-only astro-hd5q5qpd">RSS</span> <svg aria-hidden="true" class="astro-hd5q5qpd astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5.5 17a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3m0-14C14.06 3 21 9.94 21 18.5q0 .268-.009.534a1 1 0 0 1-1.999-.068Q19 18.734 19 18.5C19 11.044 12.956 5 5.5 5q-.234 0-.466.008a1 1 0 0 1-.068-1.999Q5.231 3 5.5 3m0 7a8.5 8.5 0 0 1 8.482 9.066a1 1 0 0 1-1.996-.132a6.5 6.5 0 0 0-6.92-6.92a1 1 0 1 1-.132-1.995q.28-.02.566-.019"/></g></svg> </a> </div> </div> </div> </footer> </div> <dialog class="tagcloud-overlay astro-n6dgkco7" data-tagcloud-overlay data-astro-transition-persist="tagcloud-overlay"> <div class="tagcloud-modal astro-n6dgkco7"> <header class="tagcloud-header astro-n6dgkco7"> <div class="tagcloud-title astro-n6dgkco7"> <svg aria-hidden="true" class="tagcloud-icon astro-n6dgkco7 astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> <strong class="astro-n6dgkco7">标签云 / Tag Cloud</strong> </div> <button type="button" aria-label="关闭" data-tagcloud-close class="astro-n6dgkco7">×</button> </header> <div class="tagcloud-content astro-n6dgkco7"> <div class="tag-cloud-wrapper astro-n6dgkco7"> <a href="/tags/ESP32" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.8rem; --tag-opacity: 1;"> <span class="tag-hash astro-n6dgkco7">#</span>ESP32 <span class="tag-count astro-n6dgkco7">5</span> </a><a href="/tags/%E5%85%A5%E9%97%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.5745966692414834rem; --tag-opacity: 0.9098386676965934;"> <span class="tag-hash astro-n6dgkco7">#</span>入门 <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/WSL2" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.5745966692414834rem; --tag-opacity: 0.9098386676965934;"> <span class="tag-hash astro-n6dgkco7">#</span>WSL2 <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/%E5%9B%BA%E4%BB%B6%E7%83%A7%E5%BD%95" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4324555320336758rem; --tag-opacity: 0.8529822128134703;"> <span class="tag-hash astro-n6dgkco7">#</span>固件烧录 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4324555320336758rem; --tag-opacity: 0.8529822128134703;"> <span class="tag-hash astro-n6dgkco7">#</span>机器学习 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4324555320336758rem; --tag-opacity: 0.8529822128134703;"> <span class="tag-hash astro-n6dgkco7">#</span>网络安全 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Blinker" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4324555320336758rem; --tag-opacity: 0.8529822128134703;"> <span class="tag-hash astro-n6dgkco7">#</span>Blinker <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Mininet" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4324555320336758rem; --tag-opacity: 0.8529822128134703;"> <span class="tag-hash astro-n6dgkco7">#</span>Mininet <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/OpenFlow" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4324555320336758rem; --tag-opacity: 0.8529822128134703;"> <span class="tag-hash astro-n6dgkco7">#</span>OpenFlow <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E5%9B%BE%E5%BA%8A" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.247213595499958rem; --tag-opacity: 0.7788854381999831;"> <span class="tag-hash astro-n6dgkco7">#</span>图床 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E7%A1%AC%E4%BB%B6" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.247213595499958rem; --tag-opacity: 0.7788854381999831;"> <span class="tag-hash astro-n6dgkco7">#</span>硬件 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E7%BB%88%E7%AB%AF" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.247213595499958rem; --tag-opacity: 0.7788854381999831;"> <span class="tag-hash astro-n6dgkco7">#</span>终端 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/P4Runtime" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.247213595499958rem; --tag-opacity: 0.7788854381999831;"> <span class="tag-hash astro-n6dgkco7">#</span>P4Runtime <span class="tag-count astro-n6dgkco7">1</span> </a> </div> </div> </div> </dialog> <script type="module">function o(){const e=document.querySelector("[data-tagcloud-overlay]");if(!e)return;const c=document.querySelectorAll("[data-tagcloud-trigger]"),d=e.querySelector("[data-tagcloud-close]");c.forEach(t=>{t.addEventListener("click",()=>{e.showModal(),document.documentElement.classList.add("tagcloud-open")})}),d?.addEventListener("click",()=>{e.close()}),e.addEventListener("click",t=>{t.target===e&&e.close()}),e.addEventListener("close",()=>{document.documentElement.classList.remove("tagcloud-open")})}o();document.addEventListener("astro:page-load",o);</script> <div class="z-10 md:z-50 group fixed bottom-8 end-4 transition-all flex flex-col gap-y-4 sm:end-8 astro-7ciavms3" id="action-buttons"> <button type="button" aria-label="跳转到知识图谱" title="知识图谱" class="size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 hover:text-primary sm:size-12 astro-scuu7fyy" data-graph-jump="#blog-graph-view"> <svg viewBox="0 0 24 24" class="size-5 astro-scuu7fyy" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <circle cx="6" cy="6" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="18" cy="7" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="8" cy="18" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="18" cy="17" r="2.25" class="astro-scuu7fyy"></circle> <path d="m8 6.3 7.8.5M7.2 8l-.4 7.8m3.2 1.8 5.8-.5m1-7.9.4 5.5M8 8l8 7.2" class="astro-scuu7fyy"></path> </svg> </button> <scroll-button class="astro-7ciavms3"> <button aria-label="Back to Top" class="relative size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 sm:size-12 opacity-0 astro-7ciavms3" id="to-top-btn"> <div class="top-text absolute bottom-0 end-0 start-0 top-0 flex items-center justify-center group-[.ended]:opacity-0 astro-7ciavms3"> <span class="text astro-7ciavms3">10</span> <span class="text-xs astro-7ciavms3">%</span> </div> <svg aria-hidden="true" class="top-icon group-[.ended]:opacity-100 astro-7ciavms3 astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="M24 0v24H0V0zM12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M11.293 8.293a1 1 0 0 1 1.414 0l5.657 5.657a1 1 0 0 1-1.414 1.414L12 10.414l-4.95 4.95a1 1 0 0 1-1.414-1.414z"/></g></svg> </button> </scroll-button> </div> <script>(function(){const headerName = "content-header";
+const contentName = "content";
+const needPercent = true;
+
+  class ScrollBtn extends HTMLElement {
+    actionBtns
+    scrollBtn
+    scrollPercentEl
+    targetHeader
+    articleEl
+    scrollHeight = 0
+    articleTop = 0
+    clientHeight = 0
+    ticking = false
+    needPercent = true
+
+    calculateScrollPercent() {
+      const scrollTop = Math.max(0, window.scrollY || document.documentElement.scrollTop)
+      // Before article
+      if (scrollTop < this.articleTop) return 0
+      const maxScrollable = this.scrollHeight - this.clientHeight
+      // After article
+      if (maxScrollable <= 0) return 100
+      const progress = Math.min(scrollTop - this.articleTop, maxScrollable)
+      return Math.round((progress / maxScrollable) * 100)
+    }
+
+    updateScrollPercent() {
+      const percent = this.calculateScrollPercent()
+      this.scrollPercentEl.textContent = percent.toString()
+      this.actionBtns.classList.toggle('ended', percent >= 100)
+      this.ticking = false
+    }
+
+    connectedCallback() {
+      this.needPercent = needPercent
+      this.actionBtns = document.getElementById('action-buttons')
+      this.scrollBtn = this.querySelector('button#to-top-btn')
+      this.scrollPercentEl = this.scrollBtn.querySelector('.top-text .text')
+      this.targetHeader = document.getElementById(headerName)
+      this.articleEl = document.getElementById(contentName)
+
+      if (!this.articleEl) {
+        console.error(`Element with ID ${contentName} not found.`)
+        needPercent = false
+      }
+      // Scroll to top action
+      this.scrollBtn.addEventListener('click', this)
+      // Observe header visibility
+      if (this.targetHeader) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            this.actionBtns.classList.toggle('show', !entry.isIntersecting)
+          })
+        })
+        observer.observe(this.targetHeader)
+      } else {
+        console.error(`Element with ID ${headerName} not found.`)
+      }
+      // Scroll percent update
+      if (this.needPercent) {
+        this.scrollHeight = this.articleEl.scrollHeight
+        this.articleTop = this.articleEl.offsetTop
+        this.clientHeight = document.documentElement.clientHeight
+
+        document.addEventListener('scroll', () => {
+          if (!this.ticking) {
+            requestAnimationFrame(() => this.updateScrollPercent())
+            this.ticking = true
+          }
+        })
+      } else {
+        this.actionBtns.classList.add('ended')
+      }
+    }
+
+    handleEvent(event) {
+      if (event.type === 'click') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    }
+  }
+  customElements.define('scroll-button', ScrollBtn)
+})();</script>  <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.BJ-zmHLF.js"></script> </body> </html> <script type="module">function c(){const t=document.getElementById("sidebar"),e=document.getElementById("sidebar-btn"),a=document.getElementById("sidebar-shade");if(!t||!e||!a||e.dataset.sidebarReady==="true")return;e.dataset.sidebarReady="true";function r(){t?.classList.toggle("show"),a?.classList.toggle("show")}e.addEventListener("click",r),a.addEventListener("click",r)}function i(){const t=document.getElementById("reading-progress-bar"),e=document.getElementById("content"),a=document.querySelectorAll("[data-mobile-reading-progress]");if(!e||!t&&a.length===0||e.dataset.progressReady==="true")return;e.dataset.progressReady="true";let r=!1;const o=()=>{const g=Math.max(0,window.scrollY||document.documentElement.scrollTop),n=Math.max(0,e.offsetTop+e.scrollHeight-window.innerHeight),d=n===0?0:Math.min(1,Math.max(0,g/n));t&&(t.style.transform=`scaleX(${d})`),document.querySelectorAll("[data-mobile-reading-progress]").forEach(h=>{h.textContent=`${Math.round(d*100)}%`}),r=!1},s=()=>{r||(r=!0,requestAnimationFrame(o))};document.addEventListener("scroll",s,{passive:!0}),window.addEventListener("resize",s),o()}function l(){document.querySelectorAll("[data-comment-jump]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{document.querySelector(t.dataset.commentJump||"")?.scrollIntoView({behavior:"smooth",block:"start"})}))})}function u(){document.querySelectorAll("[data-mobile-toc]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{const e=document.getElementById("article-toc");if(e instanceof HTMLDetailsElement){e.open=!0,e.scrollIntoView({behavior:"smooth",block:"center"});return}document.getElementById("sidebar-btn")?.click()}))})}function p(t){t.closest("details:not([open])")?.setAttribute("open","")}function m(){document.querySelectorAll("[data-graph-jump]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{const e=document.querySelector(t.dataset.graphJump||"");e&&(p(e),e.scrollIntoView({behavior:"smooth",block:"center"}),e.classList.remove("graph-view-locate-highlight"),e.offsetWidth,e.classList.add("graph-view-locate-highlight"),setTimeout(()=>e.classList.remove("graph-view-locate-highlight"),2200))}))})}c();i();l();u();m();document.addEventListener("astro:page-load",()=>{c(),i(),l(),u(),m()});</script>  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/pure/medium-zoom.min.umd.js"></script> <script>(function(){const selector = ".prose .zoomable";
+const background = "hsl(var(--background) / 0.8)";
+
+  mediumZoom(selector, { background })
+})();</script>  <script type="module" src="/_astro/BlogPost.astro_astro_type_script_index_0_lang.DsRp_Lv-.js"></script> <script type="module">function f(i,n="anchor-highlight"){i.scrollIntoView({behavior:"smooth",block:"center"}),i.classList.remove(n),i.offsetWidth,i.classList.add(n),setTimeout(()=>i.classList.remove(n),2400)}function u(){document.querySelectorAll("a[data-footnote-ref], a[data-footnote-backref]").forEach(e=>{e.addEventListener("click",l=>{const t=e.getAttribute("href");if(!t?.startsWith("#"))return;const s=document.getElementById(t.slice(1));s&&(l.preventDefault(),f(s))})});const i=document.querySelectorAll("a.wikilink"),n=new Map;let a=1;i.forEach(e=>{const t=(e.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/);t&&!n.has(t[1])&&n.set(t[1],a++)}),i.forEach(e=>{if(e.nextElementSibling?.classList.contains("wikilink-locate-btn"))return;const t=(e.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/),s=t?n.get(t[1]):null;if(!s)return;const r=document.createElement("button");r.className="wikilink-locate-btn",r.title="定位到相关链接",r.innerHTML=`<span class="btn-number">${s}</span><span class="btn-arrow">↓</span>`,r.addEventListener("click",d=>{d.preventDefault(),d.stopPropagation();const h=document.getElementById("wikilinks-section");h&&(h.scrollIntoView({behavior:"smooth",block:"center"}),setTimeout(()=>{const c=h.querySelector(`.links-row[data-index="${s}"]`);c&&(c.classList.remove("links-row-highlight"),c.offsetWidth,c.classList.add("links-row-highlight"),setTimeout(()=>c.classList.remove("links-row-highlight"),2e3))},500))}),e.parentNode?.insertBefore(r,e.nextSibling)}),document.querySelector(".outgoing-links-section")?.querySelectorAll(".links-row").forEach(e=>{if(e.querySelector(".links-index"))return;const t=(e.querySelector("a.links-link")?.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/),s=t?n.get(t[1]):null;if(s){e.setAttribute("data-index",String(s));const r=document.createElement("span");r.className="links-index",r.textContent=String(s),e.insertBefore(r,e.firstChild)}});const o=new URLSearchParams(window.location.search).get("locate");o&&setTimeout(()=>{const e=o.split("/").filter(Boolean).at(-1),l=Array.from(document.querySelectorAll("a.wikilink")).find(t=>(t.getAttribute("href")||"").split("/").filter(Boolean).at(-1)===e);l&&(f(l,"wikilink-highlight"),window.history.replaceState({},"",window.location.pathname+window.location.hash))},500)}function g(i){i.closest("details:not([open])")?.setAttribute("open","")}function m(){document.documentElement.dataset.relatedNavigationReady!=="true"&&(document.documentElement.dataset.relatedNavigationReady="true",document.addEventListener("click",i=>{const n=i.target?.closest("[data-related-jump]");if(!n)return;const a=n.getAttribute("href"),o=a?.startsWith("#")?document.querySelector(a):null;o&&(i.preventDefault(),g(o),o.scrollIntoView({behavior:"smooth",block:"center"}),a==="#wikilinks-section"?o.querySelectorAll(".links-header").forEach(e=>{e.classList.remove("links-header-highlight"),e.offsetWidth,e.classList.add("links-header-highlight"),setTimeout(()=>e.classList.remove("links-header-highlight"),2e3)}):a==="#blog-graph-view"&&(o.classList.remove("graph-view-locate-highlight"),o.offsetWidth,o.classList.add("graph-view-locate-highlight"),setTimeout(()=>o.classList.remove("graph-view-locate-highlight"),2200)))}))}m();u();document.addEventListener("astro:page-load",u);</script> 

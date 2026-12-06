@@ -1,0 +1,127 @@
+---
+/**
+ * 文章内图片网格：统一裁切比例，保留 MediumZoom 点击放大。
+ *
+ * 用法（MDX）：
+ *   <ImageGrid
+ *     cols={3}
+ *     images={[
+ *       { src: 'https://...', alt: '说明', caption: '可选图注' },
+ *       ...
+ *     ]}
+ *   />
+ *
+ * 图注缺省时回退到 alt；MediumZoom 的选择器是 `.prose .zoomable`，
+ * 组件内直接渲染的 <img> 不会被 remark 插件处理，因此这里显式加上 zoomable。
+ */
+interface ImageItem {
+  src: string
+  alt: string
+  caption?: string
+  /** 文档类图片可用 contain 保留完整页面，默认 cover 统一裁切 */
+  fit?: 'cover' | 'contain'
+}
+
+interface Props {
+  images: ImageItem[]
+  cols?: 2 | 3
+  ratio?: '4/3' | '1/1' | '16/10'
+}
+
+const { images, cols = 2, ratio = '4/3' } = Astro.props
+
+const ratioMap = {
+  '4/3': '4 / 3',
+  '1/1': '1 / 1',
+  '16/10': '16 / 10'
+} as const
+const ratioValue = ratioMap[ratio] ?? ratioMap['4/3']
+---
+
+<div class='image-grid' data-cols={cols} style={`--image-grid-ratio: ${ratioValue};`}>
+  {
+    images.map((image) => (
+      <figure class='image-grid__item'>
+        <img
+          src={image.src}
+          alt={image.alt}
+          class='zoomable image-grid__img'
+          data-fit={image.fit ?? 'cover'}
+          loading='lazy'
+          decoding='async'
+        />
+        <figcaption>{image.caption ?? image.alt}</figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  .image-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 1.75rem 0;
+  }
+
+  .image-grid__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .image-grid :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--image-grid-ratio, 4 / 3);
+    object-fit: cover;
+    margin: 0;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-lg);
+    background: hsl(var(--muted) / 0.4);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .image-grid :global(img[data-fit='contain']) {
+    object-fit: contain;
+  }
+
+  /*
+   * MediumZoom 会把图片克隆到 .image-grid 之外，再按缩略图盒子等比缩放。
+   * 克隆节点不会命中上面的 cover 规则；显式改回 contain，放大时显示完整画面，
+   * 避免 4:3 裁切被放大后看成拉伸或截断。
+   */
+  :global(img.image-grid__img.medium-zoom-image--opened) {
+    object-fit: contain;
+  }
+
+  .image-grid :global(figcaption) {
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+
+  /* 两列：窄屏先单列，480px 起成对显示 */
+  @media (min-width: 480px) {
+    .image-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* 三列：桌面才铺满三列，平板维持两列，避免单图过窄 */
+  @media (min-width: 480px) {
+    .image-grid[data-cols='3'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .image-grid[data-cols='3'] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

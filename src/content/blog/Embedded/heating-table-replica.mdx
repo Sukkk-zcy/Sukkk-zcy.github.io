@@ -9,6 +9,8 @@ draft: false
 comment: true
 ---
 
+import ImageGrid from '@/components/blog/ImageGrid.astro'
+
 > 本项目涉及 220V 交流电，复刻过程中请务必注意安全，认真检查接线无误再通电。
 
 > QQ 交流群：815160214
@@ -57,13 +59,15 @@ _不要忘记印字_
 
    - **螺纹孔**：每个孔加 1 元，动手能力弱的可直接选螺纹孔。
 
-![3D PCB](https://sukk-imgbed.pages.dev/file/1784526693915_3D_PCB2_2025-10-05.png)
-
-![3D 风扇固定板](https://sukk-imgbed.pages.dev/file/1784526702808_3D_风扇固定板_2025-10-05.png)
-
-![3D 加热片固定板铝基板](https://sukk-imgbed.pages.dev/file/1784526705858_3D_加热片固定板铝基板_2025-10-05.png)
-
-![嘉立创 CNC 截图](https://sukk-imgbed.pages.dev/file/1784526707014_Screenshot_2025-10-05-23-00-37-825_com.szjlc.mobi.png)
+<ImageGrid
+  cols={2}
+  images={[
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526693915_3D_PCB2_2025-10-05.png', alt: '3D PCB' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526702808_3D_风扇固定板_2025-10-05.png', alt: '3D 风扇固定板' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526705858_3D_加热片固定板铝基板_2025-10-05.png', alt: '3D 加热片固定板铝基板' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526707014_Screenshot_2025-10-05-23-00-37-825_com.szjlc.mobi.png', alt: '嘉立创 CNC 截图' }
+  ]}
+/>
 
 ---
 
@@ -97,35 +101,47 @@ _不要忘记印字_
 
 ### 加热台面
 
-![组装1](https://sukk-imgbed.pages.dev/file/1784526719679_IMG_20251005_154124.jpg)
-
-![组装2](https://sukk-imgbed.pages.dev/file/1784526733041_IMG_20251005_154559.jpg)
-
-![组装3](https://sukk-imgbed.pages.dev/file/1784526741552_IMG_20251005_161204.jpg)
+<ImageGrid
+  cols={3}
+  images={[
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526719679_IMG_20251005_154124.jpg', alt: '组装1' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526733041_IMG_20251005_154559.jpg', alt: '组装2' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526741552_IMG_20251005_161204.jpg', alt: '组装3' }
+  ]}
+/>
 
 ### 上半部分
 
-![上半1](https://sukk-imgbed.pages.dev/file/1784526747885_IMG_20251005_154907.jpg)
-
-![上半2](https://sukk-imgbed.pages.dev/file/1784526773792_IMG_20251005_155409.jpg)
-
-![上半3](https://sukk-imgbed.pages.dev/file/1784526799786_IMG_20251005_172324.jpg)
+<ImageGrid
+  cols={3}
+  images={[
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526747885_IMG_20251005_154907.jpg', alt: '上半1' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526773792_IMG_20251005_155409.jpg', alt: '上半2' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526799786_IMG_20251005_172324.jpg', alt: '上半3' }
+  ]}
+/>
 
 ### 下半部分
 
-![下半1](https://sukk-imgbed.pages.dev/file/1784526806415_IMG_20251005_155700.jpg)
-
-![下半2](https://sukk-imgbed.pages.dev/file/1784526826486_IMG_20251005_172707.jpg)
-
-![下半3](https://sukk-imgbed.pages.dev/file/1784526847638_IMG_20251005_172711.jpg)
+<ImageGrid
+  cols={3}
+  images={[
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526806415_IMG_20251005_155700.jpg', alt: '下半1' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526826486_IMG_20251005_172707.jpg', alt: '下半2' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526847638_IMG_20251005_172711.jpg', alt: '下半3' }
+  ]}
+/>
 
 ### 整体组装
 
-![整体1](https://sukk-imgbed.pages.dev/file/1784526855504_IMG_20251006_161436.jpeg)
-
-![整体2](https://sukk-imgbed.pages.dev/file/1784526860479_IMG_20251006_161410.jpeg)
-
-![整体3](https://sukk-imgbed.pages.dev/file/1784526862082_IMG_20251006_161341.jpeg)
+<ImageGrid
+  cols={3}
+  images={[
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526855504_IMG_20251006_161436.jpeg', alt: '整体1' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526860479_IMG_20251006_161410.jpeg', alt: '整体2' },
+    { src: 'https://sukk-imgbed.pages.dev/file/1784526862082_IMG_20251006_161341.jpeg', alt: '整体3' }
+  ]}
+/>
 
 ---
 
@@ -205,9 +221,21 @@ _不要忘记印字_
 
 ## 温控表说明书
 
-![温控表说明书1](https://sukk-imgbed.pages.dev/file/1784526903329_image_2.png)
-
-![温控表说明书2](https://sukk-imgbed.pages.dev/file/1784526928615_image_3.png)
+<ImageGrid
+  cols={2}
+  images={[
+    {
+      src: 'https://sukk-imgbed.pages.dev/file/1784526903329_image_2.png',
+      alt: '温控表说明书1',
+      fit: 'contain'
+    },
+    {
+      src: 'https://sukk-imgbed.pages.dev/file/1784526928615_image_3.png',
+      alt: '温控表说明书2',
+      fit: 'contain'
+    }
+  ]}
+/>
 
 ---
 

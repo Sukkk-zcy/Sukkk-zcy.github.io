@@ -15,8 +15,13 @@ const skills = ['AI Agent', 'P4', 'IOT']
     <div class='divider'></div>
 
     <section class='about-section' aria-labelledby='about-me'>
-      <h2 id='about-me' class='about-section__title'>关于我</h2>
-      <p>SUES 研一在读，这个博客记录踩过的坑、调通的代码、灵光一现的想法。</p>
+      <div class='about-me-row'>
+        <img class='about-avatar' src='/avatar.jpg' alt='Sukkk 的头像' width='72' height='72' loading='lazy' decoding='async' />
+        <div class='about-me-text'>
+          <h2 id='about-me' class='about-section__title'>关于我</h2>
+          <p>SUES 研一在读，这个博客记录踩过的坑、调通的代码、灵光一现的想法。</p>
+        </div>
+      </div>
     </section>
 
     <section class='about-section' aria-labelledby='skills'>
@@ -54,6 +59,34 @@ const skills = ['AI Agent', 'P4', 'IOT']
   .about-section {
     display: grid;
     gap: 0.75rem;
+  }
+
+  .about-me-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .about-me-text {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .about-avatar {
+    flex: 0 0 auto;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    border: 2px solid hsl(var(--border));
+    object-fit: cover;
+  }
+
+  @media (max-width: 640px) {
+    .about-avatar {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
   }
 
   .about-section + .about-section {

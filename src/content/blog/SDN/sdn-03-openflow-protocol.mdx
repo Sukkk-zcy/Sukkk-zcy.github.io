@@ -86,20 +86,19 @@ TCP/UDP 目的端口 (Transport Dst)
 
 ```mermaid
 flowchart TD
-    START([数据包进入交换机]) --> T0[查找第 0 级流表<br/>从最低编号开始]
-    T0 --> MATCH{匹配?}
-    MATCH -->|匹配成功| ACT[执行动作]
-    MATCH -->|未匹配| PI[Packet-In<br/>发送给控制器]
-    PI --> CD[控制器决策
-下发 Flow-Mod]
-    ACT --> CHECK{检查是否有
-Goto-Table 指令?}
-    CD --> CHECK
-    CHECK -->|有| GT[跳转到下一级
-流表继续匹配]
-    CHECK -->|无| END([数据包
-离开交换机])
-    GT --> T0
+    START([数据包进入交换机]) --> T0[查找流表 0<br/>流水线从最低编号开始]
+    T0 --> MATCH{匹配到表项?}
+    MATCH -->|匹配成功| ACT[执行指令与动作]
+    MATCH -->|未匹配| MISS[命中 Table-miss 表项]
+    MISS -->|未配置 table-miss<br/>默认丢弃| DROP([数据包被丢弃])
+    MISS -->|table-miss 指向控制器| PI[Packet-In<br/>上送控制器]
+    PI --> CD[控制器计算路径<br/>下发 Flow-Mod]
+    CD --> PO[Packet-Out 转发当前报文<br/>新流表项供后续报文命中]
+    PO --> END([数据包离开交换机])
+    ACT --> CHECK{有 Goto-Table<br/>指令?}
+    CHECK -->|有| GT[跳转到更高编号的流表<br/>如流表 N → N+1]
+    CHECK -->|无| END
+    GT --> MATCH
 ```
 
 ### 3.2 关键概念：多级流表
@@ -126,8 +125,7 @@ OpenFlow 1.1 引入了**多级流表**，允许多张流表串联工作。数据
 注意：OpenFlow **不**按"匹配精确度"排序，只看 priority 数值。所以如果你想让更精确的规则先匹配，需要手动给它设更高的 priority。
 
 <Aside type='caution' title='易错点'>
-  OpenFlow
-  **不按匹配精度排序**，而是按优先级（priority）排序。高优先级的通配符规则会覆盖低优先级的精确匹配，可能导致安全问题。
+  OpenFlow **不按匹配精度排序**，而是按优先级（priority）排序。高优先级的通配符规则会覆盖低优先级的精确匹配，可能导致安全问题。
 </Aside>
 
 ---
@@ -265,7 +263,7 @@ sequenceDiagram
 | 精读     | 基于 OpenFlow 的 SDN 技术研究（左青云）                |
 | 快读     | Network Innovation using OpenFlow: A Survey            |
 | 核心收获 | 流表结构、多级流表匹配流程、组表四种类型、计量表与 QoS |
-| 待深入   | 搭建 Mininet 实验环境，动手验证流表转发（见 [[sdn-04-mininet-experiment|Mininet 网络实验]]） |
+| 延伸阅读 | 用 Mininet 动手验证流表转发（见 [[sdn-04-mininet-experiment|Mininet 网络实验]]） |
 
 ---
 

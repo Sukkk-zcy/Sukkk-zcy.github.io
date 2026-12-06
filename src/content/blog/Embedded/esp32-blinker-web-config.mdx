@@ -1,6 +1,6 @@
 ---
 title: 'ESP32 Web 配网实战'
-publishDate: 2026-06-25 00:00:00
+publishDate: 2025-03-21 00:00:00
 description: '通过 Web 页面为 ESP32 配置 WiFi 与 Blinker 授权码，支持 NVS 历史配置记录与开机自动重连，附核心代码解析。'
 tags: ['ESP32', 'Blinker']
 series: 'esp32'
@@ -89,7 +89,6 @@ void setup() {
             wifiManager.getSSID().c_str(),
             ""
         );
-        Blinker.attachData(dataRead);
     }
 }
 
@@ -109,7 +108,7 @@ void loop() {
 
 ### WIFIConnect 类
 
-这是配网的核心模块，封装了 AP 热点、Web 服务器、DNS 重定向、EEPROM 存储等功能。
+这是配网的核心模块，封装了 AP 热点、Web 服务器、DNS 重定向、NVS 存储（`Preferences`）等功能。
 
 **初始化流程：**
 
@@ -164,6 +163,14 @@ void WIFIConnect::handleSave() {
     ESP.restart();  // 保存后重启
 }
 ```
+
+`preferences` 是 `Preferences` 类型的成员变量（`#include <Preferences.h>`，底层写入 NVS 分区）。读取与写入用的是同一套键名：
+
+- `restoreConfig()` 在启动时从 NVS 读出 `ssid` / `password` / `auth`，赋给 `savedSSID`、`savedPassword` 等成员变量，并返回是否读到了有效配置；
+- `begin()` 里的 `WiFi.begin(savedSSID, savedPassword)` 和掉线重连用的都是这几个成员变量，不会重复读 NVS；
+- `handleSave()` 则把网页提交的值写回 NVS，重启后由 `restoreConfig()` 再次读入。
+
+也就是说，`savedSSID` 等成员只由 `restoreConfig()` 填充，`preferences` 只负责持久化，两者职责分开，代码中的引用才是一致的。
 
 ### Web 配网页面
 

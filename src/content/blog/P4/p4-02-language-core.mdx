@@ -166,7 +166,7 @@ transition select(hdr.ethernet.etherType) {   // 按 etherType 跳转
 verify(hdr.ipv4.version == 4, error.Ipv4IncorrectVersion);  // 校验失败进入 reject
 // 注：error.Ipv4IncorrectVersion 不在 p4c 标准 error 集合中，
 // 需先在全局声明：`error { Ipv4IncorrectVersion }`
-bit<16> t = lookahead(bit<16>);               // 预览但不消费字节
+bit<16> t = pkt.lookahead<bit<16>>();          // 预览但不消费字节
 ```
 
 ### Match-Action：匹配-动作表

@@ -1,7 +1,7 @@
 ---
 title: 'CloudFlare ImgBed 图床搭建'
 publishDate: 2026-07-20 00:00:00
-description: '用 CloudFlare Pages + Telegram Bot 搭建免费图床的完整流程，含 KV 数据库、环境变量配置与三个典型踩坑记录。'
+description: '用 CloudFlare Pages + Telegram Bot 搭建免费图床的完整流程，含 KV 数据库、环境变量配置与两个典型踩坑记录。'
 tags: ['图床']
 categories: ['Devtools']
 language: '中文'
@@ -150,15 +150,7 @@ CloudFlare ImgBed 的方案：**Cloudflare Pages（免费托管 + 全球 CDN）*
 
 ## 踩坑记录
 
-### 1. Hugo 编译时图片加载失败
-
-**现象**：博客编译后图片不显示，`<img>` 标签没有 `src` 属性
-
-**原因**：Hugo 的图片处理功能会尝试下载远程图片进行处理，失败后去掉 `src`
-
-**解决**：在 `layouts/_markup/render-image.html` 添加自定义渲染钩子，检测到远程 URL（`http://` 或 `https://` 开头）时直接输出 `<img>` 标签，不走 Hugo 图片处理
-
-### 2. API 上传失败（405 Method Not Allowed）
+### 1. API 上传失败（405 Method Not Allowed）
 
 **现象**：POST `/api/upload` 返回 405
 
@@ -171,7 +163,7 @@ curl -X POST 'https://你的图床域名/upload?authCode=你的认证码&uploadC
   -F 'file=@/path/to/image.jpg'
 ```
 
-### 3. KV 绑定找不到入口
+### 2. KV 绑定找不到入口
 
 **位置**：Pages 项目 → 设置 → 左侧菜单 **Bindings**（不是"函数"）
 

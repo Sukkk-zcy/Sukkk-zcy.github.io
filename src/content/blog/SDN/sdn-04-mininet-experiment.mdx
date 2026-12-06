@@ -87,7 +87,7 @@ sudo ./util/install.sh -a
 | -------------------------------------------- | ------------------------------ | --------------------------------- |
 | `Unable to locate package mininet`           | Ubuntu 默认源没有 Mininet      | 从源码安装                        |
 | `Package pep8 has no installation candidate` | Ubuntu 24.04 中 pep8 已改名    | `apt install pycodestyle`         |
-| `externally-managed-environment`             | Ubuntu 24.04 禁止全局 pip 安装 | 安装 `python3-pip-whl`            |
+| `externally-managed-environment`             | Ubuntu 24.04 禁止全局 pip 安装 | 用 `python3 -m venv` 建虚拟环境，或加 `--break-system-packages` |
 | `Cannot find required executable mnexec`     | mnexec 未编译                  | `cd mininet && sudo make install` |
 | `Cannot find required executable ovs-vsctl`  | Open vSwitch 未安装            | `apt install openvswitch-switch`  |
 
@@ -163,7 +163,7 @@ completed in 0.247 seconds
 flowchart LR
     h1((h1)) --- s1(交换机 s1)
     h2((h2)) --- s1
-    subgraph net[10.0.0.0/24]
+    subgraph net[10.0.0.0/8]
         h1
         h2
         s1
@@ -430,7 +430,7 @@ mininet> quit
 | 交互操作   | nodes、net、h1 ping h2、iperf                              |
 | 核心收获   | 理解 Mininet 的工作原理，能够独立搭建虚拟网络并进行测试    |
 | 遇到的问题 | Ubuntu 24.04 的 pep8 包改名、python 软链接缺失、OVS 未安装 |
-| 待深入     | 安装 Ryu 控制器，实现第一个 SDN 实验（L2 Switch），再进入 [[sdn-05-intrusion-detection|SDN 安全与入侵检测]] |
+| 延伸阅读   | 控制平面可结合 Ryu 等控制器深入，安全分析见 [[sdn-05-intrusion-detection|SDN 安全与入侵检测]] |
 
 ---
 

@@ -78,19 +78,37 @@ test('签名向量数据固化 viewBox 与四段弧长', () => {
   assert.match(data, /len: 271\.6/)
 })
 
-test('签名 3s 落笔后入口才淡入，重播时两者一起重置', () => {
+test('签名 2.6s 落笔后入口才淡入，重播时两者一起重置', () => {
   const home = read('src/pages/index.astro')
   const signature = read('src/components/home/SignatureZhang.astro')
-  assert.match(home, /--sig-dur:\s*3s/)
-  assert.match(signature, /--sig-dur:\s*3s/)
+  assert.match(home, /--sig-dur:\s*2\.6s/)
+  assert.match(signature, /--sig-dur:\s*2\.6s/)
   assert.match(
     home,
-    /animation:\s*home-entry-in 950ms cubic-bezier\(0\.22, 1, 0\.36, 1\)\s*calc\(var\(--sig-dur, 3s\) \+ 0\.05s\)/
+    /animation:\s*home-entry-in 750ms cubic-bezier\(0\.22, 1, 0\.36, 1\)\s*calc\(var\(--sig-dur, 2\.6s\) \+ 0\.04s\)/
   )
+  assert.match(home, /margin-top:\s*clamp\(44px, 7vh, 72px\)/)
   assert.match(home, /data-home-cover/)
   assert.match(home, /\.home-cover\.is-replaying \.home-cover__entry\s*\{\s*animation:\s*none;/)
   assert.match(signature, /is-replaying/)
   assert.match(signature, /aria-label='重播签名动画'/)
+})
+
+test('签名放大后仍在内容区内：桌面 720px/92%，移动端 94%', () => {
+  const signature = read('src/components/home/SignatureZhang.astro')
+  assert.match(signature, /width:\s*min\(720px, 92%\)/)
+  assert.match(signature, /@media \(max-width: 580px\)[\s\S]*width:\s*min\(720px, 94%\)/)
+})
+
+test('移动端抽屉工具条与导航同左基线，不再左右分栏', () => {
+  const header = read('src/components/CustomHeader.astro')
+  const toolsRule = /\.site-drawer__tools\s*\{([\s\S]*?)\n    \}/.exec(header)
+  assert.ok(toolsRule, '缺少 .site-drawer__tools 规则')
+  assert.match(toolsRule[1], /display:\s*flex/)
+  assert.match(toolsRule[1], /gap:\s*1\.5rem/)
+  assert.doesNotMatch(toolsRule[1], /grid-template-columns/)
+  assert.doesNotMatch(header, /repeat\(2, minmax\(0, 1fr\)\)/)
+  assert.match(header, /data-tagcloud-trigger class='site-drawer__tool'/)
 })
 
 test('顶栏不自带矩形底色，滚动底色整幅宽渐隐', () => {

@@ -2,7 +2,7 @@
 import { signatureSegments, signatureViewBox } from '@/components/home/signature-data'
 
 // 一笔连贯草签 C+：4 段无交叉变宽笔迹，每段用同段中轴做 mask 钢笔墨水显影。
-// 4 段共用一条 3s 主时钟（--sig-dur），按弧长比例分段推进，接缝处首尾相接不露边。
+// 4 段共用一条 2.6s 主时钟（--sig-dur），按弧长比例分段推进，接缝处首尾相接不露边。
 const segments = signatureSegments.map((segment) => ({
   ...segment,
   maskId: `signature-mask-${segment.id}`,
@@ -69,7 +69,7 @@ const segments = signatureSegments.map((segment) => ({
 <style>
   .signature-wrap {
     display: block;
-    width: min(620px, 88%);
+    width: min(720px, 92%);
     margin: 0;
     padding: 0;
     border: 0;
@@ -99,7 +99,7 @@ const segments = signatureSegments.map((segment) => ({
 
   @media (prefers-reduced-motion: no-preference) {
     .signature-wrap {
-      --sig-dur: 3s;
+      --sig-dur: 2.6s;
     }
 
     /* 各段初始状态：0 号立即起笔；1–3 号先完全隐藏，等上一段收笔后接上。 */
@@ -288,7 +288,7 @@ const segments = signatureSegments.map((segment) => ({
 
   @media (max-width: 580px) {
     .signature-wrap {
-      width: min(620px, 92%);
+      width: min(720px, 94%);
     }
   }
 </style>

@@ -27,46 +27,53 @@ test('项目卡片指向本人的公开代码仓库而非不存在的作品集',
   assert.match(widget, /GitHub Projects/)
 })
 
-test('首页是签章扉页：签名、领域目录与尾注，不再重复文章列表', () => {
+test('首页是一屏签章封面：只有签名与放大的进入文章入口', () => {
   const home = read('src/pages/index.astro')
   assert.doesNotMatch(home, /@\/components\/bento\//)
   assert.doesNotMatch(home, /LatestPosts|entry-card|entry-title/)
+  assert.doesNotMatch(home, /TopicDirectory|topic-row/)
+  assert.doesNotMatch(home, /home-colophon|home-hero|ZHANG CONGYAN/)
   assert.match(
     home,
     /import SignatureZhang from ['"]@\/components\/home\/SignatureZhang\.astro['"]/
   )
-  assert.match(
-    home,
-    /import TopicDirectory from ['"]@\/components\/home\/TopicDirectory\.astro['"]/
-  )
-  assert.match(home, /home-colophon/)
+  assert.match(home, /<SignatureZhang\s*\/>/)
   assert.match(home, /href=['"]\/blog['"]/)
-  assert.match(home, /href=['"]\/about['"]/)
+  assert.match(home, /进入文章/)
+  assert.doesNotMatch(home, /href=['"]\/about['"]/)
   assert.ok(fs.existsSync(fileURLToPath(new URL('src/components/home/SignatureZhang.astro', root))))
-  assert.ok(fs.existsSync(fileURLToPath(new URL('src/components/home/TopicDirectory.astro', root))))
+  assert.equal(
+    fs.existsSync(fileURLToPath(new URL('src/components/home/TopicDirectory.astro', root))),
+    false
+  )
   assert.equal(
     fs.existsSync(fileURLToPath(new URL('src/components/home/LatestPosts.astro', root))),
     false
   )
 })
 
-test('签名 C 用双段 SVG mask 描摹，并遵守降动效设置', () => {
+test('签名 C+ 用四段 SVG mask 一笔描摹，并遵守降动效设置', () => {
   const signature = read('src/components/home/SignatureZhang.astro')
-  assert.match(signature, /viewBox=['"]48 48 760 248['"]/)
+  assert.match(signature, /viewBox=\{signatureViewBox\}/)
   assert.match(signature, /role=['"]img['"]/)
   assert.match(signature, /aria-label=['"]Zhang Congyan/)
   assert.match(signature, /fill=['"]currentColor['"]/)
   assert.match(signature, /maskUnits=['"]userSpaceOnUse['"]/)
-  assert.equal((signature.match(/<mask\b/g) ?? []).length, 2)
-  assert.match(signature, /prefers-reduced-motion: reduce/)
+  assert.match(signature, /signatureSegments/)
+  assert.match(signature, /segments\.map/)
+  assert.match(signature, /sig-ink/)
+  assert.match(signature, /sig-trace--\$\{segment\.id\}/)
+  assert.match(signature, /prefers-reduced-motion: no-preference/)
+  assert.match(signature, /\.sig-trace\s*\{\s*stroke-dashoffset: 0;?\s*\}/)
+  assert.match(signature, /astro:page-load/)
 })
 
-test('领域目录按构建期数据生成篇数，不写死统计', () => {
-  const directory = read('src/components/home/TopicDirectory.astro')
-  assert.match(directory, /getBlogCollection/)
-  assert.match(directory, /getAllCategories/)
-  assert.match(directory, /href=\{`\/categories\/\$\{topic\.path\}`\}/)
-  assert.doesNotMatch(directory, /\b\d+\s*POSTS\b/)
-  assert.match(directory, /animation-timeline: view\(\)/)
-  assert.match(directory, /prefers-reduced-motion: no-preference/)
+test('签名向量数据固化 viewBox 与四段弧长', () => {
+  const data = read('src/components/home/signature-data.ts')
+  assert.match(data, /signatureViewBox = '48 48 846 246'/)
+  assert.equal((data.match(/^\s{4}id: \d+,$/gm) ?? []).length, 4)
+  assert.match(data, /len: 878\.32/)
+  assert.match(data, /len: 336\.25/)
+  assert.match(data, /len: 640\.57/)
+  assert.match(data, /len: 271\.6/)
 })

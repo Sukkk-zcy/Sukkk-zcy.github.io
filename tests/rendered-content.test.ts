@@ -145,14 +145,7 @@ for (const file of sourceFiles) {
   })
 }
 
-test('首页是签章扉页：签名主视觉、领域目录与尾注齐全', () => {
-  const publishedCount = sourceFiles.filter((file) => {
-    const { frontmatter } = parseFrontmatter(
-      fs.readFileSync(path.resolve('src/content/blog', file), 'utf8')
-    )
-    return !frontmatter.draft
-  }).length
-
+test('首页是一屏签章封面：只有签名与进入文章入口', () => {
   const page = parse(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), {
     blockTextElements: { script: true, style: true }
   })
@@ -162,24 +155,19 @@ test('首页是签章扉页：签名主视觉、领域目录与尾注齐全', ()
   const signature = main.querySelector("svg[role='img']")
   assert.ok(signature, '首页缺少签名主视觉')
   assert.match(signature.getAttribute('aria-label') ?? '', /Zhang Congyan/)
+  assert.equal(main.querySelectorAll("svg[role='img']").length, 1, '首页只应有一个签名主视觉')
 
   assert.equal(main.querySelectorAll('.entry-card').length, 0, '首页不应再重复文章列表')
+  assert.equal(main.querySelectorAll('.topic-row').length, 0, '首页不应再有分类目录表')
+  assert.equal(main.querySelector('.home-colophon'), null, '首页不应再有尾注条')
+  assert.equal(main.querySelector('.home-hero'), null, '旧的 hero 区块应已移除')
+  assert.doesNotMatch(normalize(main.textContent), /ZHANG CONGYAN/)
 
-  const topicRows = main.querySelectorAll('.topic-row')
-  assert.ok(topicRows.length > 0, '领域目录没有分类行')
-  for (const row of topicRows) {
-    const href = row.getAttribute('href') ?? ''
-    assert.match(href, /^\/categories\//)
-    assert.ok(
-      fs.existsSync(path.join(root, decodeURIComponent(href), 'index.html')),
-      `分类页不存在：${href}`
-    )
-  }
-
-  const scopeMeta = normalize(main.querySelector('.scope__meta')?.textContent ?? '')
-  assert.equal(scopeMeta, `${publishedCount} POSTS / ${topicRows.length} TOPICS`)
-
-  assert.ok(main.querySelector('.home-colophon'), '首页缺少尾注')
+  const links = main.querySelectorAll('a[href]')
+  const blogLink = links.find((link) => link.getAttribute('href') === '/blog')
+  assert.ok(blogLink, '首页缺少 /blog 入口')
+  assert.match(normalize(blogLink.textContent), /进入文章/)
+  assert.equal(links.length, 1, '首页只保留一个文章入口链接')
 })
 
 test('构建后全部 HTML 的站内链接、锚点与本地资源有效', () => {

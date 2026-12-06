@@ -1,179 +1,113 @@
 ---
 import PageLayout from '@/layouts/BaseLayout.astro'
 import SignatureZhang from '@/components/home/SignatureZhang.astro'
-import TopicDirectory from '@/components/home/TopicDirectory.astro'
 import config from '@/site-config'
-
-// 构建期年份：尾注不写死年份，跨年重新构建即更新。
-const year = new Date().getFullYear()
-
-const colophonLinks = [
-  { title: '/blog', link: '/blog' },
-  { title: '/archives', link: '/archives' },
-  { title: '/links', link: '/links' },
-  { title: 'GitHub', link: 'https://github.com/Sukkk-zcy', external: true },
-  { title: 'RSS', link: '/rss.xml' }
-]
 ---
 
 <PageLayout meta={{ title: 'Home' }}>
   <main class='home-page' data-page='home'>
     <h1 id='home-title' class='sr-only'>{config.title} — {config.description}</h1>
 
-    <section class='home-hero' aria-labelledby='home-title'>
-      <p class='mono-label home-hero__kicker'>01 · NOTES &amp; SYSTEMS · SUES</p>
+    <section class='home-cover' aria-labelledby='home-title'>
+      <SignatureZhang />
 
-      <div class='home-hero__signature'>
-        <SignatureZhang />
-      </div>
-
-      <div class='home-hero__foot'>
-        <p class='home-hero__lead'>
-          SUES 研一在读。记录网络协议、可编程数据平面、嵌入式硬件与 AI Agent 工程实践。
-        </p>
-        <div class='home-hero__actions'>
-          <a class='home-hero__cta' href='/blog' data-astro-prefetch>
-            进入文章 <span aria-hidden='true'>→</span>
-          </a>
-          <a class='home-hero__cta home-hero__cta--muted' href='/about' data-astro-prefetch>
-            关于我
-          </a>
-        </div>
-      </div>
+      <a class='home-cover__entry' href='/blog' data-astro-prefetch>
+        进入文章 <span class='home-cover__arrow' aria-hidden='true'>→</span>
+      </a>
     </section>
-
-    <div class='divider'></div>
-
-    <TopicDirectory />
-
-    <div class='divider'></div>
-
-    <footer class='home-colophon'>
-      <p class='home-colophon__note'>
-        UPDATED {year} · PRESS <kbd>D</kbd> / <kbd>N</kbd> / <kbd>S</kbd> TO SWITCH LIGHT
-      </p>
-      <nav class='home-colophon__links' aria-label='站点入口'>
-        {
-          colophonLinks.map((item) => (
-            <a
-              href={item.link}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-              data-astro-prefetch={item.external ? undefined : 'load'}
-            >
-              {item.title}
-              {item.external && <span aria-hidden='true'> ↗</span>}
-            </a>
-          ))
-        }
-      </nav>
-    </footer>
   </main>
 </PageLayout>
 
 <style>
+  /* 首页是一屏封面：#page-content 撑满 Header 与 Footer 之间的剩余高度，
+     签名和入口整体居中，不产生额外滚动。 */
+  :global(#page-content) {
+    display: flex;
+  }
+
   .home-page {
-    padding-bottom: 1rem;
-  }
-
-  .home-hero {
-    padding-top: 0.25rem;
-  }
-
-  .home-hero__kicker {
-    margin-bottom: 0.75rem;
-  }
-
-  .home-hero__signature {
-    margin: 0.25rem 0 1rem;
-  }
-
-  .home-hero__foot {
     display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-top: 0.5rem;
-  }
-
-  .home-hero__lead {
-    max-width: 40ch;
-    margin: 0;
-    color: hsl(var(--foreground));
-    font-size: 0.9375rem;
-    line-height: 1.95;
-    opacity: 0.88;
-    text-wrap: pretty;
-  }
-
-  .home-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.875rem;
+    flex: 1;
+    width: 100%;
     align-items: center;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
+    justify-content: center;
+    padding-bottom: 2.5rem;
   }
 
-  .home-hero__cta {
+  .home-cover {
+    --sig-dur: 2.2s;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+  }
+
+  .home-cover__entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 2.5rem;
+    padding: 0.85rem 2rem 0.85rem 2.2rem;
+    border: 1px solid hsl(var(--border) / 0.9);
+    border-radius: var(--radius-full);
+    color: hsl(var(--foreground));
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    transition:
+      color 300ms var(--ease-out),
+      border-color 300ms var(--ease-out),
+      background-color 300ms var(--ease-out);
+  }
+
+  .home-cover__entry:hover {
+    border-color: hsl(var(--primary) / 0.45);
+    background-color: hsl(var(--primary) / 0.05);
+    color: hsl(var(--foreground));
+  }
+
+  .home-cover__arrow {
     color: hsl(var(--primary));
-    font-weight: 600;
-  }
-
-  .home-hero__cta--muted {
-    color: hsl(var(--muted-foreground));
-    font-weight: 400;
-  }
-
-  .home-colophon {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem 1.5rem;
-    align-items: baseline;
-    justify-content: space-between;
-    color: hsl(var(--muted-foreground));
     font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.06em;
+    font-size: 1.125rem;
+    letter-spacing: 0;
+    transition: transform 300ms var(--ease-out);
   }
 
-  .home-colophon__note {
-    margin: 0;
-    opacity: 0.8;
+  .home-cover__entry:hover .home-cover__arrow {
+    transform: translateX(4px);
   }
 
-  .home-colophon__note kbd {
-    display: inline-block;
-    margin-inline: 1px;
-    padding: 0 0.3em;
-    border: 1px solid hsl(var(--muted-foreground) / 0.45);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-mono);
-    font-size: 0.5625rem;
-    line-height: 1.5;
-  }
-
-  .home-colophon__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem 1.125rem;
-  }
-
-  .home-colophon__links a {
-    color: hsl(var(--muted-foreground));
-    font-size: 0.6875rem;
-  }
-
-  @media (max-width: 768px) {
-    .home-page .divider {
-      margin: 1.625rem 0 1.75rem;
+  /* 入口在签名书写接近尾声（80%）时轻柔浮现；降动效或动画不可用时保持常显。 */
+  @media (prefers-reduced-motion: no-preference) {
+    .home-cover__entry {
+      opacity: 0;
+      transform: translateY(6px);
+      animation: home-entry-in 650ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--sig-dur) * 0.8)
+        forwards;
     }
 
-    .home-colophon {
-      flex-direction: column;
-      align-items: flex-start;
+    @keyframes home-entry-in {
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+
+  @media (max-width: 580px) {
+    .home-page {
+      padding-bottom: 1.75rem;
+    }
+
+    .home-cover__entry {
+      margin-top: 2rem;
+      padding: 0.8rem 1.65rem 0.8rem 1.8rem;
+      font-size: 1rem;
     }
   }
 </style>

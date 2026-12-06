@@ -77,3 +77,33 @@ test('签名向量数据固化 viewBox 与四段弧长', () => {
   assert.match(data, /len: 640\.57/)
   assert.match(data, /len: 271\.6/)
 })
+
+test('签名 3s 落笔后入口才淡入，重播时两者一起重置', () => {
+  const home = read('src/pages/index.astro')
+  const signature = read('src/components/home/SignatureZhang.astro')
+  assert.match(home, /--sig-dur:\s*3s/)
+  assert.match(signature, /--sig-dur:\s*3s/)
+  assert.match(
+    home,
+    /animation:\s*home-entry-in 950ms cubic-bezier\(0\.22, 1, 0\.36, 1\)\s*calc\(var\(--sig-dur, 3s\) \+ 0\.05s\)/
+  )
+  assert.match(home, /data-home-cover/)
+  assert.match(home, /\.home-cover\.is-replaying \.home-cover__entry\s*\{\s*animation:\s*none;/)
+  assert.match(signature, /is-replaying/)
+  assert.match(signature, /aria-label='重播签名动画'/)
+})
+
+test('顶栏不自带矩形底色，滚动底色整幅宽渐隐', () => {
+  const header = read('src/components/CustomHeader.astro')
+  const headerRule = /\.site-header\s*\{([\s\S]*?)\n  \}/.exec(header)
+  assert.ok(headerRule, '缺少 .site-header 规则')
+  assert.match(headerRule[1], /background:\s*transparent/)
+  assert.doesNotMatch(headerRule[1], /backdrop-filter/)
+  const scrimRule = /\.site-header__scrim\s*\{([\s\S]*?)\n  \}/.exec(header)
+  assert.ok(scrimRule, '缺少 .site-header__scrim 规则')
+  assert.match(scrimRule[1], /position:\s*fixed/)
+  assert.match(scrimRule[1], /inset:\s*0 0 auto/)
+  assert.match(scrimRule[1], /linear-gradient/)
+  assert.match(header, /:global\(html\.is-scrolled\) \.site-header__scrim/)
+  assert.match(read('src/layouts/BaseLayout.astro'), /is-scrolled/)
+})

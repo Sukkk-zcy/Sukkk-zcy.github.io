@@ -2,7 +2,7 @@
 import { signatureSegments, signatureViewBox } from '@/components/home/signature-data'
 
 // 一笔连贯草签 C+：4 段无交叉变宽笔迹，每段用同段中轴做 mask 钢笔墨水显影。
-// 4 段共用一条 2.2s 主时钟（--sig-dur），按弧长比例分段推进，接缝处首尾相接不露边。
+// 4 段共用一条 3s 主时钟（--sig-dur），按弧长比例分段推进，接缝处首尾相接不露边。
 const segments = signatureSegments.map((segment) => ({
   ...segment,
   maskId: `signature-mask-${segment.id}`,
@@ -11,7 +11,13 @@ const segments = signatureSegments.map((segment) => ({
 }))
 ---
 
-<button class='signature-wrap' type='button' aria-label='重播签名动画' title='点击重播' data-signature>
+<button
+  class='signature-wrap'
+  type='button'
+  aria-label='重播签名动画'
+  title='点击重播'
+  data-signature
+>
   <svg
     class='signature'
     xmlns='http://www.w3.org/2000/svg'
@@ -93,7 +99,7 @@ const segments = signatureSegments.map((segment) => ({
 
   @media (prefers-reduced-motion: no-preference) {
     .signature-wrap {
-      --sig-dur: 2.2s;
+      --sig-dur: 3s;
     }
 
     /* 各段初始状态：0 号立即起笔；1–3 号先完全隐藏，等上一段收笔后接上。 */
@@ -293,9 +299,14 @@ const segments = signatureSegments.map((segment) => ({
   function replay() {
     const wrap = document.querySelector<HTMLElement>('[data-signature]')
     if (!wrap) return
+    // 签名与「进入文章 →」共用一次重播：两边先一起停回初始状态，强制回流后同时恢复，
+    // 否则入口按钮会沿用上一轮已经跑完的动画，直接停在可见状态。
+    const cover = wrap.closest<HTMLElement>('[data-home-cover]')
+    cover?.classList.add('is-replaying')
     wrap.classList.add('is-restarting')
     void wrap.offsetWidth
     wrap.classList.remove('is-restarting')
+    cover?.classList.remove('is-replaying')
   }
 
   document.addEventListener('click', (event) => {

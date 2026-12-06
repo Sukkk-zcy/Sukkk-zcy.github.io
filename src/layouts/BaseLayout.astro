@@ -161,6 +161,24 @@ const {
 
       animatePageContent()
       document.addEventListener('astro:page-load', animatePageContent)
+
+      // 顶栏底色只在滚动后出现：未滚动时整幅日晕贯通，顶栏没有任何色块；
+      // 换页时 <html> 的 class 会被新文档覆盖，所以 page-load 后再同步一次。
+      let scrimRaf = 0
+
+      function syncHeaderScrim() {
+        scrimRaf = 0
+        document.documentElement.classList.toggle('is-scrolled', window.scrollY > 4)
+      }
+
+      function scheduleHeaderScrim() {
+        if (scrimRaf) return
+        scrimRaf = requestAnimationFrame(syncHeaderScrim)
+      }
+
+      document.addEventListener('scroll', scheduleHeaderScrim, { passive: true })
+      syncHeaderScrim()
+      document.addEventListener('astro:page-load', syncHeaderScrim)
     </script>
   </body>
 </html>

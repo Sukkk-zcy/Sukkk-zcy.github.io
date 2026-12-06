@@ -8,7 +8,7 @@ import config from '@/site-config'
   <main class='home-page' data-page='home'>
     <h1 id='home-title' class='sr-only'>{config.title} — {config.description}</h1>
 
-    <section class='home-cover' aria-labelledby='home-title'>
+    <section class='home-cover' aria-labelledby='home-title' data-home-cover>
       <SignatureZhang />
 
       <a class='home-cover__entry' href='/blog' data-astro-prefetch>
@@ -35,7 +35,8 @@ import config from '@/site-config'
   }
 
   .home-cover {
-    --sig-dur: 2.2s;
+    /* 签名主时钟：4 段描摹共用，入口动画等它走完再起。 */
+    --sig-dur: 3s;
 
     display: flex;
     flex-direction: column;
@@ -82,13 +83,19 @@ import config from '@/site-config'
     transform: translateX(4px);
   }
 
-  /* 入口在签名书写接近尾声（80%）时轻柔浮现；降动效或动画不可用时保持常显。 */
+  /* 入口要等签名最后一笔落定（3s）之后再起，留 0.05s 的呼吸间隙，
+     用 0.95s 慢慢浮上来；降动效或动画不可用时保持常显。 */
   @media (prefers-reduced-motion: no-preference) {
     .home-cover__entry {
       opacity: 0;
       transform: translateY(6px);
-      animation: home-entry-in 650ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--sig-dur) * 0.8)
+      animation: home-entry-in 950ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--sig-dur, 3s) + 0.05s)
         forwards;
+    }
+
+    /* 点击签名或 ClientRouter 返回首页时重播：回到未开始状态，随签名一起重新计时。 */
+    .home-cover.is-replaying .home-cover__entry {
+      animation: none;
     }
 
     @keyframes home-entry-in {

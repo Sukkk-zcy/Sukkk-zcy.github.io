@@ -145,6 +145,43 @@ for (const file of sourceFiles) {
   })
 }
 
+test('首页是签章扉页：签名主视觉、领域目录与尾注齐全', () => {
+  const publishedCount = sourceFiles.filter((file) => {
+    const { frontmatter } = parseFrontmatter(
+      fs.readFileSync(path.resolve('src/content/blog', file), 'utf8')
+    )
+    return !frontmatter.draft
+  }).length
+
+  const page = parse(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), {
+    blockTextElements: { script: true, style: true }
+  })
+  const main = page.querySelector("main[data-page='home']")
+  assert.ok(main, '首页缺少主容器')
+
+  const signature = main.querySelector("svg[role='img']")
+  assert.ok(signature, '首页缺少签名主视觉')
+  assert.match(signature.getAttribute('aria-label') ?? '', /Zhang Congyan/)
+
+  assert.equal(main.querySelectorAll('.entry-card').length, 0, '首页不应再重复文章列表')
+
+  const topicRows = main.querySelectorAll('.topic-row')
+  assert.ok(topicRows.length > 0, '领域目录没有分类行')
+  for (const row of topicRows) {
+    const href = row.getAttribute('href') ?? ''
+    assert.match(href, /^\/categories\//)
+    assert.ok(
+      fs.existsSync(path.join(root, decodeURIComponent(href), 'index.html')),
+      `分类页不存在：${href}`
+    )
+  }
+
+  const scopeMeta = normalize(main.querySelector('.scope__meta')?.textContent ?? '')
+  assert.equal(scopeMeta, `${publishedCount} POSTS / ${topicRows.length} TOPICS`)
+
+  assert.ok(main.querySelector('.home-colophon'), '首页缺少尾注')
+})
+
 test('构建后全部 HTML 的站内链接、锚点与本地资源有效', () => {
   const files = fs
     .readdirSync(root, { recursive: true })

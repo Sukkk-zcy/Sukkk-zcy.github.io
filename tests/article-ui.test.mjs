@@ -8,8 +8,14 @@ const read = (name) => fs.readFileSync(new URL(name, root), 'utf8')
 test('文章页串联阅读导览、系列导航与知识关联组件', () => {
   const post = read('src/layouts/BlogPost.astro')
 
-  assert.match(post, /import ArticleOverview from ['"]@\/components\/blog\/ArticleOverview\.astro['"]/)
-  assert.match(post, /import ArticleKnowledge from ['"]@\/components\/blog\/ArticleKnowledge\.astro['"]/)
+  assert.match(
+    post,
+    /import ArticleOverview from ['"]@\/components\/blog\/ArticleOverview\.astro['"]/
+  )
+  assert.match(
+    post,
+    /import ArticleKnowledge from ['"]@\/components\/blog\/ArticleKnowledge\.astro['"]/
+  )
   assert.match(post, /<ArticleOverview/)
   assert.match(post, /<ArticleKnowledge/)
   assert.match(post, /articleHasSeries=/)
@@ -29,6 +35,15 @@ test('文章布局提供窄屏阅读工具条与中文目录控制', () => {
   assert.match(layout, /data-mobile-reading-progress/)
   assert.match(layout, /data-mobile-toc/)
   assert.match(layout, /打开目录/)
+})
+
+test('文章页阅读进度条由纯 CSS 滚动时间线驱动', () => {
+  const layout = read('src/layouts/ContentLayout.astro')
+
+  assert.match(layout, /class='article-progress'/)
+  assert.match(layout, /@supports \(animation-timeline: scroll\(root\)\)/)
+  assert.match(layout, /animation-timeline: scroll\(root\)/)
+  assert.match(layout, /prefers-reduced-motion: no-preference/)
 })
 
 test('系列导航提供锚点和语义化进度条', () => {

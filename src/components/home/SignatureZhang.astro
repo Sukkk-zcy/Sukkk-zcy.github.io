@@ -1,0 +1,126 @@
+---
+import { signatureAxis, signatureInk } from '@/components/home/signature-data'
+
+// 中轴弧长（由 signature-data.ts 固化）：Z 段 959.7，Congyan 段 657.4。
+// 圆帽半径 5.5，起笔前的 dashoffset 必须比 dasharray 长至少 6，避免 Chromium
+// 在延迟期间画出一个零长度圆点，这里统一留 20 个单位余量：
+// Z 段 dasharray 964/1004、起点 980；Congyan 段 662/702、起点 678。
+---
+
+<svg
+  class='signature'
+  xmlns='http://www.w3.org/2000/svg'
+  viewBox='48 48 760 248'
+  fill='currentColor'
+  role='img'
+  aria-label='Zhang Congyan signature'
+>
+  <defs>
+    <mask
+      id='signature-mask-zhang'
+      maskUnits='userSpaceOnUse'
+      maskContentUnits='userSpaceOnUse'
+      x='0'
+      y='0'
+      width='900'
+      height='320'
+    >
+      <path
+        class='signature-axis signature-axis--zhang'
+        d={signatureAxis.zhang.d}
+        fill='none'
+        stroke='#ffffff'
+        stroke-width='11'
+        stroke-linecap='round'
+        stroke-linejoin='round'></path>
+    </mask>
+    <mask
+      id='signature-mask-congyan'
+      maskUnits='userSpaceOnUse'
+      maskContentUnits='userSpaceOnUse'
+      x='0'
+      y='0'
+      width='900'
+      height='320'
+    >
+      <path
+        class='signature-axis signature-axis--congyan'
+        d={signatureAxis.congyan.d}
+        fill='none'
+        stroke='#ffffff'
+        stroke-width='11'
+        stroke-linecap='round'
+        stroke-linejoin='round'></path>
+    </mask>
+  </defs>
+
+  <path d={signatureInk.zhang} mask='url(#signature-mask-zhang)'></path>
+  <path d={signatureInk.congyan} mask='url(#signature-mask-congyan)'></path>
+</svg>
+
+<style>
+  .signature {
+    display: block;
+    width: min(500px, 92%);
+    height: auto;
+    /* 路径左缘在 viewBox 内偏进 4.7 个单位（≈0.6% 宽度），
+       反向平移后 Z 的起笔与正文左边线对齐。 */
+    transform: translateX(-0.6%);
+    color: hsl(var(--foreground));
+    transition: color 600ms var(--ease-out);
+  }
+
+  .signature-axis--zhang {
+    stroke-dasharray: 964 1004;
+    stroke-dashoffset: 980;
+  }
+
+  .signature-axis--congyan {
+    stroke-dasharray: 662 702;
+    stroke-dashoffset: 678;
+  }
+
+  /* 先写 Zhang（0.8s），停顿 100ms，再起笔 Congyan（0.6s）。
+     填充路径靠 mask 逐段显影，未开始的一段保持完全隐藏。 */
+  @media (prefers-reduced-motion: no-preference) {
+    .signature-axis--zhang {
+      animation: signature-draw-zhang 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .signature-axis--congyan {
+      animation: signature-draw-congyan 600ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .signature-axis--zhang,
+    .signature-axis--congyan {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes signature-draw-zhang {
+    from {
+      stroke-dashoffset: 980;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes signature-draw-congyan {
+    from {
+      stroke-dashoffset: 678;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (max-width: 580px) {
+    .signature {
+      width: min(500px, 96%);
+    }
+  }
+</style>

@@ -38,9 +38,17 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
 ---
 
 <PageLayout {meta} {...props}>
-  <div class='reading-progress' aria-hidden='true'>
-    <div id='reading-progress-bar' class='reading-progress-bar'></div>
-  </div>
+  {
+    /* 文章页用纯 CSS 滚动时间线进度条；不支持时静默隐藏，不占位。
+       非文章的内容页仍沿用脚本驱动的阅读进度条。 */
+    mode === 'article' ? (
+      <div class='article-progress' aria-hidden='true' />
+    ) : (
+      <div class='reading-progress' aria-hidden='true'>
+        <div id='reading-progress-bar' class='reading-progress-bar' />
+      </div>
+    )
+  }
   {
     !hideBack && mode !== 'article' && (
       <Button
@@ -241,9 +249,11 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
   function setupReadingProgress() {
     const progressBar = document.getElementById('reading-progress-bar')
     const contentEl = document.getElementById('content')
-    if (!progressBar || !contentEl || progressBar.dataset.ready === 'true') return
+    const mobileLabels = document.querySelectorAll<HTMLElement>('[data-mobile-reading-progress]')
+    if (!contentEl || (!progressBar && mobileLabels.length === 0)) return
+    if (contentEl.dataset.progressReady === 'true') return
 
-    progressBar.dataset.ready = 'true'
+    contentEl.dataset.progressReady = 'true'
     let ticking = false
 
     const updateReadingProgress = () => {
@@ -253,7 +263,7 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
         contentEl.offsetTop + contentEl.scrollHeight - window.innerHeight
       )
       const progress = maxScrollable === 0 ? 0 : Math.min(1, Math.max(0, scrollTop / maxScrollable))
-      progressBar.style.transform = `scaleX(${progress})`
+      if (progressBar) progressBar.style.transform = `scaleX(${progress})`
       document.querySelectorAll<HTMLElement>('[data-mobile-reading-progress]').forEach((label) => {
         label.textContent = `${Math.round(progress * 100)}%`
       })
@@ -343,6 +353,41 @@ const isSingleColumn = mode === 'centered' || mode === 'wide'
     z-index: 50;
     height: 2px;
     pointer-events: none;
+  }
+
+  /* 文章页阅读进度：纯 CSS 滚动时间线，2px 主题朱色。
+     不支持的浏览器与降动效模式都不渲染，不占高度。 */
+  .article-progress {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll(root)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .article-progress {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 50;
+        display: block;
+        height: 2px;
+        background: hsl(var(--primary));
+        transform: scaleX(0);
+        transform-origin: 0 50%;
+        pointer-events: none;
+        animation: article-progress-grow linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  @keyframes article-progress-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
 
   :global(.graph-view-locate-highlight .graph-canvas) {

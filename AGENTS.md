@@ -131,7 +131,7 @@ comment: true
 
 - **图床地址**: `https://sukk-imgbed.pages.dev`
 - **图床管理后台**: `https://sukk-imgbed.pages.dev/dashboard`
-- **认证码**: `29016`
+- **认证码**: 不写入仓库，见本机 `C:\Users\29016\.orca\imgbed-auth.txt`（2026-12-06 已在后台更换，旧码作废）
 - **上传方式**: Telegram Bot（CloudFlare ImgBed 方案）
 - Markdown 中引用：`![描述](https://sukk-imgbed.pages.dev/file/xxx.png)`
 

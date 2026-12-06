@@ -125,3 +125,29 @@ test('顶栏不自带矩形底色，滚动底色整幅宽渐隐', () => {
   assert.match(header, /:global\(html\.is-scrolled\) \.site-header__scrim/)
   assert.match(read('src/layouts/BaseLayout.astro'), /is-scrolled/)
 })
+
+const pngSize = (name) => {
+  const png = fs.readFileSync(fileURLToPath(new URL(name, root)))
+  assert.equal(png.toString('ascii', 1, 4), 'PNG', `${name} 不是 PNG`)
+  return [png.readUInt32BE(16), png.readUInt32BE(20)]
+}
+
+test('站点图标换成纸页签章 B，不再含旧蓝色 #246FE5', () => {
+  const svg = read('public/favicon/favicon.svg')
+  assert.doesNotMatch(svg, /#246FE5/i)
+  assert.match(svg, /viewBox=['"]0 0 128 128['"]/)
+  assert.match(svg, /#C0420C/i)
+  assert.deepEqual(pngSize('public/favicon/favicon-32.png'), [32, 32])
+  assert.deepEqual(pngSize('public/favicon/favicon-180.png'), [180, 180])
+  assert.deepEqual(pngSize('public/favicon/favicon-192.png'), [192, 192])
+})
+
+test('社交分享卡片是 1200×630 的墨夜签名版', () => {
+  assert.deepEqual(pngSize('public/og-cover.png'), [1200, 630])
+})
+
+test('页面标题不再拼接 titleDelimiter 与站点名后缀', () => {
+  const head = read('src/components/BaseHead.astro')
+  assert.match(head, /const siteTitle = title \|\| config\.title/)
+  assert.doesNotMatch(head, /titleDelimiter/)
+})

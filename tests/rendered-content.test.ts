@@ -170,6 +170,46 @@ test('首页是一屏签章封面：只有签名与进入文章入口', () => {
   assert.equal(links.length, 1, '首页只保留一个文章入口链接')
 })
 
+test('页面标题只输出干净的页面名，不再拼接 • Sukkk 后缀', () => {
+  const titleOf = (file: string) => {
+    const page = parse(fs.readFileSync(path.join(root, file), 'utf8'), {
+      blockTextElements: { script: true, style: true }
+    })
+    const node = page.querySelector('title')
+    assert.ok(node, `${file} 缺少 <title>`)
+    const meta = page.querySelector("meta[name='title']")
+    assert.ok(meta, `${file} 缺少 meta[name=title]`)
+    assert.equal(meta.getAttribute('content'), node.textContent.trim())
+    return node.textContent.trim()
+  }
+
+  assert.equal(titleOf('index.html'), 'Home')
+  assert.equal(titleOf(path.join('blog', 'index.html')), '博客')
+
+  const articleDir = fs
+    .readdirSync(path.join(root, 'blog'), { withFileTypes: true })
+    .find(
+      (entry) =>
+        entry.isDirectory() && fs.existsSync(path.join(root, 'blog', entry.name, 'index.html'))
+    )
+  assert.ok(articleDir, '构建产物缺少文章页')
+  const articleTitle = titleOf(path.join('blog', articleDir.name, 'index.html'))
+  assert.ok(articleTitle.length > 0, '文章页标题为空')
+
+  for (const file of ['index.html', path.join('blog', 'index.html')]) {
+    assert.doesNotMatch(titleOf(file), /•\s*Sukkk|Sukkk\s*•/)
+  }
+  assert.doesNotMatch(articleTitle, /•\s*Sukkk|Sukkk\s*•/)
+})
+
+test('构建产物沿用签章图标与 1200×630 社交卡片', () => {
+  const favicon = fs.readFileSync(path.join(root, 'favicon', 'favicon.svg'), 'utf8')
+  assert.doesNotMatch(favicon, /#246FE5/i)
+  const og = fs.readFileSync(path.join(root, 'og-cover.png'))
+  assert.equal(og.readUInt32BE(16), 1200)
+  assert.equal(og.readUInt32BE(20), 630)
+})
+
 test('构建后全部 HTML 的站内链接、锚点与本地资源有效', () => {
   const files = fs
     .readdirSync(root, { recursive: true })

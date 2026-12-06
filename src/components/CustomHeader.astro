@@ -56,16 +56,6 @@ import { Icon } from 'astro-pure/user'
         ))
       }
     </nav>
-    <div class='site-drawer__tools'>
-      <a href='/search' class='site-drawer__tool' data-astro-prefetch>
-        <Icon class='size-3.5' name='search' />
-        <span>搜索</span>
-      </a>
-      <button type='button' data-tagcloud-trigger class='site-drawer__tool'>
-        <Icon class='size-3.5' name='hashtag' />
-        <span>标签云</span>
-      </button>
-    </div>
   </div>
 </header-component>
 
@@ -305,13 +295,28 @@ import { Icon } from 'astro-pure/user'
   }
 
   @media (max-width: 900px) {
-    .site-nav,
-    .site-tools {
+    .site-nav {
       display: none;
     }
 
-    .site-modes {
+    .site-header__bar {
+      gap: 0.5rem;
+    }
+
+    /* 搜索与标签云留在顶栏：靠右紧贴模式圆点，抽屉里不再重复这一组工具 */
+    .site-tools {
       margin-inline-start: auto;
+      gap: 0.25rem;
+    }
+
+    .site-tool,
+    .site-menu-toggle {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+
+    .site-modes {
+      padding-inline: 0.25rem;
     }
 
     .site-menu-toggle {
@@ -334,44 +339,18 @@ import { Icon } from 'astro-pure/user'
     .site-drawer__nav {
       display: grid;
       min-height: 0;
-      padding-block: 0.375rem;
+      padding-block: 0.5rem 0.75rem;
     }
 
     .site-drawer__link {
-      padding: 0.5rem 0;
+      padding: 0.625rem 0;
       color: hsl(var(--muted-foreground));
       font-family: var(--font-mono);
       font-size: 0.75rem;
       letter-spacing: 0.08em;
     }
 
-    /* 抽屉底部操作条：和上方导航保持同一左基线，横向紧凑排列，
-       不再用两等分栅格让「标签云」悬在屏幕中间。 */
-    .site-drawer__tools {
-      display: flex;
-      align-items: center;
-      gap: 1.5rem;
-      padding: 0.75rem 0 0.9rem;
-      border-top: 1px solid hsl(var(--border) / 0.6);
-    }
-
-    .site-drawer__tool {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.15rem 0;
-      border: 0;
-      color: hsl(var(--muted-foreground));
-      background: transparent;
-      font-family: var(--font-mono);
-      font-size: 0.6875rem;
-      letter-spacing: 0.08em;
-      text-align: start;
-      cursor: pointer;
-    }
-
-    .site-drawer__link:hover,
-    .site-drawer__tool:hover {
+    .site-drawer__link:hover {
       color: hsl(var(--primary));
     }
 

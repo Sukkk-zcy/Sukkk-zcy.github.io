@@ -100,15 +100,35 @@ test('签名放大后仍在内容区内：桌面 720px/92%，移动端 94%', () 
   assert.match(signature, /@media \(max-width: 580px\)[\s\S]*width:\s*min\(720px, 94%\)/)
 })
 
-test('移动端抽屉工具条与导航同左基线，不再左右分栏', () => {
+test('移动端顶栏保留搜索与标签云，抽屉只留纯导航', () => {
   const header = read('src/components/CustomHeader.astro')
-  const toolsRule = /\.site-drawer__tools\s*\{([\s\S]*?)\n    \}/.exec(header)
-  assert.ok(toolsRule, '缺少 .site-drawer__tools 规则')
-  assert.match(toolsRule[1], /display:\s*flex/)
-  assert.match(toolsRule[1], /gap:\s*1\.5rem/)
-  assert.doesNotMatch(toolsRule[1], /grid-template-columns/)
-  assert.doesNotMatch(header, /repeat\(2, minmax\(0, 1fr\)\)/)
-  assert.match(header, /data-tagcloud-trigger class='site-drawer__tool'/)
+  const styleStart = header.indexOf('<style>')
+  const mobileStart = header.indexOf('@media (max-width: 900px)', styleStart)
+  assert.ok(mobileStart > -1, '缺少移动端媒体查询')
+  const mobile = header.slice(mobileStart, header.indexOf('</style>', mobileStart))
+
+  // 顶栏工具组不再在窄屏隐藏，而是靠右紧贴模式圆点
+  assert.doesNotMatch(mobile, /\.site-tools\s*\{[^}]*display:\s*none/, '移动端不应隐藏 .site-tools')
+  assert.doesNotMatch(mobile, /\.site-nav,\s*\.site-tools/)
+  assert.match(mobile, /\.site-tools\s*\{[^}]*margin-inline-start:\s*auto/)
+  assert.doesNotMatch(mobile, /\.site-modes\s*\{[^}]*margin-inline-start:\s*auto/)
+
+  // 抽屉里不再有工具条，只剩导航链接
+  assert.doesNotMatch(header, /site-drawer__tools?/)
+  const drawer = header.slice(
+    header.indexOf("id='headerExpandContent'"),
+    header.indexOf('</header-component>')
+  )
+  assert.match(drawer, /site-drawer__nav/)
+  assert.doesNotMatch(drawer, /href='\/search'/)
+  assert.doesNotMatch(drawer, /data-tagcloud-trigger/)
+  assert.doesNotMatch(drawer, /<button/)
+  assert.equal(
+    (header.match(/data-tagcloud-trigger/g) ?? []).length,
+    1,
+    '标签云触发按钮只应保留顶栏一个'
+  )
+  assert.equal((header.match(/href='\/search'/g) ?? []).length, 1, '搜索入口只应保留顶栏一个')
 })
 
 test('顶栏不自带矩形底色，滚动底色整幅宽渐隐', () => {

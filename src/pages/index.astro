@@ -17,20 +17,6 @@ const connect = [
   <main class='home-page' data-page='home'>
     <h1 class='sr-only'>{config.title} — {config.description}</h1>
 
-    <section class='home-hero' aria-label='站点介绍'>
-      <div class='logo'>
-        <button class='logo-letter' type='button' data-cycle-mode aria-label='切换显示模式'>
-          S
-          <span class='logo-hint' aria-hidden='true'>Series</span>
-        </button>
-        <button class='logo-letter' type='button' data-cycle-mode aria-label='切换显示模式'>
-          K
-          <span class='logo-hint' aria-hidden='true'>Knowledge</span>
-        </button>
-      </div>
-      <p class='bio'>{config.description}。</p>
-    </section>
-
     <div class='divider'></div>
 
     <LatestPosts />
@@ -46,95 +32,10 @@ const connect = [
   </main>
 </PageLayout>
 
-<script>
-  import { cycleMode } from '@/components/scripts/display-mode'
-
-  document.querySelectorAll<HTMLElement>('[data-cycle-mode]').forEach((letter) => {
-    if (letter.dataset.cycleReady === 'true') return
-    letter.dataset.cycleReady = 'true'
-    letter.addEventListener('click', () => {
-      cycleMode()
-      letter.blur()
-    })
-  })
-</script>
-
 <style>
   .home-page {
     padding-top: 0.5rem;
     padding-bottom: 2rem;
-  }
-
-  .home-hero {
-    display: flex;
-    flex-direction: column;
-    gap: 1.125rem;
-    padding-top: 0.75rem;
-  }
-
-  .logo {
-    display: inline-flex;
-    line-height: 1;
-  }
-
-  .logo-letter {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: 0;
-    color: hsl(var(--foreground));
-    background: none;
-    font-family: var(--font-serif);
-    font-size: 5rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    cursor: pointer;
-    transition:
-      transform 200ms var(--ease-standard),
-      color 200ms var(--ease-standard);
-  }
-
-  .logo-letter:hover {
-    color: hsl(var(--primary));
-    transform: translateY(-4px);
-  }
-
-  .logo-letter:focus {
-    outline: none;
-    color: hsl(var(--foreground));
-    transform: none;
-  }
-
-  .logo-letter:focus-visible {
-    outline: 1px dashed hsl(var(--primary));
-    outline-offset: 6px;
-  }
-
-  .logo-hint {
-    position: absolute;
-    bottom: -0.875rem;
-    left: 50%;
-    color: hsl(var(--muted-foreground));
-    font-family: var(--font-mono);
-    font-size: 0.5625rem;
-    font-weight: 400;
-    letter-spacing: 0.1em;
-    opacity: 0;
-    transform: translateX(-50%);
-    transition: opacity 200ms var(--ease-standard);
-    white-space: nowrap;
-  }
-
-  .logo-letter:hover .logo-hint {
-    opacity: 1;
-  }
-
-  .bio {
-    max-width: 30em;
-    font-size: 1.125rem;
-    line-height: 2;
   }
 
   .home-connect {
@@ -147,27 +48,6 @@ const connect = [
   }
 
   @media (max-width: 768px) {
-    .home-hero {
-      gap: 0.5rem;
-      padding-top: 0.25rem;
-    }
-
-    .logo-letter {
-      font-size: 3rem;
-      letter-spacing: 0.1em;
-    }
-
-    .logo-hint {
-      bottom: -0.75rem;
-      font-size: 0.5rem;
-    }
-
-    .bio {
-      max-width: 24em;
-      font-size: 0.875rem;
-      line-height: 1.95;
-    }
-
     .home-page .divider {
       margin: 1.625rem 0 1.75rem;
     }
@@ -178,4 +58,5 @@ const connect = [
       gap: 0.25rem;
     }
   }
+
 </style>

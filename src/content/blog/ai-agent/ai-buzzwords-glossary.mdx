@@ -22,28 +22,28 @@ AI 领域的词有一个共同特点：单独搜一个，解释通常不短；�
 这张图按「离模型由近到远」分层：模型层、信息与上下文层、工具与协议层、运行脚手架与执行体、评估与人工收口。越下面的层越接近模型本身，越上面的层越接近工程与流程。
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 8, "rankSpacing": 8, "padding": 6, "nodeMinWidth": 60}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 8, "rankSpacing": 14, "padding": 8, "nodeMinWidth": 60, "diagramPadding": 4, "subGraphTitleMargin": {"top": 8, "bottom": 14}}}}%%
 flowchart TB
     subgraph L1[模型层]
         direction LR
         LLM["LLM<br/>大语言模型"]
         TOKEN["Token<br/>切分单位"]
         CTX["Context<br/>Window<br/>上下文窗口"]
-        REASON["Reasoning / CoT<br/>推理"]
+        REASON["Reasoning<br/>CoT<br/>推理"]
         MULTI["Multimodal<br/>多模态"]
         LLM ~~~ TOKEN ~~~ CTX ~~~ REASON ~~~ MULTI
     end
     subgraph L2[信息与上下文层]
         direction LR
-        PE["Prompt Engineering<br/>提示词工程"]
-        CE["Context Engineering<br/>上下文工程"]
+        PE["Prompt<br/>Engineering<br/>提示词工程"]
+        CE["Context<br/>Engineering<br/>上下文工程"]
         RAG["RAG<br/>检索增强生成"]
         MEM["Memory<br/>记忆"]
         PE ~~~ CE ~~~ RAG ~~~ MEM
     end
     subgraph L3[工具与协议层]
         direction LR
-        TC["Tool Calling<br/>Function Calling"]
+        TC["Tool Calling<br/>Function<br/>Calling"]
         MCP["MCP<br/>协议"]
         SK["Skills<br/>技能包"]
         RULES["Rules<br/>规则文件"]
@@ -61,7 +61,7 @@ flowchart TB
     subgraph L5[评估与人工收口]
         direction LR
         EVAL["Eval<br/>评估"]
-        HITL["Human-in-the-loop<br/>人工确认"]
+        HITL["Human-in-<br/>the-loop<br/>人工确认"]
         EVAL ~~~ HITL
     end
     L1 --> L2

@@ -1,0 +1,783 @@
+<!DOCTYPE html><html lang="zh-CN" class="overflow-y-scroll astro-37fxchfa" data-astro-transition-scope="astro-mo47iqwu-1"> <head><script>
+      ;(function () {
+        var mode = ''
+        try {
+          mode = localStorage.getItem('display-mode') || ''
+        } catch (e) {}
+        if (mode !== 'night' && mode !== 'day' && mode !== 'sunny') {
+          var legacy = ''
+          try {
+            legacy = localStorage.getItem('theme') || ''
+          } catch (e) {}
+          if (legacy === 'dark') mode = 'night'
+          else if (legacy === 'light') mode = 'day'
+          else mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
+        }
+        var root = document.documentElement
+        root.classList.toggle('dark', mode === 'night')
+        root.classList.toggle('sunny', mode === 'sunny')
+        root.dataset.mode = mode
+        root.setAttribute('data-theme', mode === 'night' ? 'dark' : 'light')
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) {
+          meta.setAttribute(
+            'content',
+            mode === 'night' ? '#0a0a0a' : mode === 'sunny' ? '#f8f4ec' : '#f5f0eb'
+          )
+        }
+      })()
+    </script><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no, viewport-fit=cover" name="viewport"><meta content="IE=edge" http-equiv="X-UA-Compatible"><title>Blinker 开发入门指南</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="dns-prefetch" href="https://dummyjson.com"><link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon/favicon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/favicon/favicon-180.png"><link rel="canonical" href="https://sukkk-zcy.github.io/blog/embedded/blinker-getting-started"><meta content="Blinker 开发入门指南" name="title"><meta content="Blinker 开发规范速查：九大标准模块、组件与回调函数、心跳包数据上报、实时数据、掉线检测与常见错误排查。" name="description"><meta content="Sukkk" name="author"><meta name="color-scheme" content="light dark"><meta content="article" property="og:type"><meta content="Blinker 开发入门指南" property="og:title"><meta content="Blinker 开发规范速查：九大标准模块、组件与回调函数、心跳包数据上报、实时数据、掉线检测与常见错误排查。" property="og:description"><meta content="https://sukkk-zcy.github.io/blog/embedded/blinker-getting-started" property="og:url"><meta content="Sukkk" property="og:site_name"><meta content="zh_CN" property="og:locale"><meta content="https://sukkk-zcy.github.io/og-cover.png" property="og:image"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="image/png" property="og:image:type"><meta content="Sukkk - 记录技术笔记和成长历程" property="og:image:alt"><meta content="Sukkk" property="article:author"><meta content="2025-03-10T00:00:00.000Z" property="article:published_time"><meta content="summary_large_image" property="twitter:card"><meta content="https://sukkk-zcy.github.io/blog/embedded/blinker-getting-started" property="twitter:url"><meta content="Blinker 开发入门指南" property="twitter:title"><meta content="Blinker 开发规范速查：九大标准模块、组件与回调函数、心跳包数据上报、实时数据、掉线检测与常见错误排查。" property="twitter:description"><meta content="https://sukkk-zcy.github.io/og-cover.png" property="twitter:image"><link href="/sitemap-index.xml" rel="sitemap"><link rel="alternate" type="application/rss+xml" title="Sukkk" href="https://sukkk-zcy.github.io/rss.xml"><meta content="Astro v6.4.8" name="generator"><script type="module">console.log("%c Sukkk Blog %c https://github.com/Sukkk-zcy","color:#fff;background:linear-gradient(90deg,#448bff,#44e9ff);padding:5px 0;","color:#000;background:linear-gradient(90deg,#44e9ff,#ffffff);padding:5px 10px 5px 0px;");</script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B9LQvgpz.js"></script><link rel="stylesheet" href="/_astro/BaseLayout.BKEddfxz.css"><style>.tippy-box[data-animation=fade][data-state=hidden]{opacity:0}[data-tippy-root]{max-width:calc(100vw - 10px)}.tippy-box{position:relative;background-color:#333;color:#fff;border-radius:4px;font-size:14px;line-height:1.4;white-space:normal;outline:0;transition-property:transform,visibility,opacity}.tippy-box[data-placement^=top]>.tippy-arrow{bottom:0}.tippy-box[data-placement^=top]>.tippy-arrow:before{bottom:-7px;left:0;border-width:8px 8px 0;border-top-color:initial;transform-origin:center top}.tippy-box[data-placement^=bottom]>.tippy-arrow{top:0}.tippy-box[data-placement^=bottom]>.tippy-arrow:before{top:-7px;left:0;border-width:0 8px 8px;border-bottom-color:initial;transform-origin:center bottom}.tippy-box[data-placement^=left]>.tippy-arrow{right:0}.tippy-box[data-placement^=left]>.tippy-arrow:before{border-width:8px 0 8px 8px;border-left-color:initial;right:-7px;transform-origin:center left}.tippy-box[data-placement^=right]>.tippy-arrow{left:0}.tippy-box[data-placement^=right]>.tippy-arrow:before{left:-7px;border-width:8px 8px 8px 0;border-right-color:initial;transform-origin:center right}.tippy-box[data-inertia][data-state=visible]{transition-timing-function:cubic-bezier(.54,1.5,.38,1.11)}.tippy-arrow{width:16px;height:16px;color:#333}.tippy-arrow:before{content:"";position:absolute;border-color:transparent;border-style:solid}.tippy-content{position:relative;padding:5px 9px;z-index:1}
+</style><link rel="stylesheet" href="/_astro/_..DXQBXgqy.css"><link rel="stylesheet" href="/_astro/PFSearch.DoZA-3oD.css"><style>:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}
+.expand-content:where(.astro-znbwadyx){grid-template-rows:0fr}.expanded:where(.astro-znbwadyx) .expand-content:where(.astro-znbwadyx){grid-template-rows:1fr}svg:where(.astro-udet5etc){color:var(--sl-icon-color);font-size:var(--sl-icon-size, 1em);width:1.5em;height:1.5em}.aside:where(.astro-x75cnk7d)>.aside-container:where(.astro-x75cnk7d){--un-bg-opacity: .07;&.aside-tip{--primary: 234 60% 60%}&.aside-caution{--primary: 41 90% 50%}&.aside-danger{--primary: 339 90% 60%}.aside-content{>:where(.astro-x75cnk7d):first-child{margin-top:0}>:where(.astro-x75cnk7d):last-child{margin-bottom:0}}}.sl-steps{--bullet-size: 1.75rem ;--bullet-margin: .375rem;list-style:none!important;counter-reset:steps-counter var(--sl-steps-start, 0);padding-inline-start:0!important}.sl-steps>li{counter-increment:steps-counter;position:relative;padding-inline-start:calc(var(--bullet-size) + 1rem);padding-bottom:1px;min-height:calc(var(--bullet-size) + var(--bullet-margin))}.sl-steps>li+li{margin-top:0}.sl-steps>li:before{content:counter(steps-counter);position:absolute;top:0;inset-inline-start:0;width:var(--bullet-size);height:var(--bullet-size);line-height:var(--bullet-size);font-size:.8125rem;font-weight:600;text-align:center;color:hsl(var(--foreground) / var(--un-text-opacity, 1));background-color:hsl(var(--card) / var(--un-bg-opacity, 1));border-radius:99rem;box-shadow:inset 0 0 0 1px hsl(var(--border) / var(--un-border-opacity, 1))}.sl-steps>li:after{--guide-width: 1px;content:"";position:absolute;top:calc(var(--bullet-size) + var(--bullet-margin));bottom:var(--bullet-margin);inset-inline-start:calc((var(--bullet-size) - var(--guide-width)) / 2);width:var(--guide-width);background-color:hsl(var(--border) / var(--un-border-opacity, 1))}.sl-steps>li>:first-child{--lh: 1.75em ;--shift-y: calc(.5 * (var(--bullet-size) - var(--lh)));margin-top:0;transform:translateY(var(--shift-y));margin-bottom:var(--shift-y);color:hsl(var(--foreground) / var(--un-text-opacity, 1))}.sl-steps>li>:first-child:where(h1,h2,h3,h4,h5,h6){--lh: 1.2em }
+</style><script type="module" src="/_astro/page.BwBBvms9.js"></script><style>[data-astro-transition-scope="astro-mo47iqwu-1"] { view-transition-name: astro-mo47iqwu-1; }@layer astro { ::view-transition-old(astro-mo47iqwu-1) { animation: none; opacity: 0; mix-blend-mode: normal; }::view-transition-new(astro-mo47iqwu-1) { animation: none; mix-blend-mode: normal; }::view-transition-group(astro-mo47iqwu-1) { animation: none } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-mo47iqwu-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-mo47iqwu-1"] { animation: none; mix-blend-mode: normal; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-mo47iqwu-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-mo47iqwu-1"] { animation: none; mix-blend-mode: normal; }</style></head> <body class="bg-background text-foreground astro-37fxchfa" class="astro-scuu7fyy">  <div class="site-atmosphere astro-37fxchfa" aria-hidden="true"> <div class="site-atmosphere__glow astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--1 astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--2 astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--3 astro-37fxchfa"></div> </div> <div class="site-atmosphere__noise astro-37fxchfa" aria-hidden="true"></div> <div id="main-container" class="relative z-[1] mx-auto w-full max-w-[52rem] min-h-[100dvh] flex flex-col justify-between astro-37fxchfa"> <header-component class="site-header astro-eag27k4z" data-astro-transition-persist="site-header"> <div class="site-header__scrim astro-eag27k4z" aria-hidden="true"></div> <div class="site-header__bar astro-eag27k4z"> <a class="site-brand astro-eag27k4z" href="/" aria-label="Sukkk 首页" data-astro-prefetch> Sukkk<span class="site-brand__dot astro-eag27k4z" aria-hidden="true">.</span> </a> <nav class="site-nav astro-eag27k4z" aria-label="主导航"> <a href="/blog" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 博客 </a><a href="/categories" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 分类 </a><a href="/archives" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 归档 </a><a href="/links" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 友链 </a><a href="/about" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 关于 </a> </nav> <div class="site-tools astro-eag27k4z"> <a class="site-tool astro-eag27k4z" href="/search" aria-label="搜索" title="搜索" data-astro-prefetch> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5 10a5 5 0 1 1 10 0a5 5 0 0 1-10 0m5-7a7 7 0 1 0 4.192 12.606l5.1 5.101a1 1 0 0 0 1.415-1.414l-5.1-5.1A7 7 0 0 0 10 3"/></g></svg> </a> <button aria-label="标签云" title="标签云" data-tagcloud-trigger class="site-tool astro-eag27k4z"> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> </button> </div> <div class="site-modes astro-eag27k4z" role="group" aria-label="显示模式"> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="night" title="夜间 N"></button> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="day" title="日间 D"></button> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="sunny" title="晴日 S"></button> </div> <button id="toggleMenu" class="site-menu-toggle astro-eag27k4z" aria-label="菜单" aria-expanded="false"> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M20 18a1 1 0 0 1 .117 1.993L20 20H4a1 1 0 0 1-.117-1.993L4 18zm0-7a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2zm0-7a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2z"/></g></svg> </button> </div> <div id="headerExpandContent" class="site-drawer astro-eag27k4z"> <nav class="site-drawer__nav astro-eag27k4z" aria-label="主导航（移动端）"> <a href="/blog" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 博客 </a><a href="/categories" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 分类 </a><a href="/archives" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 归档 </a><a href="/links" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 友链 </a><a href="/about" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 关于 </a> </nav> </div> </header-component> <div class="shortcuts-hint astro-eag27k4z" aria-hidden="true"> <kbd class="astro-eag27k4z">D</kbd> day <kbd class="astro-eag27k4z">N</kbd> night <kbd class="astro-eag27k4z">S</kbd> sunny
+</div> <script type="module" src="/_astro/CustomHeader.astro_astro_type_script_index_0_lang.BP1nxJJh.js"></script> <div id="page-content" class="flex-1 w-full astro-37fxchfa" data-page-content> <div class="article-progress astro-scuu7fyy" aria-hidden="true"></div><main class="mt-6 items-start article-reading-layout astro-scuu7fyy">  <article class="min-w-0 grow article-reading-column post-shell article-shell astro-scuu7fyy">  <div id="content-header" class="animate astro-scuu7fyy">  <nav class="category-breadcrumbs astro-764t2oga" aria-label="Article category"><a href="/categories" data-astro-prefetch class="astro-764t2oga">
+分类
+</a><span aria-hidden="true" class="astro-764t2oga">/</span><a href="/categories/Embedded" data-astro-prefetch class="astro-764t2oga">嵌入式</a></nav> <div class="post-head astro-dzhm7s2a"> <div class="post-meta astro-dzhm7s2a"> <time datetime="2025-03-10T00:00:00.000Z" class="astro-dzhm7s2a">2025.03.10</time>  <span class="astro-dzhm7s2a">11 min</span> <span class="astro-dzhm7s2a">中文</span> <span class="post-tags astro-dzhm7s2a"> <a aria-label="View more blogs with the tag ESP32" href="/tags/ESP32" class="astro-dzhm7s2a">
+#ESP32 </a><a aria-label="View more blogs with the tag Blinker" href="/tags/Blinker" class="astro-dzhm7s2a">
+#Blinker </a> </span>  </div> <h1 class="post-title astro-dzhm7s2a">Blinker 开发入门指南</h1> <p class="post-description astro-dzhm7s2a">Blinker 开发规范速查：九大标准模块、组件与回调函数、心跳包数据上报、实时数据、掉线检测与常见错误排查。</p>  </div> <section class="article-overview astro-bkofsxsv" data-article-overview aria-label="系列位置"><span class="mono-label astro-bkofsxsv">Series</span><p class="article-overview__line astro-bkofsxsv">ESP32 实战<span class="article-overview__index astro-bkofsxsv">03 / 04</span></p></section> <details class="article-toc astro-bvzihdzo" id="article-toc"> <summary class="astro-bvzihdzo"> <span class="article-toc__label astro-bvzihdzo">目录</span> <span class="article-toc__count astro-bvzihdzo">19 节</span> </summary> <ol class="article-toc__list astro-bvzihdzo"> <li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#什么是-blinker" class="astro-bvzihdzo">什么是 Blinker？</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#硬件平台支持" class="astro-bvzihdzo">硬件平台支持</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#通信模式" class="astro-bvzihdzo">通信模式</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#程序结构九大标准模块" class="astro-bvzihdzo">程序结构：九大标准模块</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#组件app-端的交互元素" class="astro-bvzihdzo">组件：APP 端的交互元素</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#回调函数设备与-app-的数据桥梁" class="astro-bvzihdzo">回调函数：设备与 APP 的数据桥梁</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#按钮回调" class="astro-bvzihdzo">按钮回调</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#滑块回调" class="astro-bvzihdzo">滑块回调</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#注册回调" class="astro-bvzihdzo">注册回调</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#心跳包app-获取设备数据的核心机制" class="astro-bvzihdzo">心跳包：APP 获取设备数据的核心机制</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#数据上报位置规则" class="astro-bvzihdzo">数据上报位置规则</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#数据存储与图表" class="astro-bvzihdzo">数据存储与图表</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#实时数据rt_data" class="astro-bvzihdzo">实时数据（RT_DATA）</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#wifi-掉线检测" class="astro-bvzihdzo">WiFi 掉线检测</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#调试与日志" class="astro-bvzihdzo">调试与日志</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#常见错误排查" class="astro-bvzihdzo">常见错误排查</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#esp32-web-配网" class="astro-bvzihdzo">ESP32 Web 配网</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#完整模板代码" class="astro-bvzihdzo">完整模板代码</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#总结" class="astro-bvzihdzo">总结</a> </li> </ol> </details> </div>  <div id="content" class="max-w-none animate mt-4 md:min-w-[45ch] overflow-x-hidden prose astro-scuu7fyy">    <h2 id="什么是-blinker">什么是 Blinker？<a class="anchor" href="#什么是-blinker">#</a></h2>
+<p>Blinker 是一套跨硬件、跨平台的物联网解决方案，提供 APP 端、设备端、服务器端支持，使用公有云服务进行数据传输存储。适用于智能家居、数据监测等场景。</p>
+<ul>
+<li><strong>GitHub</strong>: <a href="https://github.com/blinker-iot/" rel="nofollow noopener noreferrer" target="_blank">https://github.com/blinker-iot/<span style="user-select:none"> ↗</span></a></li>
+<li><strong>官网</strong>: <a href="https://diandeng.tech/" rel="nofollow noopener noreferrer" target="_blank">https://diandeng.tech/<span style="user-select:none"> ↗</span></a></li>
+<li><strong>APP</strong>: 点灯科技 APP（iOS / Android）</li>
+<li><strong>许可证</strong>: MIT License</li>
+</ul>
+<h2 id="硬件平台支持">硬件平台支持<a class="anchor" href="#硬件平台支持">#</a></h2>
+<p>Blinker 目前支持三大主流开发板：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>平台</th><th>WiFi</th><th>BLE</th><th>NB-IoT</th><th>GPRS</th></tr></thead><tbody><tr><td>ESP32</td><td>✅</td><td>✅ 内置</td><td>✅ SIM7020/SIM7000</td><td>✅ Air202</td></tr><tr><td>ESP8266</td><td>✅</td><td>✅ 外接透传模块</td><td>✅</td><td>✅</td></tr><tr><td>Arduino R4</td><td>✅ AT固件</td><td>✅</td><td>-</td><td>-</td></tr></tbody></table></div>
+<p>ESP32 凭借内置蓝牙和丰富的外设接口，是目前最推荐的入门选择。</p>
+<h2 id="通信模式">通信模式<a class="anchor" href="#通信模式">#</a></h2>
+<p>WiFi 和蓝牙<strong>不能同时启用</strong>，通过宏定义切换：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#define</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> WIFIMODE</span><span style="color:#6A737D;--shiki-dark:#6A737D">   // 启用WiFi模式</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">//#define BLEMODE</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 启用蓝牙模式</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#if</span><span style="color:#D73A49;--shiki-dark:#F97583"> defined</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">WIFIMODE</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    #define</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> BLINKER_WIFI</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#endif</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#if</span><span style="color:#D73A49;--shiki-dark:#F97583"> defined</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">BLEMODE</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    #define</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> BLINKER_BLE</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#endif</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;Blinker.h></span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 必须在通信模式宏定义之后</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="#define WIFIMODE   // 启用WiFi模式
+//#define BLEMODE  // 启用蓝牙模式
+
+#if defined(WIFIMODE)
+    #define BLINKER_WIFI
+#endif
+#if defined(BLEMODE)
+    #define BLINKER_BLE
+#endif
+
+#include <Blinker.h>  // 必须在通信模式宏定义之后" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p><strong>关键规则</strong>：<code>#include &#x3C;Blinker.h></code> 必须放在通信模式宏定义之后，否则编译会出错。</p>
+<p>WiFi 模式初始化：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">begin</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(auth, ssid, pswd);</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="Blinker.begin(auth, ssid, pswd);" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>BLE 模式初始化（ESP32 内置蓝牙）：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">begin</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="Blinker.begin();" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h2 id="程序结构九大标准模块">程序结构：九大标准模块<a class="anchor" href="#程序结构九大标准模块">#</a></h2>
+<p>Blinker 标准程序按以下顺序组织：</p>
+<ol>
+<li><strong>程序版本备注</strong> — 记录日期和功能</li>
+<li><strong>通信模式宏定义</strong> — WIFIMODE / BLEMODE 切换</li>
+<li><strong>包含库</strong> — <code>#include &#x3C;Blinker.h></code></li>
+<li><strong>全局变量声明</strong> — WiFi 信息、引脚、状态变量</li>
+<li><strong>组件声明</strong> — 必须放在回调函数前面</li>
+<li><strong>回调函数</strong> — APP 发来数据时由 <code>Blinker.run()</code> 调用</li>
+<li><strong>功能函数</strong> — WiFi 掉线检测等</li>
+<li><strong>setup() 初始化</strong> — 开机后只执行一次</li>
+<li><strong>loop() 主循环</strong> — 循环执行到关机</li>
+</ol>
+<p>这个结构清晰地分离了配置、声明和逻辑，是编写 Blinker 程序的基本骨架。</p>
+<h2 id="组件app-端的交互元素">组件：APP 端的交互元素<a class="anchor" href="#组件app-端的交互元素">#</a></h2>
+<p>Blinker 提供丰富的内置组件：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>组件</th><th>类名</th><th>用途</th></tr></thead><tbody><tr><td>按钮</td><td><code>BlinkerButton</code></td><td>开关、模式切换</td></tr><tr><td>滑块</td><td><code>BlinkerSlider</code></td><td>阈值、亮度、速度</td></tr><tr><td>数值</td><td><code>BlinkerNumber</code></td><td>显示传感器数据</td></tr><tr><td>文本</td><td><code>BlinkerText</code></td><td>显示字符串</td></tr><tr><td>RGB</td><td><code>BlinkerRGB</code></td><td>颜色控制</td></tr><tr><td>摇杆</td><td><code>BlinkerJoystick</code></td><td>方向控制</td></tr><tr><td>开关</td><td><code>BlinkerSwitch</code></td><td>内置开关</td></tr></tbody></table></div>
+<p>声明示例：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">BlinkerButton</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Button1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"b1"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">      // 键名 "b1"，对应APP中组件名</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">BlinkerSlider</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Slider1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"s1"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">      // 键名 "s1"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">BlinkerNumber</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> NUM1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"abcd"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">       // 键名 "abcd"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">BlinkerText</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Text1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"1234"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">        // 键名 "1234"</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="BlinkerButton Button1(&#x22;b1&#x22;);      // 键名 &#x22;b1&#x22;，对应APP中组件名
+BlinkerSlider Slider1(&#x22;s1&#x22;);      // 键名 &#x22;s1&#x22;
+BlinkerNumber NUM1(&#x22;abcd&#x22;);       // 键名 &#x22;abcd&#x22;
+BlinkerText Text1(&#x22;1234&#x22;);        // 键名 &#x22;1234&#x22;" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p><strong>核心规则</strong>：组件声明<strong>必须放在回调函数前面</strong>，键名必须与 APP 中的组件名完全一致。</p>
+<h2 id="回调函数设备与-app-的数据桥梁">回调函数：设备与 APP 的数据桥梁<a class="anchor" href="#回调函数设备与-app-的数据桥梁">#</a></h2>
+<h3 id="按钮回调">按钮回调<a class="anchor" href="#按钮回调">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> button1_callback</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> String</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> state</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "tap"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)      { b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> !</span><span style="color:#24292E;--shiki-dark:#E1E4E8">b1_state; }</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 普通按键：反转</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "on"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)  { b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span><span style="color:#6A737D;--shiki-dark:#6A737D">       // 开关：开启</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "off"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) { b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span><span style="color:#6A737D;--shiki-dark:#6A737D">      // 开关：关闭</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "press"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)   { b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span><span style="color:#6A737D;--shiki-dark:#6A737D">   // 长按：开启</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "pressup"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) { b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 松开：关闭</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Button1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">?</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "on"</span><span style="color:#D73A49;--shiki-dark:#F97583"> :</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "off"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 立即反馈到APP</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="void button1_callback(const String&#x26; state)
+{
+  if (state == &#x22;tap&#x22;)      { b1_state = !b1_state; }  // 普通按键：反转
+  else if (state == &#x22;on&#x22;)  { b1_state = true; }       // 开关：开启
+  else if (state == &#x22;off&#x22;) { b1_state = false; }      // 开关：关闭
+  else if (state == &#x22;press&#x22;)   { b1_state = true; }   // 长按：开启
+  else if (state == &#x22;pressup&#x22;) { b1_state = false; }  // 松开：关闭
+  Button1.print(b1_state ? &#x22;on&#x22; : &#x22;off&#x22;);  // 立即反馈到APP
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p><strong>重要</strong>：不要简化按钮的五种处理，防止 APP 设置不同出现逻辑错误。</p>
+<h3 id="滑块回调">滑块回调<a class="anchor" href="#滑块回调">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> slider1_callback</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">int32_t</span><span style="color:#E36209;--shiki-dark:#FFAB70"> value</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  s1_value </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value;</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 赋值全局变量即可</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="void slider1_callback(int32_t value)
+{
+  s1_value = value;  // 赋值全局变量即可
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p><strong>注意</strong>：滑块<strong>不可在回调函数里调用 print</strong>，否则拖不动。</p>
+<h3 id="注册回调">注册回调<a class="anchor" href="#注册回调">#</a></h3>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> setup</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Button1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">attach</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(button1_callback);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Slider1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">attach</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(slider1_callback);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">attachHeartbeat</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(heartbeat);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">attachDataStorage</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(dataStorage);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="void setup()
+{
+  Button1.attach(button1_callback);
+  Slider1.attach(slider1_callback);
+  Blinker.attachHeartbeat(heartbeat);
+  Blinker.attachDataStorage(dataStorage);
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h2 id="心跳包app-获取设备数据的核心机制">心跳包：APP 获取设备数据的核心机制<a class="anchor" href="#心跳包app-获取设备数据的核心机制">#</a></h2>
+<p>心跳包是 APP 获取设备数据的主要方式，<strong>间隔约 30 秒一次</strong>。</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> heartbeat</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Button1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">?</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "on"</span><span style="color:#D73A49;--shiki-dark:#F97583"> :</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "off"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">   // 按钮：回调+心跳包双保险</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Slider1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(s1_value);</span><span style="color:#6A737D;--shiki-dark:#6A737D">                   // 滑块：仅心跳包</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  NUM1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">100</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">                           // 数值：仅心跳包</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Text1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Hello Blinker"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">              // 文本：仅心跳包</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">notify</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"页面数据已刷新"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">           // APP内弹窗推送</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="void heartbeat()
+{
+  Button1.print(b1_state ? &#x22;on&#x22; : &#x22;off&#x22;);   // 按钮：回调+心跳包双保险
+  Slider1.print(s1_value);                   // 滑块：仅心跳包
+  NUM1.print(100);                           // 数值：仅心跳包
+  Text1.print(&#x22;Hello Blinker&#x22;);              // 文本：仅心跳包
+  Blinker.notify(&#x22;页面数据已刷新&#x22;);           // APP内弹窗推送
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h3 id="数据上报位置规则">数据上报位置规则<a class="anchor" href="#数据上报位置规则">#</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>数据类型</th><th>上报位置</th><th>原因</th></tr></thead><tbody><tr><td>按钮状态</td><td>回调函数 + 心跳包</td><td>即时反馈 + 兜底</td></tr><tr><td>滑块值</td><td>仅心跳包</td><td>回调里 print 会拖不动</td></tr><tr><td>数值/文本</td><td>仅心跳包</td><td>统一管理</td></tr></tbody></table></div>
+<p><strong>关键</strong>：<code>print</code> 必须放心跳包回调或按钮回调，<strong>不能放 loop()</strong>，否则触发 <code>MQTT NOT ALIVE OR MESSAGE LIMIT</code> 错误。</p>
+<h2 id="数据存储与图表">数据存储与图表<a class="anchor" href="#数据存储与图表">#</a></h2>
+<p>生成传感器数据折线图表：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> dataStorage</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">dataStorage</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"data1"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">random</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">120</span><span style="color:#24292E;--shiki-dark:#E1E4E8">));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> setup</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">attachDataStorage</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(dataStorage);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="void dataStorage()
+{
+  Blinker.dataStorage(&#x22;data1&#x22;, random(0, 120));
+}
+
+void setup()
+{
+  Blinker.attachDataStorage(dataStorage);
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h2 id="实时数据rt_data">实时数据（RT_DATA）<a class="anchor" href="#实时数据rt_data">#</a></h2>
+<p>实时数据最高支持每秒一次以上的高频上报，适用于对刷新延迟敏感的数值展示。<strong>不支持文本组件，只支持数值组件</strong>。</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> rtData</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">sendRtData</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"data1"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, (</span><span style="color:#D73A49;--shiki-dark:#F97583">int32_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span><span style="color:#6F42C1;--shiki-dark:#B392F0">random</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">120</span><span style="color:#24292E;--shiki-dark:#E1E4E8">));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">sendRtData</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"data2"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">random</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">120</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">/</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#D73A49;--shiki-dark:#F97583">float</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1.5</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">printRtData</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 刷新到 APP</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> setup</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">attachRTData</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(rtData);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="void rtData()
+{
+  Blinker.sendRtData(&#x22;data1&#x22;, (int32_t)random(0, 120));
+  Blinker.sendRtData(&#x22;data2&#x22;, random(0, 120) / (float)1.5);
+  Blinker.printRtData();  // 刷新到 APP
+}
+
+void setup()
+{
+  Blinker.attachRTData(rtData);
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h2 id="wifi-掉线检测">WiFi 掉线检测<a class="anchor" href="#wifi-掉线检测">#</a></h2>
+<p>WiFi 模式下必须实现掉线重启检测：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> wifiOfflineMonitor</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#6F42C1;--shiki-dark:#B392F0">millis</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 180000</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 启动 3 分钟内不检测，避免误判</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">connect</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    offline_millis </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    offline_flag </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  } </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (offline_millis </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    offline_millis </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> millis</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span><span style="color:#6A737D;--shiki-dark:#6A737D">         // 记录首次掉线时刻</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    offline_flag </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  } </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#6F42C1;--shiki-dark:#B392F0">millis</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> offline_millis </span><span style="color:#D73A49;--shiki-dark:#F97583">>=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 180000</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ESP.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">restart</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span><span style="color:#6A737D;--shiki-dark:#6A737D">                     // 掉线超 3 分钟重启</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="void wifiOfflineMonitor()
+{
+  if (millis() < 180000) return;  // 启动 3 分钟内不检测，避免误判
+
+  if (Blinker.connect()) {
+    offline_millis = 0;
+    offline_flag = false;
+  } else if (offline_millis == 0) {
+    offline_millis = millis();         // 记录首次掉线时刻
+    offline_flag = true;
+  } else if (millis() - offline_millis >= 180000) {
+    ESP.restart();                     // 掉线超 3 分钟重启
+  }
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>在 <code>loop()</code> 中调用：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> loop</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">run</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">  wifiOfflineMonitor</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="void loop()
+{
+  Blinker.run();
+  wifiOfflineMonitor();
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h2 id="调试与日志">调试与日志<a class="anchor" href="#调试与日志">#</a></h2>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> setup</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Serial.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">begin</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">115200</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  BLINKER_DEBUG.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">stream</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(Serial);</span><span style="color:#6A737D;--shiki-dark:#6A737D">     // 调试信息输出到串口</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  BLINKER_DEBUG.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">debugAll</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span><span style="color:#6A737D;--shiki-dark:#6A737D">         // 开启所有调试信息</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">  BLINKER_LOG</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"版本信息"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span><span style="color:#6A737D;--shiki-dark:#6A737D">           // 打印日志</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="void setup()
+{
+  Serial.begin(115200);
+  BLINKER_DEBUG.stream(Serial);     // 调试信息输出到串口
+  BLINKER_DEBUG.debugAll();         // 开启所有调试信息
+  BLINKER_LOG(&#x22;版本信息&#x22;);           // 打印日志
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<h2 id="常见错误排查">常见错误排查<a class="anchor" href="#常见错误排查">#</a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>错误</th><th>原因</th><th>解决</th></tr></thead><tbody><tr><td><code>MQTT NOT ALIVE OR MESSAGE LIMIT</code></td><td>print 放在 loop() 中</td><td>移到心跳包回调或按钮回调</td></tr><tr><td>按钮状态不更新</td><td>APP 按钮类型与代码不匹配</td><td>保留五种状态处理</td></tr><tr><td>滑块拖动不灵敏</td><td>回调里调用了 print</td><td>滑块 print 只放心跳包</td></tr><tr><td>WiFi 连不上</td><td>非 2.4GHz / 密码错误</td><td>检查频段和密码</td></tr><tr><td>授权码错误</td><td>引号/空格问题</td><td>从点灯 APP 复制</td></tr></tbody></table></div>
+<h2 id="esp32-web-配网">ESP32 Web 配网<a class="anchor" href="#esp32-web-配网">#</a></h2>
+<p><code>ESP32_Blinker_NET</code> 是一个完整的 Web 配网示例项目，支持通过网页配置 WiFi 和 Blinker 授权码。详细实现与代码解析见 <a href="/blog/embedded/esp32-blinker-web-config" class="wikilink" data-wikilink="true">ESP32 Web 配网实战</a>。</p>
+<p><code>WIFIConnect</code> 是该示例项目里自定义的类，并不属于 Blinker 库，使用时需要 <code>#include "WIFIConnect.h"</code>，并把对应的 <code>.h</code> / <code>.cpp</code> 一起加入工程。</p>
+<p><strong>工作流程</strong>：</p>
+<ol>
+<li>开机从 NVS（<code>Preferences</code>）中读取 WiFi 配置</li>
+<li>有配置则尝试连接，无配置则进入配网模式</li>
+<li>手机连接热点 <code>ESP32_Config</code>，访问 <code>192.168.4.1</code></li>
+<li>在 Web 页面选择 WiFi、输入密码和授权码</li>
+<li>保存后 ESP32 重启，自动连接</li>
+</ol>
+<p><strong>核心代码</strong>：</p>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">WIFIConnect</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> wifiManager</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"ESP32_Config"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> setup</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    Serial.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">begin</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">115200</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    wifiManager.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">begin</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (wifiManager.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">isConnected</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">begin</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            wifiManager.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">getAuth</span><span style="color:#24292E;--shiki-dark:#E1E4E8">().</span><span style="color:#6F42C1;--shiki-dark:#B392F0">c_str</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            wifiManager.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">getSSID</span><span style="color:#24292E;--shiki-dark:#E1E4E8">().</span><span style="color:#6F42C1;--shiki-dark:#B392F0">c_str</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(), </span><span style="color:#032F62;--shiki-dark:#9ECBFF">""</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        );</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> loop</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    wifiManager.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">loop</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (wifiManager.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">isConnected</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()) Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">run</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="WIFIConnect wifiManager(&#x22;ESP32_Config&#x22;);
+
+void setup() {
+    Serial.begin(115200);
+    wifiManager.begin();
+    if (wifiManager.isConnected()) {
+        Blinker.begin(
+            wifiManager.getAuth().c_str(),
+            wifiManager.getSSID().c_str(), &#x22;&#x22;
+        );
+    }
+}
+
+void loop() {
+    wifiManager.loop();
+    if (wifiManager.isConnected()) Blinker.run();
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<h2 id="完整模板代码">完整模板代码<a class="anchor" href="#完整模板代码">#</a></h2>
+<p>以下是一个包含按钮、滑块、数值、文本、数据存储、心跳包、APP 弹窗与 WiFi 掉线检测八项功能的完整模板：</p>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#define</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> NOTE</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "Blinker 完整模板"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#define</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> WIFIMODE</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#if</span><span style="color:#D73A49;--shiki-dark:#F97583"> defined</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">WIFIMODE</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    #define</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> BLINKER_WIFI</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#endif</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;Blinker.h></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">char</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> ssid[] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "WiFi名称"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">char</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> pswd[] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "WiFi密码"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">char</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> auth[] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "授权码"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#define</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> RELAYPIN_1</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">bool</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> s1_value </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">unsigned</span><span style="color:#D73A49;--shiki-dark:#F97583"> long</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> offline_millis </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">bool</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> offline_flag </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">BlinkerButton</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Button1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"b1"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">BlinkerSlider</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Slider1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"s1"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">BlinkerNumber</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> NUM1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"abcd"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">BlinkerText</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> Text1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"1234"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> button1_callback</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">const</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> String</span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#E36209;--shiki-dark:#FFAB70"> state</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "tap"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)      { b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> !</span><span style="color:#24292E;--shiki-dark:#E1E4E8">b1_state; }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "on"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)  { b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "off"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) { b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "press"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)   { b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (state </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "pressup"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) { b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Button1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">?</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "on"</span><span style="color:#D73A49;--shiki-dark:#F97583"> :</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "off"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">  digitalWrite</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(RELAYPIN_1, </span><span style="color:#D73A49;--shiki-dark:#F97583">!</span><span style="color:#24292E;--shiki-dark:#E1E4E8">b1_state);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> slider1_callback</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">int32_t</span><span style="color:#E36209;--shiki-dark:#FFAB70"> value</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) { s1_value </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> value; }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> heartbeat</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Button1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(b1_state </span><span style="color:#D73A49;--shiki-dark:#F97583">?</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "on"</span><span style="color:#D73A49;--shiki-dark:#F97583"> :</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "off"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Slider1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(s1_value);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  NUM1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">100</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Text1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"Hello Blinker"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">notify</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"页面数据已刷新"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> dataStorage</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() { Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">dataStorage</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">"data1"</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#6F42C1;--shiki-dark:#B392F0">random</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">120</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)); }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> wifiOfflineMonitor</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#6F42C1;--shiki-dark:#B392F0">millis</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 180000</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">return</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 启动 3 分钟内不检测，避免误判</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">  if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">connect</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    offline_millis </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    offline_flag </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  } </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (offline_millis </span><span style="color:#D73A49;--shiki-dark:#F97583">==</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    offline_millis </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> millis</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span><span style="color:#6A737D;--shiki-dark:#6A737D">         // 记录首次掉线时刻</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    offline_flag </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  } </span><span style="color:#D73A49;--shiki-dark:#F97583">else</span><span style="color:#D73A49;--shiki-dark:#F97583"> if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="color:#6F42C1;--shiki-dark:#B392F0">millis</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> offline_millis </span><span style="color:#D73A49;--shiki-dark:#F97583">>=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 180000</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    ESP.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">restart</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span><span style="color:#6A737D;--shiki-dark:#6A737D">                     // 掉线超 3 分钟重启</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> setup</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Serial.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">begin</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">115200</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  BLINKER_DEBUG.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">stream</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(Serial);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  BLINKER_DEBUG.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">debugAll</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">  pinMode</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(RELAYPIN_1, OUTPUT);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">begin</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(auth, ssid, pswd);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Button1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">attach</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(button1_callback);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Slider1.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">attach</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(slider1_callback);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">attachDataStorage</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(dataStorage);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">attachHeartbeat</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(heartbeat);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> loop</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  Blinker.</span><span style="color:#6F42C1;--shiki-dark:#B392F0">run</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">  wifiOfflineMonitor</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // WiFi 模式下必须做掉线检测</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="#define NOTE &#x22;Blinker 完整模板&#x22;
+
+#define WIFIMODE
+
+#if defined(WIFIMODE)
+    #define BLINKER_WIFI
+#endif
+
+#include <Blinker.h>
+
+char ssid[] = &#x22;WiFi名称&#x22;;
+char pswd[] = &#x22;WiFi密码&#x22;;
+char auth[] = &#x22;授权码&#x22;;
+
+#define RELAYPIN_1 2
+bool b1_state = false;
+int s1_value = 0;
+unsigned long offline_millis = 0;
+bool offline_flag = false;
+
+BlinkerButton Button1(&#x22;b1&#x22;);
+BlinkerSlider Slider1(&#x22;s1&#x22;);
+BlinkerNumber NUM1(&#x22;abcd&#x22;);
+BlinkerText Text1(&#x22;1234&#x22;);
+
+void button1_callback(const String&#x26; state)
+{
+  if (state == &#x22;tap&#x22;)      { b1_state = !b1_state; }
+  else if (state == &#x22;on&#x22;)  { b1_state = true; }
+  else if (state == &#x22;off&#x22;) { b1_state = false; }
+  else if (state == &#x22;press&#x22;)   { b1_state = true; }
+  else if (state == &#x22;pressup&#x22;) { b1_state = false; }
+  Button1.print(b1_state ? &#x22;on&#x22; : &#x22;off&#x22;);
+  digitalWrite(RELAYPIN_1, !b1_state);
+}
+
+void slider1_callback(int32_t value) { s1_value = value; }
+
+void heartbeat()
+{
+  Button1.print(b1_state ? &#x22;on&#x22; : &#x22;off&#x22;);
+  Slider1.print(s1_value);
+  NUM1.print(100);
+  Text1.print(&#x22;Hello Blinker&#x22;);
+  Blinker.notify(&#x22;页面数据已刷新&#x22;);
+}
+
+void dataStorage() { Blinker.dataStorage(&#x22;data1&#x22;, random(0, 120)); }
+
+void wifiOfflineMonitor()
+{
+  if (millis() < 180000) return;  // 启动 3 分钟内不检测，避免误判
+
+  if (Blinker.connect()) {
+    offline_millis = 0;
+    offline_flag = false;
+  } else if (offline_millis == 0) {
+    offline_millis = millis();         // 记录首次掉线时刻
+    offline_flag = true;
+  } else if (millis() - offline_millis >= 180000) {
+    ESP.restart();                     // 掉线超 3 分钟重启
+  }
+}
+
+void setup()
+{
+  Serial.begin(115200);
+  BLINKER_DEBUG.stream(Serial);
+  BLINKER_DEBUG.debugAll();
+
+  pinMode(RELAYPIN_1, OUTPUT);
+  Blinker.begin(auth, ssid, pswd);
+
+  Button1.attach(button1_callback);
+  Slider1.attach(slider1_callback);
+  Blinker.attachDataStorage(dataStorage);
+  Blinker.attachHeartbeat(heartbeat);
+}
+
+void loop()
+{
+  Blinker.run();
+  wifiOfflineMonitor();  // WiFi 模式下必须做掉线检测
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<h2 id="总结">总结<a class="anchor" href="#总结">#</a></h2>
+<p>Blinker 以其简洁的 API、丰富的组件和跨平台支持，极大降低了物联网开发门槛。掌握以下核心要点即可快速上手：</p>
+<ol>
+<li><strong>宏定义在前，头文件在后</strong> — 通信模式决定编译路径</li>
+<li><strong>组件声明在回调前</strong> — 否则绑定失败</li>
+<li><strong>print 不放 loop()</strong> — 否则触发 MQTT 限流</li>
+<li><strong>滑块回调不 print</strong> — 否则拖不动</li>
+<li><strong>按钮保留五种状态</strong> — 防止 APP 模式不匹配</li>
+<li><strong>WiFi 掉线要检测</strong> — 三分钟无响应自动重启</li>
+</ol>
+<p>遵循这些规范，你就能用 Blinker 快速搭建出稳定可靠的物联网应用。</p>
+<p>接下来可以看 <a href="/blog/embedded/esp32-blinker-web-config" class="wikilink" data-wikilink="true">ESP32 Web 配网实战</a> 把 WiFi 配置从代码里拿出来，或者用 <a href="/blog/embedded/esp32-flash-download-tool" class="wikilink" data-wikilink="true">Flash Download Tool</a> 把固件烧进模组。</p>    </div> <div class="article-after astro-bvzihdzo"> <nav id="series-navigation" class="series-nav rounded-xl border px-3 py-3 sm:px-4 astro-bvzihdzo astro-jqgzt6pz" aria-label="ESP32 实战 系列导航"><div class="series-header astro-jqgzt6pz"><h3 class="series-title astro-jqgzt6pz">ESP32 实战</h3><span class="series-progress astro-jqgzt6pz">第 3 / 4 篇</span></div><div class="series-progress-track astro-jqgzt6pz" role="progressbar" aria-label="ESP32 实战 阅读进度" aria-valuemin="1" aria-valuemax="4" aria-valuenow="3" aria-valuetext="第 3 / 4 篇"><span style="width:75%" class="astro-jqgzt6pz"></span></div><ol class="series-list astro-jqgzt6pz"><li class="series-item astro-jqgzt6pz"><a class="series-link astro-jqgzt6pz" href="/blog/embedded/esp32-flash-download-tool"><span class="series-index astro-jqgzt6pz">1</span><span class="series-name astro-jqgzt6pz">Flash Download Tool 使用指南</span></a></li><li class="series-item astro-jqgzt6pz"><a class="series-link astro-jqgzt6pz" href="/blog/embedded/cc-air-monitor"><span class="series-index astro-jqgzt6pz">2</span><span class="series-name astro-jqgzt6pz">CC AIR MONITOR 固件烧录指南</span></a></li><li class="series-item is-current astro-jqgzt6pz"><span class="series-link astro-jqgzt6pz" aria-current="page"><span class="series-index astro-jqgzt6pz">3</span><span class="series-name astro-jqgzt6pz">Blinker 开发入门指南</span></span></li><li class="series-item astro-jqgzt6pz"><a class="series-link astro-jqgzt6pz" href="/blog/embedded/esp32-blinker-web-config"><span class="series-index astro-jqgzt6pz">4</span><span class="series-name astro-jqgzt6pz">ESP32 Web 配网实战</span></a></li></ol><div class="series-pager astro-jqgzt6pz"><a class="series-pager-link astro-jqgzt6pz" href="/blog/embedded/cc-air-monitor" rel="prev"><span class="series-pager-label astro-jqgzt6pz">上一篇</span><span class="series-pager-title astro-jqgzt6pz">CC AIR MONITOR 固件烧录指南</span></a><a class="series-pager-link is-next astro-jqgzt6pz" href="/blog/embedded/esp32-blinker-web-config" rel="next"><span class="series-pager-label astro-jqgzt6pz">下一篇</span><span class="series-pager-title astro-jqgzt6pz">ESP32 Web 配网实战</span></a></div></nav> <details class="article-knowledge astro-n43itdb3"> <summary class="astro-n43itdb3"> <span class="astro-n43itdb3"> <strong class="astro-n43itdb3">知识关联</strong> <small class="astro-n43itdb3">3 条关联链接 · 含局部知识图谱</small> </span> <span class="knowledge-toggle astro-n43itdb3" aria-hidden="true">展开</span> </summary> <div class="article-knowledge-content astro-n43itdb3"> <div id="wikilinks-section" class="wikilinks-container flex flex-col gap-3 astro-n43itdb3"> <section class="outgoing-links-section rounded-xl border px-3 sm:px-4 py-2 sm:py-3 astro-n43itdb3 astro-mw4si2mf"><div class="links-header astro-mw4si2mf"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground astro-mw4si2mf"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" class="astro-mw4si2mf"></path><polyline points="15 3 21 3 21 9" class="astro-mw4si2mf"></polyline><line x1="10" y1="14" x2="21" y2="3" class="astro-mw4si2mf"></line></svg><h3 class="links-title astro-mw4si2mf">相关链接</h3><span class="links-count astro-mw4si2mf">(2)</span></div><ul class="links-list astro-mw4si2mf"><li class="links-item astro-mw4si2mf"><div class="links-row astro-mw4si2mf"><a href="/blog/embedded/esp32-blinker-web-config" class="links-link group astro-mw4si2mf"><span class="links-link-title astro-mw4si2mf">ESP32 Web 配网实战</span><span class="links-date astro-mw4si2mf">2025/03/21</span></a><button class="outgoing-locate-btn astro-mw4si2mf" data-target="embedded/esp32-blinker-web-config" title="定位到引用处" aria-label="定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-mw4si2mf"><circle cx="12" cy="12" r="10" class="astro-mw4si2mf"></circle><circle cx="12" cy="12" r="3" class="astro-mw4si2mf"></circle></svg></button></div></li><li class="links-item astro-mw4si2mf"><div class="links-row astro-mw4si2mf"><a href="/blog/embedded/esp32-flash-download-tool" class="links-link group astro-mw4si2mf"><span class="links-link-title astro-mw4si2mf">Flash Download Tool 使用指南</span><span class="links-date astro-mw4si2mf">2025/03/15</span></a><button class="outgoing-locate-btn astro-mw4si2mf" data-target="embedded/esp32-flash-download-tool" title="定位到引用处" aria-label="定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-mw4si2mf"><circle cx="12" cy="12" r="10" class="astro-mw4si2mf"></circle><circle cx="12" cy="12" r="3" class="astro-mw4si2mf"></circle></svg></button></div></li></ul></section><script type="module">function l(){document.querySelectorAll(".outgoing-locate-btn").forEach(t=>{t.dataset.locateReady!=="true"&&(t.dataset.locateReady="true",t.addEventListener("click",a=>{a.preventDefault();const i=t.dataset.target;if(!i)return;const n=i.split("/").filter(Boolean).at(-1),r=document.querySelectorAll("#content a[href]");for(const e of r){const o=(e.getAttribute("href")||"").split("#",1)[0].replace(/^\/(?:blog|docs)\//,"").replace(/\/$/,""),s=o.split("/").filter(Boolean).at(-1);if(o===i||s===n){e.scrollIntoView({behavior:"smooth",block:"center"}),e.classList.remove("wikilink-highlight"),e.offsetWidth,e.classList.add("wikilink-highlight"),setTimeout(()=>e.classList.remove("wikilink-highlight"),2e3);break}}}))})}l();document.addEventListener("astro:page-load",l);</script> <section class="rounded-xl border px-3 sm:px-4 py-2 sm:py-3 astro-n43itdb3 astro-z3rps4ux"><div class="links-header astro-z3rps4ux"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground astro-z3rps4ux"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" class="astro-z3rps4ux"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" class="astro-z3rps4ux"></path></svg><h3 class="links-title astro-z3rps4ux">反向链接</h3><span class="links-count astro-z3rps4ux">(1)</span></div><ul class="links-list astro-z3rps4ux"><li class="links-item astro-z3rps4ux"><div class="links-row astro-z3rps4ux"><a href="/blog/embedded/esp32-blinker-web-config" class="links-link group astro-z3rps4ux"><span class="links-link-title astro-z3rps4ux">ESP32 Web 配网实战</span><span class="links-date astro-z3rps4ux">2025/03/21</span></a><a href="/blog/embedded/esp32-blinker-web-config?locate=embedded%2Fblinker-getting-started" class="locate-btn astro-z3rps4ux" title="跳转并定位到引用处" aria-label="跳转并定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-z3rps4ux"><circle cx="12" cy="12" r="10" class="astro-z3rps4ux"></circle><circle cx="12" cy="12" r="3" class="astro-z3rps4ux"></circle></svg></a></div></li></ul></section> </div> <section id="blog-graph-view" class="graph-view-container blog-graph-view astro-n43itdb3 astro-5lsr7mwr" data-graph-view data-current-slug="blog/embedded/blinker-getting-started" aria-labelledby="blog-graph-view-title"> <header class="graph-view-header astro-5lsr7mwr"> <div class="astro-5lsr7mwr"> <span class="astro-5lsr7mwr">Knowledge map</span> <h2 id="blog-graph-view-title" class="astro-5lsr7mwr">知识图谱</h2> <p class="astro-5lsr7mwr">当前文章与分类、标签和引用关系。</p> </div> <div class="graph-view-actions astro-5lsr7mwr"> <span class="graph-view-stats astro-5lsr7mwr" data-graph-stats>准备中</span> </div> </header> <div class="graph-canvas astro-5lsr7mwr" data-graph-canvas> <p data-graph-status class="astro-5lsr7mwr">正在构建知识图谱...</p> </div> <footer class="graph-view-footer astro-5lsr7mwr"> <span class="astro-5lsr7mwr">拖动节点 · 滚动缩放 · 点击打开</span> <button type="button" data-graph-reset class="astro-5lsr7mwr">重置视图</button> </footer> </section> <script type="module" src="/_astro/GraphView.astro_astro_type_script_index_0_lang.DTRrxNLH.js"></script> </div> </details>  <div class="flex max-sm:flex-col sm:justify-between gap-2 astro-bvzihdzo"> <span class="min-w-0">  </span> <span class="min-w-0"> <a href="/blog/embedded/cc-air-monitor" class="group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 text-right no-underline transition-colors duration-300 hover:bg-muted max-sm:float-end max-sm:max-w-[80%] sm:flex"> <p class="truncate font-medium transition-colors">CC AIR MONITOR 固件烧录指南</p> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 stroke-muted-foreground transition-colors group-hover:stroke-primary"> <line x1="5" y1="12" x2="19" y2="12" class="translate-x-4 scale-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100"></line> <polyline points="12 5 19 12 12 19" class="translate-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1"></polyline> </svg> </a> </span> </div> </div> </article> </main> <nav class="article-mobile-actions astro-scuu7fyy" aria-label="文章阅读工具"> <button type="button" data-mobile-toc class="astro-scuu7fyy">
+目录
+</button> <span data-mobile-reading-progress aria-live="off" class="astro-scuu7fyy">
+0%
+</span> <a href="#article-toc" class="astro-scuu7fyy">系列</a> </nav><div class="bottom mt-6 items-start gap-x-10 md:flex article-bottom astro-scuu7fyy">  <div class="flex-1 text-muted-foreground md:min-w-[50ch] astro-scuu7fyy">  </div> <div class="min-w-48 basis-60 astro-scuu7fyy">  </div> </div>   </div> <footer class="mx-auto mb-5 mt-16 w-full astro-hd5q5qpd"> <div class="border-t pt-5 astro-hd5q5qpd"> <div class="flex items-center gap-y-3 max-sm:flex-col sm:justify-between sm:gap-y-0 astro-hd5q5qpd"> <div class="flex items-center gap-x-4 gap-y-2 text-muted-foreground max-sm:flex-col astro-hd5q5qpd">   <div class="astro-hd5q5qpd"> © 2026 Sukkk  </div> <span class="astro-hd5q5qpd"> <a href="https://github.com/withastro/astro" target="_blank" class="astro-hd5q5qpd">
+Astro
+</a>
+powered
+</span> </div>  <div class="flex items-center gap-x-4 astro-hd5q5qpd"> <a href="https://github.com/Sukkk-zcy" rel="me" class="sl-flex astro-hd5q5qpd"> <span class="sr-only astro-hd5q5qpd">GitHub</span> <svg aria-hidden="true" class="astro-hd5q5qpd astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M6.315 6.176c-.25-.638-.24-1.367-.129-2.034a6.8 6.8 0 0 1 2.12 1.07c.28.214.647.283.989.18A9.3 9.3 0 0 1 12 5c.961 0 1.874.14 2.703.391c.342.104.709.034.988-.18a6.8 6.8 0 0 1 2.119-1.07c.111.667.12 1.396-.128 2.033c-.15.384-.075.826.208 1.14C18.614 8.117 19 9.04 19 10c0 2.114-1.97 4.187-5.134 4.818c-.792.158-1.101 1.155-.495 1.726c.389.366.629.882.629 1.456v3a1 1 0 0 0 2 0v-3c0-.57-.12-1.112-.334-1.603C18.683 15.35 21 12.993 21 10c0-1.347-.484-2.585-1.287-3.622c.21-.82.191-1.646.111-2.28c-.071-.568-.17-1.312-.57-1.756c-.595-.659-1.58-.271-2.28-.032a9 9 0 0 0-2.125 1.045A11.4 11.4 0 0 0 12 3c-.994 0-1.953.125-2.851.356a9 9 0 0 0-2.125-1.045c-.7-.24-1.686-.628-2.281.031c-.408.452-.493 1.137-.566 1.719l-.005.038c-.08.635-.098 1.462.112 2.283C3.484 7.418 3 8.654 3 10c0 2.992 2.317 5.35 5.334 6.397A4 4 0 0 0 8 17.98l-.168.034c-.717.099-1.176.01-1.488-.122c-.76-.322-1.152-1.133-1.63-1.753c-.298-.385-.732-.866-1.398-1.088a1 1 0 0 0-.632 1.898c.558.186.944 1.142 1.298 1.566c.373.448.869.916 1.58 1.218c.682.29 1.483.393 2.438.276V21a1 1 0 0 0 2 0v-3c0-.574.24-1.09.629-1.456c.607-.572.297-1.568-.495-1.726C6.969 14.187 5 12.114 5 10c0-.958.385-1.881 1.108-2.684c.283-.314.357-.756.207-1.14"/></g></svg> </a><a href="/rss.xml" rel="me" class="sl-flex astro-hd5q5qpd"> <span class="sr-only astro-hd5q5qpd">RSS</span> <svg aria-hidden="true" class="astro-hd5q5qpd astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5.5 17a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3m0-14C14.06 3 21 9.94 21 18.5q0 .268-.009.534a1 1 0 0 1-1.999-.068Q19 18.734 19 18.5C19 11.044 12.956 5 5.5 5q-.234 0-.466.008a1 1 0 0 1-.068-1.999Q5.231 3 5.5 3m0 7a8.5 8.5 0 0 1 8.482 9.066a1 1 0 0 1-1.996-.132a6.5 6.5 0 0 0-6.92-6.92a1 1 0 1 1-.132-1.995q.28-.02.566-.019"/></g></svg> </a> </div> </div> </div> </footer> </div> <dialog class="tagcloud-overlay astro-n6dgkco7" data-tagcloud-overlay data-astro-transition-persist="tagcloud-overlay"> <div class="tagcloud-modal astro-n6dgkco7"> <header class="tagcloud-header astro-n6dgkco7"> <div class="tagcloud-title astro-n6dgkco7"> <svg aria-hidden="true" class="tagcloud-icon astro-n6dgkco7 astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> <strong class="astro-n6dgkco7">标签云 / Tag Cloud</strong> </div> <button type="button" aria-label="关闭" data-tagcloud-close class="astro-n6dgkco7">×</button> </header> <div class="tagcloud-content astro-n6dgkco7"> <div class="tag-cloud-wrapper astro-n6dgkco7"> <a href="/tags/AI%20Agent" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.8rem; --tag-opacity: 1;"> <span class="tag-hash astro-n6dgkco7">#</span>AI Agent <span class="tag-count astro-n6dgkco7">7</span> </a><a href="/tags/ESP32" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.7258200997725515rem; --tag-opacity: 0.9703280399090206;"> <span class="tag-hash astro-n6dgkco7">#</span>ESP32 <span class="tag-count astro-n6dgkco7">6</span> </a><a href="/tags/LLM" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.5559289460184544rem; --tag-opacity: 0.9023715784073818;"> <span class="tag-hash astro-n6dgkco7">#</span>LLM <span class="tag-count astro-n6dgkco7">4</span> </a><a href="/tags/%E5%85%A5%E9%97%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4546536707079771rem; --tag-opacity: 0.8618614682831909;"> <span class="tag-hash astro-n6dgkco7">#</span>入门 <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/MCP" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4546536707079771rem; --tag-opacity: 0.8618614682831909;"> <span class="tag-hash astro-n6dgkco7">#</span>MCP <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/WSL2" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4546536707079771rem; --tag-opacity: 0.8618614682831909;"> <span class="tag-hash astro-n6dgkco7">#</span>WSL2 <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/%E5%9B%BA%E4%BB%B6%E7%83%A7%E5%BD%95" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>固件烧录 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>机器学习 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>网络安全 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Agent%20Skills" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>Agent Skills <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Blinker" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>Blinker <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Mininet" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>Mininet <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/OpenFlow" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>OpenFlow <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>大模型 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>工具调用 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%B7%A5%E4%BD%9C%E6%B5%81" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>工作流 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AA%97%E5%8F%A3" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>上下文窗口 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>上下文工程 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E6%8F%90%E7%A4%BA%E8%AF%8D" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>提示词 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%9B%BE%E5%BA%8A" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>图床 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>效率工具 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%8D%8F%E8%AE%AE" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>协议 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E7%A1%AC%E4%BB%B6" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>硬件 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E7%BB%88%E7%AB%AF" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>终端 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/GitHub%20Copilot" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>GitHub Copilot <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/Harness" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>Harness <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/P4Runtime" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>P4Runtime <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/PlatformIO" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>PlatformIO <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/Prompt%20Engineering" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>Prompt Engineering <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/RAG" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>RAG <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/Skills" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>Skills <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/VS%20Code" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>VS Code <span class="tag-count astro-n6dgkco7">1</span> </a> </div> </div> </div> </dialog> <script type="module">function o(){const e=document.querySelector("[data-tagcloud-overlay]");if(!e)return;const c=document.querySelectorAll("[data-tagcloud-trigger]"),d=e.querySelector("[data-tagcloud-close]");c.forEach(t=>{t.addEventListener("click",()=>{e.showModal(),document.documentElement.classList.add("tagcloud-open")})}),d?.addEventListener("click",()=>{e.close()}),e.addEventListener("click",t=>{t.target===e&&e.close()}),e.addEventListener("close",()=>{document.documentElement.classList.remove("tagcloud-open")})}o();document.addEventListener("astro:page-load",o);</script> <div class="z-10 md:z-50 group fixed bottom-8 end-4 transition-all flex flex-col gap-y-4 sm:end-8 astro-7ciavms3" id="action-buttons"> <button type="button" aria-label="跳转到知识图谱" title="知识图谱" class="size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 hover:text-primary sm:size-12 astro-scuu7fyy" data-graph-jump="#blog-graph-view"> <svg viewBox="0 0 24 24" class="size-5 astro-scuu7fyy" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <circle cx="6" cy="6" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="18" cy="7" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="8" cy="18" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="18" cy="17" r="2.25" class="astro-scuu7fyy"></circle> <path d="m8 6.3 7.8.5M7.2 8l-.4 7.8m3.2 1.8 5.8-.5m1-7.9.4 5.5M8 8l8 7.2" class="astro-scuu7fyy"></path> </svg> </button> <scroll-button class="astro-7ciavms3"> <button aria-label="Back to Top" class="relative size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 sm:size-12 opacity-0 astro-7ciavms3" id="to-top-btn"> <div class="top-text absolute bottom-0 end-0 start-0 top-0 flex items-center justify-center group-[.ended]:opacity-0 astro-7ciavms3"> <span class="text astro-7ciavms3">10</span> <span class="text-xs astro-7ciavms3">%</span> </div> <svg aria-hidden="true" class="top-icon group-[.ended]:opacity-100 astro-7ciavms3 astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="M24 0v24H0V0zM12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M11.293 8.293a1 1 0 0 1 1.414 0l5.657 5.657a1 1 0 0 1-1.414 1.414L12 10.414l-4.95 4.95a1 1 0 0 1-1.414-1.414z"/></g></svg> </button> </scroll-button> </div> <script>(function(){const headerName = "content-header";
+const contentName = "content";
+const needPercent = true;
+
+  class ScrollBtn extends HTMLElement {
+    actionBtns
+    scrollBtn
+    scrollPercentEl
+    targetHeader
+    articleEl
+    scrollHeight = 0
+    articleTop = 0
+    clientHeight = 0
+    ticking = false
+    needPercent = true
+
+    calculateScrollPercent() {
+      const scrollTop = Math.max(0, window.scrollY || document.documentElement.scrollTop)
+      // Before article
+      if (scrollTop < this.articleTop) return 0
+      const maxScrollable = this.scrollHeight - this.clientHeight
+      // After article
+      if (maxScrollable <= 0) return 100
+      const progress = Math.min(scrollTop - this.articleTop, maxScrollable)
+      return Math.round((progress / maxScrollable) * 100)
+    }
+
+    updateScrollPercent() {
+      const percent = this.calculateScrollPercent()
+      this.scrollPercentEl.textContent = percent.toString()
+      this.actionBtns.classList.toggle('ended', percent >= 100)
+      this.ticking = false
+    }
+
+    connectedCallback() {
+      this.needPercent = needPercent
+      this.actionBtns = document.getElementById('action-buttons')
+      this.scrollBtn = this.querySelector('button#to-top-btn')
+      this.scrollPercentEl = this.scrollBtn.querySelector('.top-text .text')
+      this.targetHeader = document.getElementById(headerName)
+      this.articleEl = document.getElementById(contentName)
+
+      if (!this.articleEl) {
+        console.error(`Element with ID ${contentName} not found.`)
+        needPercent = false
+      }
+      // Scroll to top action
+      this.scrollBtn.addEventListener('click', this)
+      // Observe header visibility
+      if (this.targetHeader) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            this.actionBtns.classList.toggle('show', !entry.isIntersecting)
+          })
+        })
+        observer.observe(this.targetHeader)
+      } else {
+        console.error(`Element with ID ${headerName} not found.`)
+      }
+      // Scroll percent update
+      if (this.needPercent) {
+        this.scrollHeight = this.articleEl.scrollHeight
+        this.articleTop = this.articleEl.offsetTop
+        this.clientHeight = document.documentElement.clientHeight
+
+        document.addEventListener('scroll', () => {
+          if (!this.ticking) {
+            requestAnimationFrame(() => this.updateScrollPercent())
+            this.ticking = true
+          }
+        })
+      } else {
+        this.actionBtns.classList.add('ended')
+      }
+    }
+
+    handleEvent(event) {
+      if (event.type === 'click') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    }
+  }
+  customElements.define('scroll-button', ScrollBtn)
+})();</script>  <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.BJ-zmHLF.js"></script> </body> </html> <script type="module">function c(){const t=document.getElementById("sidebar"),e=document.getElementById("sidebar-btn"),a=document.getElementById("sidebar-shade");if(!t||!e||!a||e.dataset.sidebarReady==="true")return;e.dataset.sidebarReady="true";function r(){t?.classList.toggle("show"),a?.classList.toggle("show")}e.addEventListener("click",r),a.addEventListener("click",r)}function i(){const t=document.getElementById("reading-progress-bar"),e=document.getElementById("content"),a=document.querySelectorAll("[data-mobile-reading-progress]");if(!e||!t&&a.length===0||e.dataset.progressReady==="true")return;e.dataset.progressReady="true";let r=!1;const o=()=>{const g=Math.max(0,window.scrollY||document.documentElement.scrollTop),n=Math.max(0,e.offsetTop+e.scrollHeight-window.innerHeight),d=n===0?0:Math.min(1,Math.max(0,g/n));t&&(t.style.transform=`scaleX(${d})`),document.querySelectorAll("[data-mobile-reading-progress]").forEach(h=>{h.textContent=`${Math.round(d*100)}%`}),r=!1},s=()=>{r||(r=!0,requestAnimationFrame(o))};document.addEventListener("scroll",s,{passive:!0}),window.addEventListener("resize",s),o()}function l(){document.querySelectorAll("[data-comment-jump]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{document.querySelector(t.dataset.commentJump||"")?.scrollIntoView({behavior:"smooth",block:"start"})}))})}function u(){document.querySelectorAll("[data-mobile-toc]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{const e=document.getElementById("article-toc");if(e instanceof HTMLDetailsElement){e.open=!0,e.scrollIntoView({behavior:"smooth",block:"center"});return}document.getElementById("sidebar-btn")?.click()}))})}function p(t){t.closest("details:not([open])")?.setAttribute("open","")}function m(){document.querySelectorAll("[data-graph-jump]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{const e=document.querySelector(t.dataset.graphJump||"");e&&(p(e),e.scrollIntoView({behavior:"smooth",block:"center"}),e.classList.remove("graph-view-locate-highlight"),e.offsetWidth,e.classList.add("graph-view-locate-highlight"),setTimeout(()=>e.classList.remove("graph-view-locate-highlight"),2200))}))})}c();i();l();u();m();document.addEventListener("astro:page-load",()=>{c(),i(),l(),u(),m()});</script>  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/pure/medium-zoom.min.umd.js"></script> <script>(function(){const selector = ".prose .zoomable";
+const background = "hsl(var(--background) / 0.8)";
+
+  mediumZoom(selector, { background })
+})();</script>  <script type="module" src="/_astro/BlogPost.astro_astro_type_script_index_0_lang.DsRp_Lv-.js"></script> <script type="module">function f(i,n="anchor-highlight"){i.scrollIntoView({behavior:"smooth",block:"center"}),i.classList.remove(n),i.offsetWidth,i.classList.add(n),setTimeout(()=>i.classList.remove(n),2400)}function u(){document.querySelectorAll("a[data-footnote-ref], a[data-footnote-backref]").forEach(e=>{e.addEventListener("click",l=>{const t=e.getAttribute("href");if(!t?.startsWith("#"))return;const s=document.getElementById(t.slice(1));s&&(l.preventDefault(),f(s))})});const i=document.querySelectorAll("a.wikilink"),n=new Map;let a=1;i.forEach(e=>{const t=(e.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/);t&&!n.has(t[1])&&n.set(t[1],a++)}),i.forEach(e=>{if(e.nextElementSibling?.classList.contains("wikilink-locate-btn"))return;const t=(e.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/),s=t?n.get(t[1]):null;if(!s)return;const r=document.createElement("button");r.className="wikilink-locate-btn",r.title="定位到相关链接",r.innerHTML=`<span class="btn-number">${s}</span><span class="btn-arrow">↓</span>`,r.addEventListener("click",d=>{d.preventDefault(),d.stopPropagation();const h=document.getElementById("wikilinks-section");h&&(h.scrollIntoView({behavior:"smooth",block:"center"}),setTimeout(()=>{const c=h.querySelector(`.links-row[data-index="${s}"]`);c&&(c.classList.remove("links-row-highlight"),c.offsetWidth,c.classList.add("links-row-highlight"),setTimeout(()=>c.classList.remove("links-row-highlight"),2e3))},500))}),e.parentNode?.insertBefore(r,e.nextSibling)}),document.querySelector(".outgoing-links-section")?.querySelectorAll(".links-row").forEach(e=>{if(e.querySelector(".links-index"))return;const t=(e.querySelector("a.links-link")?.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/),s=t?n.get(t[1]):null;if(s){e.setAttribute("data-index",String(s));const r=document.createElement("span");r.className="links-index",r.textContent=String(s),e.insertBefore(r,e.firstChild)}});const o=new URLSearchParams(window.location.search).get("locate");o&&setTimeout(()=>{const e=o.split("/").filter(Boolean).at(-1),l=Array.from(document.querySelectorAll("a.wikilink")).find(t=>(t.getAttribute("href")||"").split("/").filter(Boolean).at(-1)===e);l&&(f(l,"wikilink-highlight"),window.history.replaceState({},"",window.location.pathname+window.location.hash))},500)}function g(i){i.closest("details:not([open])")?.setAttribute("open","")}function m(){document.documentElement.dataset.relatedNavigationReady!=="true"&&(document.documentElement.dataset.relatedNavigationReady="true",document.addEventListener("click",i=>{const n=i.target?.closest("[data-related-jump]");if(!n)return;const a=n.getAttribute("href"),o=a?.startsWith("#")?document.querySelector(a):null;o&&(i.preventDefault(),g(o),o.scrollIntoView({behavior:"smooth",block:"center"}),a==="#wikilinks-section"?o.querySelectorAll(".links-header").forEach(e=>{e.classList.remove("links-header-highlight"),e.offsetWidth,e.classList.add("links-header-highlight"),setTimeout(()=>e.classList.remove("links-header-highlight"),2e3)}):a==="#blog-graph-view"&&(o.classList.remove("graph-view-locate-highlight"),o.offsetWidth,o.classList.add("graph-view-locate-highlight"),setTimeout(()=>o.classList.remove("graph-view-locate-highlight"),2200)))}))}m();u();document.addEventListener("astro:page-load",u);</script> 

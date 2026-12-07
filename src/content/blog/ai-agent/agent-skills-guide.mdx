@@ -1,5 +1,5 @@
 ---
-title: 'Agent Skills 入门'
+title: 'Agent Skills'
 publishDate: 2026-01-19 00:00:00
 description: '规则文件越堆越长，MCP 只提供工具却教不会流程。这篇说明 Skill 的目录结构、渐进式披露、与规则和 MCP 的分工，以及设计高质量 Skill 的步骤与避坑清单。'
 tags: ['AI Agent', 'Agent Skills', 'Skills', '工作流']
@@ -325,10 +325,10 @@ description: 构建、校验并发布博客。用户要求发布、部署或核�
 
 这个系列的前四篇分别讲了整体选型、提示词、工具接入和上下文管理：
 
-- [[ai-agent-beginner-guide|AI Agent 入门与选型]]：先判断需不需要 Agent，再理解工具、规则、上下文这些概念。
-- [[prompt-engineering-guide|提示词工程入门]]：把单次任务说清楚，写出可执行、可验收的指令。
-- [[mcp-protocol-guide|MCP 协议入门]]：用统一协议接入外部工具，划清权限边界。
-- [[context-engineering-guide|上下文工程入门]]：管理长任务中的信息，避免污染、干扰、混淆和冲突。
+- [[ai-agent-beginner-guide|AI Agent 概述与选型]]：先判断需不需要 Agent，再理解工具、规则、上下文这些概念。
+- [[prompt-engineering-guide|提示词工程]]：把单次任务说清楚，写出可执行、可验收的指令。
+- [[mcp-protocol-guide|MCP 协议]]：用统一协议接入外部工具，划清权限边界。
+- [[context-engineering-guide|上下文工程]]：管理长任务中的信息，避免污染、干扰、混淆和冲突。
 
 Skill 可以看作这几件事的交汇点：它有提示词的结构，依赖 MCP 提供的工具，也服务于上下文预算。把流程写成技能，本质上是在为「以后还会重复发生的任务」提前整理上下文。
 

@@ -49,7 +49,7 @@ import config from '@/site-config'
     display: inline-flex;
     align-items: center;
     gap: 0.7rem;
-    margin-top: clamp(44px, 7vh, 72px);
+    margin-top: clamp(180px, 20vh, 220px);
     padding: 0.85rem 2rem 0.85rem 2.2rem;
     border: 1px solid hsl(var(--border) / 0.9);
     border-radius: var(--radius-full);
@@ -83,14 +83,14 @@ import config from '@/site-config'
     transform: translateX(4px);
   }
 
-  /* 入口要等签名最后一笔落定（2.6s）之后再起，留 0.04s 的呼吸间隙，
-     用 0.75s 慢慢浮上来；降动效或动画不可用时保持常显。 */
+  /* 入口要等签名最后一笔落定（2.6s）之后再起，留 0.12s 的呼吸间隙，
+     用 1.4s 缓慢浮上来；降动效或动画不可用时保持常显。 */
   @media (prefers-reduced-motion: no-preference) {
     .home-cover__entry {
       opacity: 0;
-      transform: translateY(6px);
-      animation: home-entry-in 750ms cubic-bezier(0.22, 1, 0.36, 1)
-        calc(var(--sig-dur, 2.6s) + 0.04s) forwards;
+      transform: translateY(8px);
+      animation: home-entry-in 1400ms cubic-bezier(0.16, 1, 0.3, 1)
+        calc(var(--sig-dur, 2.6s) + 0.12s) forwards;
     }
 
     /* 点击签名或 ClientRouter 返回首页时重播：回到未开始状态，随签名一起重新计时。 */
@@ -112,6 +112,7 @@ import config from '@/site-config'
     }
 
     .home-cover__entry {
+      margin-top: clamp(70px, 9vh, 100px);
       padding: 0.8rem 1.65rem 0.8rem 1.8rem;
       font-size: 1rem;
     }

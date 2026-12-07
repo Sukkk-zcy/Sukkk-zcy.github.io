@@ -69,7 +69,9 @@ const segments = signatureSegments.map((segment) => ({
 <style>
   .signature-wrap {
     display: block;
-    width: min(720px, 92%);
+    /* 签名主视觉允许横向略微超出 52rem 正文列：桌面最多 1008px（比原 720px 放大约 40%），
+       窄屏按 94vw 等比收缩，两侧始终留出视口边距，不产生横向滚动。 */
+    width: min(1008px, 94vw);
     margin: 0;
     padding: 0;
     border: 0;
@@ -288,7 +290,8 @@ const segments = signatureSegments.map((segment) => ({
 
   @media (max-width: 580px) {
     .signature-wrap {
-      width: min(720px, 94%);
+      /* 94vw 已覆盖窄屏上限；保留断点便于后续按设备微调。 */
+      width: min(1008px, 94vw);
     }
   }
 </style>

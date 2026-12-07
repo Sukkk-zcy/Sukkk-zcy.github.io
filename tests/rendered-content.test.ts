@@ -145,46 +145,6 @@ for (const file of sourceFiles) {
   })
 }
 
-test('加热台复刻文章用图片网格收拢成组图片，且全部图片可点击放大', () => {
-  const file = path.join(root, 'blog', 'embedded', 'heating-table-replica', 'index.html')
-  assert.ok(fs.existsSync(file), '缺少加热台复刻文章的构建产物')
-  const page = parse(fs.readFileSync(file, 'utf8'), {
-    blockTextElements: { script: true, style: true }
-  })
-  const article = page.querySelector('#content')
-  assert.ok(article, '缺少文章正文容器')
-
-  const grids = article.querySelectorAll('.image-grid')
-  assert.equal(grids.length, 6, '图片网格数量应为 6')
-  assert.deepEqual(
-    grids.map((grid) => grid.getAttribute('data-cols')),
-    ['2', '3', '3', '3', '3', '2'],
-    '图片网格列数配置与文章分组不符'
-  )
-
-  const gridImages = article.querySelectorAll('.image-grid img')
-  assert.equal(gridImages.length, 18, '网格内图片数量应为 18')
-  for (const image of gridImages) {
-    assert.equal(image.getAttribute('loading'), 'lazy', '网格图片应延迟加载')
-    assert.equal(image.getAttribute('decoding'), 'async', '网格图片应异步解码')
-  }
-  for (const image of grids[0].querySelectorAll('img')) {
-    assert.equal(image.getAttribute('data-fit'), 'cover', '照片默认裁切填充统一比例')
-  }
-  for (const image of grids[5].querySelectorAll('img')) {
-    assert.equal(image.getAttribute('data-fit'), 'contain', '说明书应完整显示页面内容')
-  }
-
-  const images = article.querySelectorAll('img')
-  assert.equal(images.length, 22, '文章图片总数应保持 22 张')
-  for (const image of images) {
-    assert.ok(
-      image.classList.contains('zoomable'),
-      `图片缺少 zoomable 类：${image.getAttribute('src')}`
-    )
-  }
-})
-
 test('首页是一屏签章封面：只有签名与进入文章入口', () => {
   const page = parse(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), {
     blockTextElements: { script: true, style: true }

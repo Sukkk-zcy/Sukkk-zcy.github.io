@@ -85,19 +85,20 @@ test('签名 2.6s 落笔后入口才淡入，重播时两者一起重置', () =>
   assert.match(signature, /--sig-dur:\s*2\.6s/)
   assert.match(
     home,
-    /animation:\s*home-entry-in 750ms cubic-bezier\(0\.22, 1, 0\.36, 1\)\s*calc\(var\(--sig-dur, 2\.6s\) \+ 0\.04s\)/
+    /animation:\s*home-entry-in 1400ms cubic-bezier\(0\.16, 1, 0\.3, 1\)\s*calc\(var\(--sig-dur, 2\.6s\) \+ 0\.12s\)/
   )
-  assert.match(home, /margin-top:\s*clamp\(44px, 7vh, 72px\)/)
+  assert.match(home, /transform:\s*translateY\(8px\)/)
+  assert.match(home, /margin-top:\s*clamp\(180px, 20vh, 220px\)/)
+  assert.match(home, /margin-top:\s*clamp\(70px, 9vh, 100px\)/)
   assert.match(home, /data-home-cover/)
   assert.match(home, /\.home-cover\.is-replaying \.home-cover__entry\s*\{\s*animation:\s*none;/)
   assert.match(signature, /is-replaying/)
   assert.match(signature, /aria-label='重播签名动画'/)
 })
 
-test('签名放大后仍在内容区内：桌面 720px/92%，移动端 94%', () => {
+test('签名放大后仍在视口内：桌面 1008px 上限，窄屏 94vw', () => {
   const signature = read('src/components/home/SignatureZhang.astro')
-  assert.match(signature, /width:\s*min\(720px, 92%\)/)
-  assert.match(signature, /@media \(max-width: 580px\)[\s\S]*width:\s*min\(720px, 94%\)/)
+  assert.match(signature, /width:\s*min\(1008px, 94vw\)/)
 })
 
 test('移动端顶栏保留搜索与标签云，抽屉只留纯导航', () => {

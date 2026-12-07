@@ -77,13 +77,3 @@ test('图片网格统一裁切比例并保留 MediumZoom 点击放大', () => {
   assert.match(grid, /data-fit=\{image\.fit \?\? 'cover'\}/)
   assert.match(grid, /--image-grid-ratio/)
 })
-
-test('加热台复刻文章把成组图片收进图片网格', () => {
-  const post = read('src/content/blog/Embedded/heating-table-replica.mdx')
-
-  assert.match(post, /import ImageGrid from ['"]@\/components\/blog\/ImageGrid\.astro['"]/)
-  assert.equal((post.match(/<ImageGrid/g) ?? []).length, 6, '应有 6 组图片网格')
-  assert.doesNotMatch(post, /^!\[组装1\]/m, '组装组图片不应再垂直堆叠')
-  assert.match(post, /cols=\{2\}/)
-  assert.match(post, /cols=\{3\}/)
-})

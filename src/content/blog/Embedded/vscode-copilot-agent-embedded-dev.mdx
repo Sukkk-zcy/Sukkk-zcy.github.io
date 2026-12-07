@@ -1,0 +1,538 @@
+---
+title: 'VS Code Copilot Agent 嵌入式开发：ESP32 + PlatformIO 实战'
+publishDate: 2024-12-21 00:00:00
+description: '以 ESP32 和 PlatformIO 为主线，讲清如何用 VS Code Copilot Agent 完成构建、串口日志读取、自动调试与分层测试，并划出必须人工确认的边界。'
+tags: ['ESP32', 'PlatformIO', 'VS Code', 'GitHub Copilot', 'AI Agent']
+categories: ['Embedded']
+language: '中文'
+draft: false
+comment: true
+---
+
+## 一、为什么把 Agent 接入嵌入式开发
+
+编辑器里的代码补全只处理当前文件和当前光标附近的内容。编译器报错、链接器提示、烧录结果、串口输出，仍然要靠人复制、粘贴、筛选，再回头改代码。一次修改往往要在「编辑器、终端、串口监视器、开发板」之间来回切换。
+
+Copilot Agent 的差别在于它能在会话里调用工具：读文件、改文件、执行终端命令、读取命令输出，再根据结果决定下一步。把构建、烧录、取日志、跑测试这些动作交给它，才能形成「改代码 → 编译 → 运行 → 看日志 → 定位 → 回归」的闭环。
+
+| 环节 | 只有代码补全 | 接入 Agent |
+| --- | --- | --- |
+| 读构建错误 | 人工复制编译输出 | Agent 执行命令，读取完整输出和退出码 |
+| 修改代码 | 当前文件内的建议 | 跨文件修改，改动可在 diff 中逐条审查 |
+| 验证修改 | 人工再编译、再烧录 | Agent 自己跑构建和测试，按结果继续 |
+| 读串口日志 | 人工盯着终端找关键字 | 脚本落盘，按关键字和行号读取 |
+| 判断硬件状态 | 人工观察 | 仍然需要人工 |
+
+嵌入式开发和纯软件项目不一样。编译、烧录、运行分散在命令行和硬件上；Agent 看不到接线、供电和指示灯；串口同一时间只能被一个程序占用。所以接入的前提不是换更强的模型，而是先把这些动作做成可重复、能自行退出、输出可读的命令。命令越规整，Agent 闭环越稳定。
+
+```mermaid
+flowchart LR
+    A[读取代码与日志] --> B[提出假设]
+    B --> C[修改代码]
+    C --> D[pio run 构建]
+    D -->|失败| A
+    D -->|成功| E[烧录并采集串口]
+    E --> F[运行测试与回归]
+    F -->|失败| A
+    F -->|通过| G[人工复核]
+```
+
+## 二、基础环境与项目约定
+
+### Agent 与模型的选择
+
+在 VS Code 中安装 GitHub Copilot 和 Copilot Chat，登录后打开 Chat 视图，把会话交给 Agent，并在会话控制里选择模型和权限。Agent 能执行哪些命令、能否自动批准，取决于这里的权限设置，而不是提示词。
+
+模型选择按任务分，不必全程用最强的那个。
+
+| 任务 | 建议模型 | 原因 |
+| --- | --- | --- |
+| Panic、Backtrace、时序与协议状态机 | 推理型 GPT 模型 | 需要多步假设、对照寄存器与调用链 |
+| 常规业务代码、补测试、重命名 | 通用型、响应更快的模型 | 迭代快，额度消耗低 |
+| 大段串口日志 | 先用脚本过滤，再交给模型 | 原始日志很长，直接塞进上下文会挤掉代码 |
+
+具体型号随订阅和本机可选项变化，按模型选择器里实际提供的 GPT 模型选择即可。定位阶段用强推理模型，落改动时切回常规模型，是比较省额度的一种搭配。
+
+### 命令行工具链是自动化的前提
+
+Agent 通过终端执行命令，所以工具链必须在 VS Code 的集成终端里直接可用。先确认：
+
+```bash
+pio --version
+```
+
+如果提示找不到命令，通常是 PlatformIO IDE 扩展安装了独立的 Python 环境，但没有把 `pio` 加进 PATH。Windows 下可把 `%USERPROFILE%\.platformio\penv\Scripts` 加入用户 PATH，重开终端后再试。
+
+常用的 ESP32 + PlatformIO 命令如下。它们都会执行完自行退出，并返回退出码，适合 Agent 调用。
+
+| 目的 | 命令 |
+| --- | --- |
+| 构建 | `pio run -e esp32dev` |
+| 烧录 | `pio run -e esp32dev -t upload --upload-port COM5` |
+| 打开串口监视器（交互式） | `pio device monitor --port COM5 --baud 115200` |
+| 宿主端测试 | `pio test -e native` |
+| 真机端测试 | `pio test -e esp32dev --test-port COM5` |
+| 全片擦除 | `pio run -e esp32dev -t erase`（危险，需人工确认） |
+
+`pio run` 结束时会打印 RAM 和 Flash 占用，例如：
+
+```text
+RAM:   [=         ]  12.7% (used 41612 bytes from 327680 bytes)
+Flash: [==        ]  17.9% (used 234561 bytes from 1310720 bytes)
+```
+
+Agent 可以直接读取这两个数字，判断改动是否把内存推到了危险区间。链接阶段的区域溢出也会以文字形式出现在同一段输出里，比只看编辑器 Problems 面板完整。
+
+交互式命令不适合交给 Agent。`pio device monitor` 会一直占用终端和串口，直到按下 `Ctrl+C`；`idf.py menuconfig` 这类全屏菜单也无法用自然语言操作。需要日志时，用带超时退出的脚本代替长时间挂起的监视器。
+
+### 用 copilot-instructions.md 写清项目约束
+
+Agent 不会自动知道板子型号、引脚分配和哪些文件不能动。把这些写进 `.github/copilot-instructions.md`，每次会话都会作为项目级指令带入。Copilot 也支持把 `AGENTS.md` 作为项目指令文件，仓库里已有其中一个时，沿用它即可，不要同时维护两份互相矛盾的规则。
+
+````markdown
+# ESP32 项目约定
+
+## 目标硬件
+
+- 芯片：ESP32（ESP32-DevKitC，4 MB Flash）
+- 框架：Arduino，PlatformIO 环境 `[env:esp32dev]`
+- 串口：COM5，115200 8N1
+
+## 引脚与外设
+
+- I2C：SDA=GPIO21，SCL=GPIO22，400 kHz
+- UART1：TX=GPIO17，RX=GPIO16，接上位机协议
+- 禁止占用 GPIO6–GPIO11，这些引脚连接 SPI Flash
+- GPIO0、GPIO2、GPIO12、GPIO15 参与启动电平配置，改动前先确认不会影响下载和启动
+
+## 构建与测试
+
+- 构建：`pio run -e esp32dev`
+- 宿主测试：`pio test -e native`
+- 真机测试：`pio test -e esp32dev --test-port COM5`
+- 烧录：`pio run -e esp32dev -t upload --upload-port COM5`
+
+## 修改边界
+
+- 未经确认，不得修改 `partitions.csv`、`sdkconfig.defaults`、`platformio.ini` 中的分区、时钟和看门狗配置
+- 不得执行 `pio run -t erase`、`esptool.py erase_flash` 等擦除命令
+- 改动协议解析或状态机时，必须同时补充 `test/` 下的用例
+- 串口日志写入 `.pio/serial-last.log`，不要长时间占用 COM5
+
+## 代码约定
+
+- 纯逻辑（协议、CRC、状态机）放在 `lib/protocol/`，不引用 `Arduino.h`
+- 中断服务程序里不做动态内存分配和阻塞调用
+- 日志使用 `log_i`、`log_e`，不要在中断里打印
+````
+
+这份文件里最有用的是「不许改什么」和「命令原样可执行」。写成「注意代码质量」「遵循最佳实践」这类话，Agent 无法据此判断，等于没写。引脚、串口、分区、擦除命令都要具体到名称。
+
+### 按文件范围补充指令
+
+项目级指令之外，还可以在 `.github/instructions/` 下按文件范围补充规则。文件名以 `.instructions.md` 结尾，frontmatter 用 `applyTo` 指定匹配范围，路径相对于项目根目录。
+
+````markdown
+---
+applyTo: 'lib/protocol/**'
+---
+
+# 协议模块约定
+
+- 只使用 C++ 标准库，不引用 Arduino 或 ESP-IDF 头文件
+- 对外接口保持 `protocol_parse`、`protocol_build` 两个函数
+- 新增字段时同步更新 `test/test_protocol/` 下的用例
+- 修改后运行 `pio test -e native`
+````
+
+指令是引导，不是强制。Agent 仍可能漏读或误改，最终要靠测试、diff 审查和编译结果兜底。
+
+## 三、闭环一：读取窗口与串口日志
+
+### 终端里的构建与宿主测试
+
+Agent 执行 `pio run -e esp32dev` 后，终端里的输出会回到会话。它能看到编译器报错、链接器报错、区域溢出和内存占用。链接阶段的报错尤其重要，例如：
+
+```text
+.pio/build/esp32dev/src/main.cpp.o: In function `setup':
+main.cpp:(.text.setup+0x12): undefined reference to `crc16_ccitt(unsigned char const*, unsigned int)'
+collect2.exe: error: ld returned 1 exit status
+*** [.pio\build\esp32dev\firmware.elf] Error 1
+```
+
+这类信息不会出现在 Problems 面板里。Problems 依赖语言服务对已打开文件的分析，链接器、烧录器和测试运行器的输出只在终端。让 Agent 直接跑命令，比让它「看看编辑器里有没有红线」可靠。
+
+宿主端测试同理。`pio test -e native` 会用本机编译器跑 `test/` 下的用例，Unity 逐条输出 PASS/FAIL，进程退出码反映整体结果。Agent 读取失败用例的名称和断言信息，再决定改实现还是补用例。Windows 上 native 环境需要本机有可用的 GCC 或 Clang，否则会在工具链检查阶段失败。
+
+### 把串口日志落盘
+
+串口是独占资源，`pio device monitor` 又是交互式命令，不适合让 Agent 直接调用。更稳的做法是用一个带超时退出的采集脚本，把最近一段日志写入文件，再让 Agent 读文件。脚本只读串口，不修改设备状态。
+
+```python
+# tools/serial_capture.py
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import serial
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--port', default='COM5')
+    parser.add_argument('--baud', type=int, default=115200)
+    parser.add_argument('--seconds', type=float, default=8.0)
+    parser.add_argument('--output', default='.pio/serial-last.log')
+    args = parser.parse_args()
+
+    deadline = time.monotonic() + args.seconds
+    chunks = []
+    try:
+        with serial.Serial(args.port, args.baud, timeout=0.2) as port:
+            # 多数 ESP32 开发板用 DTR/RTS 控制 EN 和 IO0。
+            # 拉低可能让板子停在下载模式，这里显式释放。
+            port.dtr = False
+            port.rts = False
+            port.reset_input_buffer()
+            while time.monotonic() < deadline:
+                data = port.read(4096)
+                if data:
+                    chunks.append(data)
+    except serial.SerialException as exc:
+        print(f'无法打开串口 {args.port}: {exc}', file=sys.stderr)
+        return 2
+
+    text = b''.join(chunks).decode('utf-8', errors='replace')
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(text, encoding='utf-8')
+
+    # 只把结尾打印到终端，完整内容留在日志里，避免一次输出过长。
+    print(text[-4000:])
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
+```
+
+用法：
+
+```bash
+python tools/serial_capture.py --port COM5 --seconds 10 --output .pio/serial-last.log
+```
+
+采集前先烧录并复位，或者让脚本在复位后立刻运行，才能拿到完整启动日志。打开串口时 DTR/RTS 的电平变化可能让部分开发板复位一次，这正好能抓到启动过程；如果板子反而停在下载模式，手动按一下 RST，或者检查该开发板的自动下载电路。脚本退出时会关闭串口，烧录前不要再启动采集，否则上传会因端口被占用而失败。
+
+拿到文件后，给 Agent 的指令要限定读取范围，例如：
+
+```text
+读取 .pio/serial-last.log 最后 120 行，先只列出包含 rst:、Guru Meditation、Backtrace、
+Brownout、assert 的行，并说明每条的含义。不要修改代码。
+```
+
+ESP32 的异常日志有固定结构：
+
+```text
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+...
+Guru Meditation Error: Core  0 panic'ed (LoadProhibited). Exception was unhandled.
+Core  0 register dump:
+PC      : 0x400d3a2e  PS      : 0x00060d30  A0      : 0x800d2b15  A1      : 0x3ffb1f60
+...
+Backtrace: 0x400d3a2e:0x3ffb1f60 0x400d2b15:0x3ffb1f80 0x400d1f42:0x3ffb1fa0
+```
+
+常见关键字和优先排查方向：
+
+| 关键字 | 含义 | 优先检查 |
+| --- | --- | --- |
+| `LoadProhibited` | 读取非法地址 | 空指针、越界访问、对象已释放 |
+| `StoreProhibited` | 写入非法地址 | 野指针、缓冲区越界 |
+| `TG1WDT_SYS_RESET` | 任务看门狗触发复位 | 主循环阻塞、长延时、死循环 |
+| `Brownout detector was triggered` | 供电电压跌落 | USB 线、电源功率、外设浪涌 |
+| `abort() was called at PC` | 断言失败或主动 abort | `assert`、配置冲突 |
+
+`Backtrace` 里的地址需要固件符号才能还原成函数名。两种方式：
+
+```bash
+pio device monitor --port COM5 --baud 115200 --filter esp32_exception_decoder
+```
+
+```bat
+%USERPROFILE%\.platformio\packages\toolchain-xtensa-esp32\bin\xtensa-esp32-elf-addr2line.exe ^
+  -pfiaC -e .pio\build\esp32dev\firmware.elf 0x400d3a2e
+```
+
+地址必须对应烧录进板子的那一版 `firmware.elf`。重新编译后地址会变，拿旧固件的日志去解析新固件，得到的函数名没有意义。Agent 容易忽略这一点，可以在指令里写明「解析前先确认 elf 与日志来自同一次构建」。
+
+如果只想快速留一份带时间戳的日志，PlatformIO 的 `log2file` 过滤器会把内容写到当前目录的 `platformio-device-monitor-<date>.log`：
+
+```bash
+pio device monitor --port COM5 --baud 115200 --filter time --filter log2file
+```
+
+它仍然是交互式命令，需要 `Ctrl+C` 退出。可以用 Git Bash 的 `timeout` 包一层，或者继续用上面的 Python 脚本。
+
+### 把串口封装成受控工具
+
+如果串口操作很频繁，可以把「列串口、采集日志、解析 Backtrace、发送测试帧」封装成一个本地 MCP 服务器，让 Agent 通过工具调用，而不是每次拼命令行。MCP 服务器以本地 stdio 进程运行，在 VS Code 的 Copilot MCP 配置里注册，工具调用同样受会话权限控制。具体配置文件位置以当前 Copilot 文档为准。
+
+封装时守住几条边界：
+
+- 采集工具只读，必须带超时和最大字节数；超时后关闭串口再返回。
+- 发送帧、烧录、擦除属于写操作，单独暴露，并在描述里写明影响。
+- 工具内部用 `try/finally` 关闭串口，异常时也要释放 COM 口。
+- 不把「长期占用串口」做成工具。一次调用对应一次短采集，不要让工具挂在那里等事件。
+
+只读工具可以放宽批准，写操作保留人工确认。把烧录和擦除做成可自动批准的工具，等于把开发板交给模型。
+
+## 四、闭环二：自动调试与自动测试
+
+### 编译与链接错误
+
+让 Agent 先读第一条错误，不要从最后一行倒着看。编译器报错经常连锁，第一条通常最接近根因。
+
+- `undefined reference`：声明和定义对不上，或者源文件没有被加入构建。检查函数签名、命名空间，以及 `lib/` 下是否缺少实现文件。
+- 头文件找不到：检查 `build_flags` 里的 `-I` 路径，或者把模块放进 `lib/`，让 PlatformIO 的依赖查找接管。
+- 改了文件仍然报旧错误：先跑 `pio run -t clean` 再构建，排除 `.pio/build` 里的旧对象文件。
+- 需要看完整命令行时，用 `pio run -e esp32dev -v`，但输出很长，最好让 Agent 只提取与错误文件相关的部分。
+
+修改后要求 Agent 重新构建并报告退出码，而不是只说「已修复」。退出码为 0 才算构建通过。
+
+### 运行时异常排查
+
+运行时问题没有编译器那样的确定报错，适合让 Agent 按假设逐条验证。一个可用的顺序：
+
+1. 看复位原因。`rst:` 后面的编码和括号里的文字，能区分上电复位、软件复位、看门狗复位和欠压复位。
+2. 看 panic 类型和 Backtrace。先定位到函数，再对照源码找可疑的指针、数组下标和对象生命周期。
+3. 看时间点。异常出现在上电后固定秒数、通信开始后、还是随机出现，分别指向初始化、协议处理和并发问题。
+4. 加最小计数器或日志验证假设，确认后删掉临时代码。
+
+看门狗复位常常和阻塞有关：主循环里有长 `delay`、在任务里做整页 Flash 写入、I2C 设备无响应导致总线卡住。欠压复位则先查供电：USB 线材、电源额定电流、电机或继电器启动时的浪涌。Agent 可以据此列出检查项，但换线、换电源、测量电压仍然要人做。
+
+通信帧超时也适合交给 Agent 做假设验证：统计发送数、收到数、CRC 错误数、超时数，比较不同波特率或不同帧长下的变化。临时计数器加在代码里，定位后删除，不要让调试代码进入正式固件。
+
+### 分层自动测试
+
+测试分三层，覆盖的问题不一样。
+
+| 层级 | 运行环境 | 命令 | 主要覆盖 |
+| --- | --- | --- | --- |
+| 纯逻辑单测 | 主机 | `pio test -e native` | CRC、帧解析、状态机边界、参数校验 |
+| 真机单元测试 | ESP32 | `pio test -e esp32dev --test-port COM5` | 驱动、RTOS 行为、硬件相关分支 |
+| 端到端回归 | 主机 + 真机 | Python 脚本发帧比对回包 | 启动流程、协议时序、真实外设 |
+
+#### 宿主端纯逻辑测试
+
+把协议解析、CRC、状态机放进 `lib/protocol/`，不引用 `Arduino.h`，这样同一份代码既能编进固件，也能在主机上跑。`platformio.ini` 增加一个 native 环境：
+
+```ini
+[env:esp32dev]
+platform = espressif32
+board = esp32dev
+framework = arduino
+monitor_speed = 115200
+upload_port = COM5
+test_port = COM5
+
+[env:native]
+platform = native
+test_framework = unity
+build_flags = -std=gnu++17 -Wall -Wextra
+```
+
+测试文件放在 `test/test_protocol/test_protocol.cpp`。下面用 Unity 写两个用例：一个验证 CRC 被破坏时解析失败，一个验证正常帧能取到命令字和载荷。
+
+```cpp
+#include <unity.h>
+
+#include "protocol.h"
+
+void test_crc_detects_bit_flip(void) {
+    uint8_t frame[] = {0xAA, 0x55, 0x02, 0x01, 0x10, 0x20, 0x00, 0x00};
+    uint16_t crc = crc16_ccitt(frame + 2, 4);
+    frame[6] = static_cast<uint8_t>(crc & 0xFF);
+    frame[7] = static_cast<uint8_t>(crc >> 8);
+    frame[7] ^= 0x01;  // 破坏 CRC 高字节
+    frame_t out{};
+    TEST_ASSERT_FALSE(protocol_parse(frame, sizeof(frame), &out));
+}
+
+void test_parse_returns_payload(void) {
+    uint8_t frame[] = {0xAA, 0x55, 0x02, 0x01, 0x10, 0x20, 0x00, 0x00};
+    uint16_t crc = crc16_ccitt(frame + 2, 4);
+    frame[6] = static_cast<uint8_t>(crc & 0xFF);
+    frame[7] = static_cast<uint8_t>(crc >> 8);
+    frame_t out{};
+    TEST_ASSERT_TRUE(protocol_parse(frame, sizeof(frame), &out));
+    TEST_ASSERT_EQUAL_UINT8(0x01, out.cmd);
+    TEST_ASSERT_EQUAL_UINT8(0x20, out.payload[1]);
+}
+
+int main() {
+    UNITY_BEGIN();
+    RUN_TEST(test_crc_detects_bit_flip);
+    RUN_TEST(test_parse_returns_payload);
+    UNITY_END();
+    return 0;
+}
+```
+
+```bash
+pio test -e native
+```
+
+宿主测试跑得快，适合每次改完协议代码就让 Agent 执行。它不能验证 GPIO、I2C 时序和真实中断，这些要靠下一层。
+
+如果测试需要直接编译 `src/` 下的代码，要额外打开 `test_build_src`。更省事的做法还是把可移植逻辑拆到 `lib/`，避免主机端去编译带 Arduino 依赖的 `main.cpp`。
+
+#### 真机端自动回归
+
+`pio test -e esp32dev --test-port COM5` 会把测试固件烧进板子，在真实硬件上运行 Unity 用例并回传结果。适合验证驱动初始化和 RTOS 行为。缺点是每轮都要烧录，速度比 native 慢，而且要求板子在线、串口空闲。
+
+协议层的端到端回归可以用 Python 脚本：发送测试帧，读取回包，比对命令字、载荷和 CRC，失败时以非零退出码结束。这样 Agent 拿到的是明确的 PASS/FAIL，而不是一段需要人解读的串口文本。
+
+```python
+# tools/serial_regression.py
+import argparse
+import struct
+import sys
+import time
+
+import serial
+
+HEADER = b'\xaa\x55'
+
+
+def crc16(data: bytes) -> int:
+    crc = 0xFFFF
+    for byte in data:
+        crc ^= byte << 8
+        for _ in range(8):
+            if crc & 0x8000:
+                crc = ((crc << 1) ^ 0x1021) & 0xFFFF
+            else:
+                crc = (crc << 1) & 0xFFFF
+    return crc
+
+
+def build_frame(cmd: int, payload: bytes = b'') -> bytes:
+    body = bytes([len(payload), cmd]) + payload
+    return HEADER + body + struct.pack('<H', crc16(body))
+
+
+def read_frame(port: serial.Serial, timeout: float = 2.0) -> tuple[int, bytes]:
+    deadline = time.monotonic() + timeout
+    buffer = bytearray()
+    while time.monotonic() < deadline:
+        buffer.extend(port.read(256))
+        start = buffer.find(HEADER)
+        if start < 0 or len(buffer) < start + 4:
+            continue
+        body_len = 2 + buffer[start + 2]
+        end = start + 2 + body_len + 2
+        if len(buffer) < end:
+            continue
+        body = bytes(buffer[start + 2:start + 2 + body_len])
+        (received_crc,) = struct.unpack('<H', buffer[end - 2:end])
+        if crc16(body) != received_crc:
+            raise ValueError('回包 CRC 校验失败')
+        return body[1], body[2:]
+    raise TimeoutError('等待回包超时')
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--port', default='COM5')
+    parser.add_argument('--baud', type=int, default=115200)
+    parser.add_argument('--boot-wait', type=float, default=1.5)
+    args = parser.parse_args()
+
+    try:
+        with serial.Serial(args.port, args.baud, timeout=0.05) as port:
+            port.dtr = False
+            port.rts = False
+            time.sleep(args.boot_wait)
+            port.reset_input_buffer()
+            port.write(build_frame(0x01))
+            cmd, payload = read_frame(port)
+    except (serial.SerialException, TimeoutError, ValueError) as exc:
+        print(f'FAIL: {exc}', file=sys.stderr)
+        return 1
+
+    if cmd != 0x81:
+        print(f'FAIL: 期望命令字 0x81，收到 0x{cmd:02x}', file=sys.stderr)
+        return 1
+
+    version = payload.decode('ascii', 'replace') or '<empty>'
+    print(f'PASS: version = {version}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
+```
+
+```bash
+python tools/serial_regression.py --port COM5
+```
+
+帧格式和命令字要按实际协议替换。脚本的重点不在具体字段，而在于：一条命令能跑完、有明确退出码、失败时打印可读原因。
+
+编译通过不等于功能通过。构建只证明语法、链接和内存布局没问题；CRC 校验写反、状态机漏掉分支、回包命令字错误，都能顺利编译并烧录。让 Agent 在每次改动后同时跑 `pio test -e native` 和协议回归，才算完成验证。
+
+回归失败时，给 Agent 的指令要限定修改范围：
+
+```text
+运行 python tools/serial_regression.py --port COM5。
+如果失败，先读取 FAIL 行和最近一次串口日志，判断是固件问题还是脚本问题。
+暂时不要修改测试断言，也不要扩大改动范围。
+```
+
+这样能避免 Agent 为了让测试变绿而改测试，或者顺手重构无关代码。
+
+## 五、人工把关边界与常见坑点
+
+**物理连接和供电。** 接线松、USB 线只有充电功能、电源电流不够、开发板没进下载模式，这些 Agent 都感知不到。烧录失败时，先让人检查线材、端口和 BOOT/RST 操作，再让 Agent 分析日志。可以让固件在启动时打印自检信息，把「供电是否稳定」「外设是否应答」变成日志里可读的行。
+
+**串口占用互斥。** `pio device monitor` 没关，烧录就会报端口被占用或拒绝访问。Windows 上常见的是 `could not open port 'COM5': Access is denied`。同一时间只让一个程序持有串口：采集脚本要短、要退出，监视器用完就关。Agent 如果发现上传失败，先检查是否有残留的 monitor 或 Python 进程，而不是反复重试烧录。
+
+**破坏性操作要人工确认。** 全片擦除、改分区表、改看门狗和时钟配置、修改 `sdkconfig.defaults`，这些操作的影响超出当前功能，出错后可能无法启动。把它们写进项目指令的禁止清单，终端权限里也不要自动批准 `erase`、`upload` 一类命令。改动前先提交一次 Git，留出可回退的版本。
+
+**提示词和任务粒度。** 一次让 Agent「把项目修好」，它会同时改很多文件，出了问题很难定位。更稳的节奏是：
+
+1. 只读定位：跑构建、读日志、列出可疑点，不改代码。
+2. 小范围修改：限定到一两个文件，说明不许改测试。
+3. 验证：跑指定的构建和测试命令，报告退出码。
+4. 人工复核：看 diff，确认没有顺手改动配置和无关文件。
+
+**日志里的敏感信息。** 串口日志可能包含 WiFi 名称、密码、设备 ID 和服务器地址。把整段日志贴进云端模型前，先过滤或截断。采集脚本可以只保留最后若干行，项目指令里也可以要求「日志中的凭据用占位符替换」。
+
+**不要把所有权限一次放开。** 只读命令可以自动批准，烧录、擦除、修改配置保留确认。Agent 的执行速度比人快，一次误操作的代价也比人高。
+
+## 小结
+
+把 Copilot Agent 接入 ESP32 开发，核心不是提示词技巧，而是把工程整理成 Agent 能操作的样子：
+
+- 工具链能在集成终端里非交互执行，命令有明确退出码。
+- 项目约束写进 `.github/copilot-instructions.md`，引脚、串口、分区和禁止操作都写具体。
+- 编译输出、串口日志、测试结果都能落成文本，Agent 可以读取和比对。
+- 纯逻辑放 `lib/`，用 `pio test -e native` 快速回归；真机行为用 `pio test` 和串口脚本验证。
+- 物理连接、供电、破坏性操作和最终 diff 由人把关。
+
+按这个结构搭好之后，Agent 能承担「构建、读日志、定位、改小范围代码、跑回归」这一段重复工作，人只需要处理硬件和关键决策。相关的基础环境问题可以看 [[platformio-notes|PlatformIO 首次安装使用注意事项]]，烧录和固件地址的细节可以看 [[esp32-flash-download-tool|乐鑫 Flash Download Tool 完全指南]]。
+
+## 参考资料
+
+- [VS Code：在 Chat 中使用 Agent](https://code.visualstudio.com/docs/copilot/chat/chat-agent-mode)
+- [VS Code：自定义指令](https://code.visualstudio.com/docs/copilot/customization/custom-instructions)
+- [VS Code：批准与权限](https://code.visualstudio.com/docs/agents/run/approvals)
+- [VS Code：MCP 服务器](https://code.visualstudio.com/docs/copilot/chat/mcp-servers)
+- [PlatformIO：pio run](https://docs.platformio.org/en/latest/core/userguide/cmd_run.html)
+- [PlatformIO：pio test](https://docs.platformio.org/en/latest/core/userguide/cmd_test.html)
+- [PlatformIO：设备监视器与过滤器](https://docs.platformio.org/en/latest/core/userguide/device/cmd_monitor.html)
+- [PlatformIO：单元测试](https://docs.platformio.org/en/latest/advanced/unit-testing/index.html)
+- [Espressif：Fatal Errors 与 Backtrace](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/fatal-errors.html)
+- [pySerial：短介绍](https://pyserial.readthedocs.io/en/latest/shortintro.html)

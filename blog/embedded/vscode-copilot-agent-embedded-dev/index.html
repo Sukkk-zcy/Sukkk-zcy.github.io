@@ -1,0 +1,955 @@
+<!DOCTYPE html><html lang="zh-CN" class="overflow-y-scroll astro-37fxchfa" data-astro-transition-scope="astro-mo47iqwu-1"> <head><script>
+      ;(function () {
+        var mode = ''
+        try {
+          mode = localStorage.getItem('display-mode') || ''
+        } catch (e) {}
+        if (mode !== 'night' && mode !== 'day' && mode !== 'sunny') {
+          var legacy = ''
+          try {
+            legacy = localStorage.getItem('theme') || ''
+          } catch (e) {}
+          if (legacy === 'dark') mode = 'night'
+          else if (legacy === 'light') mode = 'day'
+          else mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
+        }
+        var root = document.documentElement
+        root.classList.toggle('dark', mode === 'night')
+        root.classList.toggle('sunny', mode === 'sunny')
+        root.dataset.mode = mode
+        root.setAttribute('data-theme', mode === 'night' ? 'dark' : 'light')
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) {
+          meta.setAttribute(
+            'content',
+            mode === 'night' ? '#0a0a0a' : mode === 'sunny' ? '#f8f4ec' : '#f5f0eb'
+          )
+        }
+      })()
+    </script><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no, viewport-fit=cover" name="viewport"><meta content="IE=edge" http-equiv="X-UA-Compatible"><title>Copilot Agent 嵌入式开发工作流</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="dns-prefetch" href="https://dummyjson.com"><link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon/favicon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/favicon/favicon-180.png"><link rel="canonical" href="https://sukkk-zcy.github.io/blog/embedded/vscode-copilot-agent-embedded-dev"><meta content="Copilot Agent 嵌入式开发工作流" name="title"><meta content="以 ESP32 和 PlatformIO 为主线，讲清如何用 VS Code Copilot Agent 完成构建、串口日志读取、自动调试与分层测试，并划出必须人工确认的边界。" name="description"><meta content="Sukkk" name="author"><meta name="color-scheme" content="light dark"><meta content="article" property="og:type"><meta content="Copilot Agent 嵌入式开发工作流" property="og:title"><meta content="以 ESP32 和 PlatformIO 为主线，讲清如何用 VS Code Copilot Agent 完成构建、串口日志读取、自动调试与分层测试，并划出必须人工确认的边界。" property="og:description"><meta content="https://sukkk-zcy.github.io/blog/embedded/vscode-copilot-agent-embedded-dev" property="og:url"><meta content="Sukkk" property="og:site_name"><meta content="zh_CN" property="og:locale"><meta content="https://sukkk-zcy.github.io/og-cover.png" property="og:image"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="image/png" property="og:image:type"><meta content="Sukkk - 记录技术笔记和成长历程" property="og:image:alt"><meta content="Sukkk" property="article:author"><meta content="2025-04-15T00:00:00.000Z" property="article:published_time"><meta content="summary_large_image" property="twitter:card"><meta content="https://sukkk-zcy.github.io/blog/embedded/vscode-copilot-agent-embedded-dev" property="twitter:url"><meta content="Copilot Agent 嵌入式开发工作流" property="twitter:title"><meta content="以 ESP32 和 PlatformIO 为主线，讲清如何用 VS Code Copilot Agent 完成构建、串口日志读取、自动调试与分层测试，并划出必须人工确认的边界。" property="twitter:description"><meta content="https://sukkk-zcy.github.io/og-cover.png" property="twitter:image"><link href="/sitemap-index.xml" rel="sitemap"><link rel="alternate" type="application/rss+xml" title="Sukkk" href="https://sukkk-zcy.github.io/rss.xml"><meta content="Astro v6.4.8" name="generator"><script type="module">console.log("%c Sukkk Blog %c https://github.com/Sukkk-zcy","color:#fff;background:linear-gradient(90deg,#448bff,#44e9ff);padding:5px 0;","color:#000;background:linear-gradient(90deg,#44e9ff,#ffffff);padding:5px 10px 5px 0px;");</script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B9LQvgpz.js"></script><link rel="stylesheet" href="/_astro/BaseLayout.GLTwMcog.css"><style>.tippy-box[data-animation=fade][data-state=hidden]{opacity:0}[data-tippy-root]{max-width:calc(100vw - 10px)}.tippy-box{position:relative;background-color:#333;color:#fff;border-radius:4px;font-size:14px;line-height:1.4;white-space:normal;outline:0;transition-property:transform,visibility,opacity}.tippy-box[data-placement^=top]>.tippy-arrow{bottom:0}.tippy-box[data-placement^=top]>.tippy-arrow:before{bottom:-7px;left:0;border-width:8px 8px 0;border-top-color:initial;transform-origin:center top}.tippy-box[data-placement^=bottom]>.tippy-arrow{top:0}.tippy-box[data-placement^=bottom]>.tippy-arrow:before{top:-7px;left:0;border-width:0 8px 8px;border-bottom-color:initial;transform-origin:center bottom}.tippy-box[data-placement^=left]>.tippy-arrow{right:0}.tippy-box[data-placement^=left]>.tippy-arrow:before{border-width:8px 0 8px 8px;border-left-color:initial;right:-7px;transform-origin:center left}.tippy-box[data-placement^=right]>.tippy-arrow{left:0}.tippy-box[data-placement^=right]>.tippy-arrow:before{left:-7px;border-width:8px 8px 8px 0;border-right-color:initial;transform-origin:center right}.tippy-box[data-inertia][data-state=visible]{transition-timing-function:cubic-bezier(.54,1.5,.38,1.11)}.tippy-arrow{width:16px;height:16px;color:#333}.tippy-arrow:before{content:"";position:absolute;border-color:transparent;border-style:solid}.tippy-content{position:relative;padding:5px 9px;z-index:1}
+</style><link rel="stylesheet" href="/_astro/_..DXQBXgqy.css"><link rel="stylesheet" href="/_astro/PFSearch.DoZA-3oD.css"><style>:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}
+.expand-content:where(.astro-znbwadyx){grid-template-rows:0fr}.expanded:where(.astro-znbwadyx) .expand-content:where(.astro-znbwadyx){grid-template-rows:1fr}svg:where(.astro-udet5etc){color:var(--sl-icon-color);font-size:var(--sl-icon-size, 1em);width:1.5em;height:1.5em}.aside:where(.astro-x75cnk7d)>.aside-container:where(.astro-x75cnk7d){--un-bg-opacity: .07;&.aside-tip{--primary: 234 60% 60%}&.aside-caution{--primary: 41 90% 50%}&.aside-danger{--primary: 339 90% 60%}.aside-content{>:where(.astro-x75cnk7d):first-child{margin-top:0}>:where(.astro-x75cnk7d):last-child{margin-bottom:0}}}.sl-steps{--bullet-size: 1.75rem ;--bullet-margin: .375rem;list-style:none!important;counter-reset:steps-counter var(--sl-steps-start, 0);padding-inline-start:0!important}.sl-steps>li{counter-increment:steps-counter;position:relative;padding-inline-start:calc(var(--bullet-size) + 1rem);padding-bottom:1px;min-height:calc(var(--bullet-size) + var(--bullet-margin))}.sl-steps>li+li{margin-top:0}.sl-steps>li:before{content:counter(steps-counter);position:absolute;top:0;inset-inline-start:0;width:var(--bullet-size);height:var(--bullet-size);line-height:var(--bullet-size);font-size:.8125rem;font-weight:600;text-align:center;color:hsl(var(--foreground) / var(--un-text-opacity, 1));background-color:hsl(var(--card) / var(--un-bg-opacity, 1));border-radius:99rem;box-shadow:inset 0 0 0 1px hsl(var(--border) / var(--un-border-opacity, 1))}.sl-steps>li:after{--guide-width: 1px;content:"";position:absolute;top:calc(var(--bullet-size) + var(--bullet-margin));bottom:var(--bullet-margin);inset-inline-start:calc((var(--bullet-size) - var(--guide-width)) / 2);width:var(--guide-width);background-color:hsl(var(--border) / var(--un-border-opacity, 1))}.sl-steps>li>:first-child{--lh: 1.75em ;--shift-y: calc(.5 * (var(--bullet-size) - var(--lh)));margin-top:0;transform:translateY(var(--shift-y));margin-bottom:var(--shift-y);color:hsl(var(--foreground) / var(--un-text-opacity, 1))}.sl-steps>li>:first-child:where(h1,h2,h3,h4,h5,h6){--lh: 1.2em }
+</style><script type="module" src="/_astro/page.BwBBvms9.js"></script><style>[data-astro-transition-scope="astro-mo47iqwu-1"] { view-transition-name: astro-mo47iqwu-1; }@layer astro { ::view-transition-old(astro-mo47iqwu-1) { animation: none; opacity: 0; mix-blend-mode: normal; }::view-transition-new(astro-mo47iqwu-1) { animation: none; mix-blend-mode: normal; }::view-transition-group(astro-mo47iqwu-1) { animation: none } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-mo47iqwu-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-mo47iqwu-1"] { animation: none; mix-blend-mode: normal; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-mo47iqwu-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-mo47iqwu-1"] { animation: none; mix-blend-mode: normal; }</style></head> <body class="bg-background text-foreground astro-37fxchfa" class="astro-scuu7fyy">  <div class="site-atmosphere astro-37fxchfa" aria-hidden="true"> <div class="site-atmosphere__glow astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--1 astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--2 astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--3 astro-37fxchfa"></div> </div> <div class="site-atmosphere__noise astro-37fxchfa" aria-hidden="true"></div> <div id="main-container" class="relative z-[1] mx-auto w-full max-w-[52rem] min-h-[100dvh] flex flex-col justify-between astro-37fxchfa"> <header-component class="site-header astro-eag27k4z" data-astro-transition-persist="site-header"> <div class="site-header__scrim astro-eag27k4z" aria-hidden="true"></div> <div class="site-header__bar astro-eag27k4z"> <a class="site-brand astro-eag27k4z" href="/" aria-label="Sukkk 首页" data-astro-prefetch> Sukkk<span class="site-brand__dot astro-eag27k4z" aria-hidden="true">.</span> </a> <nav class="site-nav astro-eag27k4z" aria-label="主导航"> <a href="/blog" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 博客 </a><a href="/categories" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 分类 </a><a href="/archives" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 归档 </a><a href="/links" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 友链 </a><a href="/about" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 关于 </a> </nav> <div class="site-tools astro-eag27k4z"> <a class="site-tool astro-eag27k4z" href="/search" aria-label="搜索" title="搜索" data-astro-prefetch> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5 10a5 5 0 1 1 10 0a5 5 0 0 1-10 0m5-7a7 7 0 1 0 4.192 12.606l5.1 5.101a1 1 0 0 0 1.415-1.414l-5.1-5.1A7 7 0 0 0 10 3"/></g></svg> </a> <button aria-label="标签云" title="标签云" data-tagcloud-trigger class="site-tool astro-eag27k4z"> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> </button> </div> <div class="site-modes astro-eag27k4z" role="group" aria-label="显示模式"> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="night" title="夜间 N"></button> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="day" title="日间 D"></button> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="sunny" title="晴日 S"></button> </div> <button id="toggleMenu" class="site-menu-toggle astro-eag27k4z" aria-label="菜单" aria-expanded="false"> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M20 18a1 1 0 0 1 .117 1.993L20 20H4a1 1 0 0 1-.117-1.993L4 18zm0-7a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2zm0-7a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2z"/></g></svg> </button> </div> <div id="headerExpandContent" class="site-drawer astro-eag27k4z"> <nav class="site-drawer__nav astro-eag27k4z" aria-label="主导航（移动端）"> <a href="/blog" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 博客 </a><a href="/categories" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 分类 </a><a href="/archives" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 归档 </a><a href="/links" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 友链 </a><a href="/about" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 关于 </a> </nav> </div> </header-component> <div class="shortcuts-hint astro-eag27k4z" aria-hidden="true"> <kbd class="astro-eag27k4z">D</kbd> day <kbd class="astro-eag27k4z">N</kbd> night <kbd class="astro-eag27k4z">S</kbd> sunny
+</div> <script type="module" src="/_astro/CustomHeader.astro_astro_type_script_index_0_lang.BP1nxJJh.js"></script> <div id="page-content" class="flex-1 w-full astro-37fxchfa" data-page-content> <div class="article-progress astro-scuu7fyy" aria-hidden="true"></div><main class="mt-6 items-start article-reading-layout astro-scuu7fyy">  <article class="min-w-0 grow article-reading-column post-shell article-shell astro-scuu7fyy">  <div id="content-header" class="animate astro-scuu7fyy">  <nav class="category-breadcrumbs astro-764t2oga" aria-label="Article category"><a href="/categories" data-astro-prefetch class="astro-764t2oga">
+分类
+</a><span aria-hidden="true" class="astro-764t2oga">/</span><a href="/categories/Embedded" data-astro-prefetch class="astro-764t2oga">嵌入式</a></nav> <div class="post-head astro-dzhm7s2a"> <div class="post-meta astro-dzhm7s2a"> <time datetime="2025-04-15T00:00:00.000Z" class="astro-dzhm7s2a">2025.04.15</time>  <span class="astro-dzhm7s2a">29 min</span> <span class="astro-dzhm7s2a">中文</span> <span class="post-tags astro-dzhm7s2a"> <a aria-label="View more blogs with the tag ESP32" href="/tags/ESP32" class="astro-dzhm7s2a">
+#ESP32 </a><a aria-label="View more blogs with the tag PlatformIO" href="/tags/PlatformIO" class="astro-dzhm7s2a">
+#PlatformIO </a><a aria-label="View more blogs with the tag VS Code" href="/tags/VS Code" class="astro-dzhm7s2a">
+#VS Code </a><a aria-label="View more blogs with the tag GitHub Copilot" href="/tags/GitHub Copilot" class="astro-dzhm7s2a">
+#GitHub Copilot </a><a aria-label="View more blogs with the tag AI Agent" href="/tags/AI Agent" class="astro-dzhm7s2a">
+#AI Agent </a> </span>  </div> <h1 class="post-title astro-dzhm7s2a">Copilot Agent 嵌入式开发工作流</h1> <p class="post-description astro-dzhm7s2a">以 ESP32 和 PlatformIO 为主线，讲清如何用 VS Code Copilot Agent 完成构建、串口日志读取、自动调试与分层测试，并划出必须人工确认的边界。</p>  </div>  <details class="article-toc astro-bvzihdzo" id="article-toc"> <summary class="astro-bvzihdzo"> <span class="article-toc__label astro-bvzihdzo">目录</span> <span class="article-toc__count astro-bvzihdzo">19 节</span> </summary> <ol class="article-toc__list astro-bvzihdzo"> <li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#一为什么把-agent-接入嵌入式开发" class="astro-bvzihdzo">一、为什么把 Agent 接入嵌入式开发</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#二基础环境与项目约定" class="astro-bvzihdzo">二、基础环境与项目约定</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#agent-与模型的选择" class="astro-bvzihdzo">Agent 与模型的选择</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#命令行工具链是自动化的前提" class="astro-bvzihdzo">命令行工具链是自动化的前提</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#用-copilot-instructionsmd-写清项目约束" class="astro-bvzihdzo">用 copilot-instructions.md 写清项目约束</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#按文件范围补充指令" class="astro-bvzihdzo">按文件范围补充指令</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#三闭环一读取窗口与串口日志" class="astro-bvzihdzo">三、闭环一：读取窗口与串口日志</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#终端里的构建与宿主测试" class="astro-bvzihdzo">终端里的构建与宿主测试</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#把串口日志落盘" class="astro-bvzihdzo">把串口日志落盘</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#把串口封装成受控工具" class="astro-bvzihdzo">把串口封装成受控工具</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#四闭环二自动调试与自动测试" class="astro-bvzihdzo">四、闭环二：自动调试与自动测试</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#编译与链接错误" class="astro-bvzihdzo">编译与链接错误</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#运行时异常排查" class="astro-bvzihdzo">运行时异常排查</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#分层自动测试" class="astro-bvzihdzo">分层自动测试</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#五人工把关边界与常见坑点" class="astro-bvzihdzo">五、人工把关边界与常见坑点</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#小结" class="astro-bvzihdzo">小结</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#参考资料" class="astro-bvzihdzo">参考资料</a> </li> </ol> </details> </div>  <div id="content" class="max-w-none animate mt-4 md:min-w-[45ch] overflow-x-hidden prose astro-scuu7fyy">    <h2 id="一为什么把-agent-接入嵌入式开发">一、为什么把 Agent 接入嵌入式开发<a class="anchor" href="#一为什么把-agent-接入嵌入式开发">#</a></h2>
+<p>编辑器里的代码补全只处理当前文件和当前光标附近的内容。编译器报错、链接器提示、烧录结果、串口输出，仍然要靠人复制、粘贴、筛选，再回头改代码。一次修改往往要在「编辑器、终端、串口监视器、开发板」之间来回切换。</p>
+<p>Copilot Agent 的差别在于它能在会话里调用工具：读文件、改文件、执行终端命令、读取命令输出，再根据结果决定下一步。把构建、烧录、取日志、跑测试这些动作交给它，才能形成「改代码 → 编译 → 运行 → 看日志 → 定位 → 回归」的闭环。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>环节</th><th>只有代码补全</th><th>接入 Agent</th></tr></thead><tbody><tr><td>读构建错误</td><td>人工复制编译输出</td><td>Agent 执行命令，读取完整输出和退出码</td></tr><tr><td>修改代码</td><td>当前文件内的建议</td><td>跨文件修改，改动可在 diff 中逐条审查</td></tr><tr><td>验证修改</td><td>人工再编译、再烧录</td><td>Agent 自己跑构建和测试，按结果继续</td></tr><tr><td>读串口日志</td><td>人工盯着终端找关键字</td><td>脚本落盘，按关键字和行号读取</td></tr><tr><td>判断硬件状态</td><td>人工观察</td><td>仍然需要人工</td></tr></tbody></table></div>
+<p>嵌入式开发和纯软件项目不一样。编译、烧录、运行分散在命令行和硬件上；Agent 看不到接线、供电和指示灯；串口同一时间只能被一个程序占用。所以接入的前提不是换更强的模型，而是先把这些动作做成可重复、能自行退出、输出可读的命令。命令越规整，Agent 闭环越稳定。</p>
+<pre class="mermaid">flowchart LR
+    A[读取代码与日志] --> B[提出假设]
+    B --> C[修改代码]
+    C --> D[pio run 构建]
+    D -->|失败| A
+    D -->|成功| E[烧录并采集串口]
+    E --> F[运行测试与回归]
+    F -->|失败| A
+    F -->|通过| G[人工复核]</pre>
+<h2 id="二基础环境与项目约定">二、基础环境与项目约定<a class="anchor" href="#二基础环境与项目约定">#</a></h2>
+<h3 id="agent-与模型的选择">Agent 与模型的选择<a class="anchor" href="#agent-与模型的选择">#</a></h3>
+<p>在 VS Code 中安装 GitHub Copilot 和 Copilot Chat，登录后打开 Chat 视图，把会话交给 Agent，并在会话控制里选择模型和权限。Agent 能执行哪些命令、能否自动批准，取决于这里的权限设置，而不是提示词。</p>
+<p>模型选择按任务分，不必全程用最强的那个。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>任务</th><th>建议模型</th><th>原因</th></tr></thead><tbody><tr><td>Panic、Backtrace、时序与协议状态机</td><td>推理型 GPT 模型</td><td>需要多步假设、对照寄存器与调用链</td></tr><tr><td>常规业务代码、补测试、重命名</td><td>通用型、响应更快的模型</td><td>迭代快，额度消耗低</td></tr><tr><td>大段串口日志</td><td>先用脚本过滤，再交给模型</td><td>原始日志很长，直接塞进上下文会挤掉代码</td></tr></tbody></table></div>
+<p>具体型号随订阅和本机可选项变化，按模型选择器里实际提供的 GPT 模型选择即可。定位阶段用强推理模型，落改动时切回常规模型，是比较省额度的一种搭配。</p>
+<h3 id="命令行工具链是自动化的前提">命令行工具链是自动化的前提<a class="anchor" href="#命令行工具链是自动化的前提">#</a></h3>
+<p>Agent 通过终端执行命令，所以工具链必须在 VS Code 的集成终端里直接可用。先确认：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">pio</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --version</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="pio --version" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>如果提示找不到命令，通常是 PlatformIO IDE 扩展安装了独立的 Python 环境，但没有把 <code>pio</code> 加进 PATH。Windows 下可把 <code>%USERPROFILE%\.platformio\penv\Scripts</code> 加入用户 PATH，重开终端后再试。</p>
+<p>常用的 ESP32 + PlatformIO 命令如下。它们都会执行完自行退出，并返回退出码，适合 Agent 调用。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>目的</th><th>命令</th></tr></thead><tbody><tr><td>构建</td><td><code>pio run -e esp32dev</code></td></tr><tr><td>烧录</td><td><code>pio run -e esp32dev -t upload --upload-port COM5</code></td></tr><tr><td>打开串口监视器（交互式）</td><td><code>pio device monitor --port COM5 --baud 115200</code></td></tr><tr><td>宿主端测试</td><td><code>pio test -e native</code></td></tr><tr><td>真机端测试</td><td><code>pio test -e esp32dev --test-port COM5</code></td></tr><tr><td>全片擦除</td><td><code>pio run -e esp32dev -t erase</code>（危险，需人工确认）</td></tr></tbody></table></div>
+<p><code>pio run</code> 结束时会打印 RAM 和 Flash 占用，例如：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><pre><code><span class="line"><span>RAM:   [=         ]  12.7% (used 41612 bytes from 327680 bytes)</span></span>
+<span class="line"><span>Flash: [==        ]  17.9% (used 234561 bytes from 1310720 bytes)</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">text</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="RAM:   [=         ]  12.7% (used 41612 bytes from 327680 bytes)
+Flash: [==        ]  17.9% (used 234561 bytes from 1310720 bytes)" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>Agent 可以直接读取这两个数字，判断改动是否把内存推到了危险区间。链接阶段的区域溢出也会以文字形式出现在同一段输出里，比只看编辑器 Problems 面板完整。</p>
+<p>交互式命令不适合交给 Agent。<code>pio device monitor</code> 会一直占用终端和串口，直到按下 <code>Ctrl+C</code>；<code>idf.py menuconfig</code> 这类全屏菜单也无法用自然语言操作。需要日志时，用带超时退出的脚本代替长时间挂起的监视器。</p>
+<h3 id="用-copilot-instructionsmd-写清项目约束">用 copilot-instructions.md 写清项目约束<a class="anchor" href="#用-copilot-instructionsmd-写清项目约束">#</a></h3>
+<p>Agent 不会自动知道板子型号、引脚分配和哪些文件不能动。把这些写进 <code>.github/copilot-instructions.md</code>，每次会话都会作为项目级指令带入。Copilot 也支持把 <code>AGENTS.md</code> 作为项目指令文件，仓库里已有其中一个时，沿用它即可，不要同时维护两份互相矛盾的规则。</p>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><pre><code><span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#79B8FF;--shiki-dark-font-weight:bold"># ESP32 项目约定</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#79B8FF;--shiki-dark-font-weight:bold">## 目标硬件</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 芯片：ESP32（ESP32-DevKitC，4 MB Flash）</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 框架：Arduino，PlatformIO 环境 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`[env:esp32dev]`</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 串口：COM5，115200 8N1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#79B8FF;--shiki-dark-font-weight:bold">## 引脚与外设</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> I2C：SDA=GPIO21，SCL=GPIO22，400 kHz</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> UART1：TX=GPIO17，RX=GPIO16，接上位机协议</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 禁止占用 GPIO6–GPIO11，这些引脚连接 SPI Flash</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> GPIO0、GPIO2、GPIO12、GPIO15 参与启动电平配置，改动前先确认不会影响下载和启动</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#79B8FF;--shiki-dark-font-weight:bold">## 构建与测试</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 构建：</span><span style="color:#005CC5;--shiki-dark:#79B8FF">`pio run -e esp32dev`</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 宿主测试：</span><span style="color:#005CC5;--shiki-dark:#79B8FF">`pio test -e native`</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 真机测试：</span><span style="color:#005CC5;--shiki-dark:#79B8FF">`pio test -e esp32dev --test-port COM5`</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 烧录：</span><span style="color:#005CC5;--shiki-dark:#79B8FF">`pio run -e esp32dev -t upload --upload-port COM5`</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#79B8FF;--shiki-dark-font-weight:bold">## 修改边界</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 未经确认，不得修改 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`partitions.csv`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">、</span><span style="color:#005CC5;--shiki-dark:#79B8FF">`sdkconfig.defaults`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">、</span><span style="color:#005CC5;--shiki-dark:#79B8FF">`platformio.ini`</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 中的分区、时钟和看门狗配置</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 不得执行 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`pio run -t erase`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">、</span><span style="color:#005CC5;--shiki-dark:#79B8FF">`esptool.py erase_flash`</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 等擦除命令</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 改动协议解析或状态机时，必须同时补充 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`test/`</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 下的用例</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 串口日志写入 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`.pio/serial-last.log`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">，不要长时间占用 COM5</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#79B8FF;--shiki-dark-font-weight:bold">## 代码约定</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 纯逻辑（协议、CRC、状态机）放在 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`lib/protocol/`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">，不引用 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`Arduino.h`</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 中断服务程序里不做动态内存分配和阻塞调用</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 日志使用 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`log_i`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">、</span><span style="color:#005CC5;--shiki-dark:#79B8FF">`log_e`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">，不要在中断里打印</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">markdown</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="# ESP32 项目约定
+
+## 目标硬件
+
+- 芯片：ESP32（ESP32-DevKitC，4 MB Flash）
+- 框架：Arduino，PlatformIO 环境 &#x60;[env:esp32dev]&#x60;
+- 串口：COM5，115200 8N1
+
+## 引脚与外设
+
+- I2C：SDA=GPIO21，SCL=GPIO22，400 kHz
+- UART1：TX=GPIO17，RX=GPIO16，接上位机协议
+- 禁止占用 GPIO6–GPIO11，这些引脚连接 SPI Flash
+- GPIO0、GPIO2、GPIO12、GPIO15 参与启动电平配置，改动前先确认不会影响下载和启动
+
+## 构建与测试
+
+- 构建：&#x60;pio run -e esp32dev&#x60;
+- 宿主测试：&#x60;pio test -e native&#x60;
+- 真机测试：&#x60;pio test -e esp32dev --test-port COM5&#x60;
+- 烧录：&#x60;pio run -e esp32dev -t upload --upload-port COM5&#x60;
+
+## 修改边界
+
+- 未经确认，不得修改 &#x60;partitions.csv&#x60;、&#x60;sdkconfig.defaults&#x60;、&#x60;platformio.ini&#x60; 中的分区、时钟和看门狗配置
+- 不得执行 &#x60;pio run -t erase&#x60;、&#x60;esptool.py erase_flash&#x60; 等擦除命令
+- 改动协议解析或状态机时，必须同时补充 &#x60;test/&#x60; 下的用例
+- 串口日志写入 &#x60;.pio/serial-last.log&#x60;，不要长时间占用 COM5
+
+## 代码约定
+
+- 纯逻辑（协议、CRC、状态机）放在 &#x60;lib/protocol/&#x60;，不引用 &#x60;Arduino.h&#x60;
+- 中断服务程序里不做动态内存分配和阻塞调用
+- 日志使用 &#x60;log_i&#x60;、&#x60;log_e&#x60;，不要在中断里打印" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<p>这份文件里最有用的是「不许改什么」和「命令原样可执行」。写成「注意代码质量」「遵循最佳实践」这类话，Agent 无法据此判断，等于没写。引脚、串口、分区、擦除命令都要具体到名称。</p>
+<h3 id="按文件范围补充指令">按文件范围补充指令<a class="anchor" href="#按文件范围补充指令">#</a></h3>
+<p>项目级指令之外，还可以在 <code>.github/instructions/</code> 下按文件范围补充规则。文件名以 <code>.instructions.md</code> 结尾，frontmatter 用 <code>applyTo</code> 指定匹配范围，路径相对于项目根目录。</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="markdown"><pre><code><span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#79B8FF;--shiki-dark-font-weight:bold">---</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">applyTo: 'lib/protocol/**'</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#79B8FF;--shiki-dark-font-weight:bold">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-light-font-weight:bold;--shiki-dark:#79B8FF;--shiki-dark-font-weight:bold"># 协议模块约定</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 只使用 C++ 标准库，不引用 Arduino 或 ESP-IDF 头文件</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 对外接口保持 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`protocol_parse`</span><span style="color:#24292E;--shiki-dark:#E1E4E8">、</span><span style="color:#005CC5;--shiki-dark:#79B8FF">`protocol_build`</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 两个函数</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 新增字段时同步更新 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`test/test_protocol/`</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 下的用例</span></span>
+<span class="line"><span style="color:#E36209;--shiki-dark:#FFAB70">-</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> 修改后运行 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">`pio test -e native`</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">markdown</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="---
+applyTo: &#x27;lib/protocol/**&#x27;
+---
+
+# 协议模块约定
+
+- 只使用 C++ 标准库，不引用 Arduino 或 ESP-IDF 头文件
+- 对外接口保持 &#x60;protocol_parse&#x60;、&#x60;protocol_build&#x60; 两个函数
+- 新增字段时同步更新 &#x60;test/test_protocol/&#x60; 下的用例
+- 修改后运行 &#x60;pio test -e native&#x60;" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>指令是引导，不是强制。Agent 仍可能漏读或误改，最终要靠测试、diff 审查和编译结果兜底。</p>
+<h2 id="三闭环一读取窗口与串口日志">三、闭环一：读取窗口与串口日志<a class="anchor" href="#三闭环一读取窗口与串口日志">#</a></h2>
+<h3 id="终端里的构建与宿主测试">终端里的构建与宿主测试<a class="anchor" href="#终端里的构建与宿主测试">#</a></h3>
+<p>Agent 执行 <code>pio run -e esp32dev</code> 后，终端里的输出会回到会话。它能看到编译器报错、链接器报错、区域溢出和内存占用。链接阶段的报错尤其重要，例如：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><pre><code><span class="line"><span>.pio/build/esp32dev/src/main.cpp.o: In function `setup':</span></span>
+<span class="line"><span>main.cpp:(.text.setup+0x12): undefined reference to `crc16_ccitt(unsigned char const*, unsigned int)'</span></span>
+<span class="line"><span>collect2.exe: error: ld returned 1 exit status</span></span>
+<span class="line"><span>*** [.pio\build\esp32dev\firmware.elf] Error 1</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">text</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code=".pio/build/esp32dev/src/main.cpp.o: In function &#x60;setup&#x27;:
+main.cpp:(.text.setup+0x12): undefined reference to &#x60;crc16_ccitt(unsigned char const*, unsigned int)&#x27;
+collect2.exe: error: ld returned 1 exit status
+*** [.pio\build\esp32dev\firmware.elf] Error 1" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>这类信息不会出现在 Problems 面板里。Problems 依赖语言服务对已打开文件的分析，链接器、烧录器和测试运行器的输出只在终端。让 Agent 直接跑命令，比让它「看看编辑器里有没有红线」可靠。</p>
+<p>宿主端测试同理。<code>pio test -e native</code> 会用本机编译器跑 <code>test/</code> 下的用例，Unity 逐条输出 PASS/FAIL，进程退出码反映整体结果。Agent 读取失败用例的名称和断言信息，再决定改实现还是补用例。Windows 上 native 环境需要本机有可用的 GCC 或 Clang，否则会在工具链检查阶段失败。</p>
+<h3 id="把串口日志落盘">把串口日志落盘<a class="anchor" href="#把串口日志落盘">#</a></h3>
+<p>串口是独占资源，<code>pio device monitor</code> 又是交互式命令，不适合让 Agent 直接调用。更稳的做法是用一个带超时退出的采集脚本，把最近一段日志写入文件，再让 Agent 读文件。脚本只读串口，不修改设备状态。</p>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><pre><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># tools/serial_capture.py</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> argparse</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> sys</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">from</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> pathlib </span><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> Path</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> serial</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() -> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parser </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> argparse.ArgumentParser()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parser.add_argument(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'--port'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">default</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'COM5'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parser.add_argument(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'--baud'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">type</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">default</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">115200</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parser.add_argument(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'--seconds'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">type</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">float</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">default</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">8.0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parser.add_argument(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'--output'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">default</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'.pio/serial-last.log'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    args </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> parser.parse_args()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    deadline </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time.monotonic() </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> args.seconds</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    chunks </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> []</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    try</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        with</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> serial.Serial(args.port, args.baud, </span><span style="color:#E36209;--shiki-dark:#FFAB70">timeout</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0.2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">as</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> port:</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            # 多数 ESP32 开发板用 DTR/RTS 控制 EN 和 IO0。</span></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">            # 拉低可能让板子停在下载模式，这里显式释放。</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            port.dtr </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> False</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            port.rts </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> False</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            port.reset_input_buffer()</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            while</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time.monotonic() </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> deadline:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                data </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> port.read(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">4096</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">                if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> data:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                    chunks.append(data)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    except</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> serial.SerialException </span><span style="color:#D73A49;--shiki-dark:#F97583">as</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> exc:</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">        print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">f</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'无法打开串口 </span><span style="color:#005CC5;--shiki-dark:#79B8FF">{</span><span style="color:#24292E;--shiki-dark:#E1E4E8">args.port</span><span style="color:#005CC5;--shiki-dark:#79B8FF">}</span><span style="color:#032F62;--shiki-dark:#9ECBFF">: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">{</span><span style="color:#24292E;--shiki-dark:#E1E4E8">exc</span><span style="color:#005CC5;--shiki-dark:#79B8FF">}</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">file</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8">sys.stderr)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    text </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> b</span><span style="color:#032F62;--shiki-dark:#9ECBFF">''</span><span style="color:#24292E;--shiki-dark:#E1E4E8">.join(chunks).decode(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'utf-8'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">errors</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'replace'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    output </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> Path(args.output)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    output.parent.mkdir(</span><span style="color:#E36209;--shiki-dark:#FFAB70">parents</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">exist_ok</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    output.write_text(text, </span><span style="color:#E36209;--shiki-dark:#FFAB70">encoding</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'utf-8'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D">    # 只把结尾打印到终端，完整内容留在日志里，避免一次输出过长。</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(text[</span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF">4000</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:])</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> __name__</span><span style="color:#D73A49;--shiki-dark:#F97583"> ==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '__main__'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    sys.exit(main())</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">python</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="# tools/serial_capture.py
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import serial
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&#x27;--port&#x27;, default=&#x27;COM5&#x27;)
+    parser.add_argument(&#x27;--baud&#x27;, type=int, default=115200)
+    parser.add_argument(&#x27;--seconds&#x27;, type=float, default=8.0)
+    parser.add_argument(&#x27;--output&#x27;, default=&#x27;.pio/serial-last.log&#x27;)
+    args = parser.parse_args()
+
+    deadline = time.monotonic() + args.seconds
+    chunks = []
+    try:
+        with serial.Serial(args.port, args.baud, timeout=0.2) as port:
+            # 多数 ESP32 开发板用 DTR/RTS 控制 EN 和 IO0。
+            # 拉低可能让板子停在下载模式，这里显式释放。
+            port.dtr = False
+            port.rts = False
+            port.reset_input_buffer()
+            while time.monotonic() < deadline:
+                data = port.read(4096)
+                if data:
+                    chunks.append(data)
+    except serial.SerialException as exc:
+        print(f&#x27;无法打开串口 {args.port}: {exc}&#x27;, file=sys.stderr)
+        return 2
+
+    text = b&#x27;&#x27;.join(chunks).decode(&#x27;utf-8&#x27;, errors=&#x27;replace&#x27;)
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(text, encoding=&#x27;utf-8&#x27;)
+
+    # 只把结尾打印到终端，完整内容留在日志里，避免一次输出过长。
+    print(text[-4000:])
+    return 0
+
+
+if __name__ == &#x27;__main__&#x27;:
+    sys.exit(main())" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<p>用法：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">python</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> tools/serial_capture.py</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --port</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> COM5</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --seconds</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 10</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --output</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> .pio/serial-last.log</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="python tools/serial_capture.py --port COM5 --seconds 10 --output .pio/serial-last.log" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>采集前先烧录并复位，或者让脚本在复位后立刻运行，才能拿到完整启动日志。打开串口时 DTR/RTS 的电平变化可能让部分开发板复位一次，这正好能抓到启动过程；如果板子反而停在下载模式，手动按一下 RST，或者检查该开发板的自动下载电路。脚本退出时会关闭串口，烧录前不要再启动采集，否则上传会因端口被占用而失败。</p>
+<p>拿到文件后，给 Agent 的指令要限定读取范围，例如：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><pre><code><span class="line"><span>读取 .pio/serial-last.log 最后 120 行，先只列出包含 rst:、Guru Meditation、Backtrace、</span></span>
+<span class="line"><span>Brownout、assert 的行，并说明每条的含义。不要修改代码。</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">text</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="读取 .pio/serial-last.log 最后 120 行，先只列出包含 rst:、Guru Meditation、Backtrace、
+Brownout、assert 的行，并说明每条的含义。不要修改代码。" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>ESP32 的异常日志有固定结构：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><pre><code><span class="line"><span>rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)</span></span>
+<span class="line"><span>...</span></span>
+<span class="line"><span>Guru Meditation Error: Core  0 panic'ed (LoadProhibited). Exception was unhandled.</span></span>
+<span class="line"><span>Core  0 register dump:</span></span>
+<span class="line"><span>PC      : 0x400d3a2e  PS      : 0x00060d30  A0      : 0x800d2b15  A1      : 0x3ffb1f60</span></span>
+<span class="line"><span>...</span></span>
+<span class="line"><span>Backtrace: 0x400d3a2e:0x3ffb1f60 0x400d2b15:0x3ffb1f80 0x400d1f42:0x3ffb1fa0</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">text</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+...
+Guru Meditation Error: Core  0 panic&#x27;ed (LoadProhibited). Exception was unhandled.
+Core  0 register dump:
+PC      : 0x400d3a2e  PS      : 0x00060d30  A0      : 0x800d2b15  A1      : 0x3ffb1f60
+...
+Backtrace: 0x400d3a2e:0x3ffb1f60 0x400d2b15:0x3ffb1f80 0x400d1f42:0x3ffb1fa0" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>常见关键字和优先排查方向：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>关键字</th><th>含义</th><th>优先检查</th></tr></thead><tbody><tr><td><code>LoadProhibited</code></td><td>读取非法地址</td><td>空指针、越界访问、对象已释放</td></tr><tr><td><code>StoreProhibited</code></td><td>写入非法地址</td><td>野指针、缓冲区越界</td></tr><tr><td><code>TG1WDT_SYS_RESET</code></td><td>任务看门狗触发复位</td><td>主循环阻塞、长延时、死循环</td></tr><tr><td><code>Brownout detector was triggered</code></td><td>供电电压跌落</td><td>USB 线、电源功率、外设浪涌</td></tr><tr><td><code>abort() was called at PC</code></td><td>断言失败或主动 abort</td><td><code>assert</code>、配置冲突</td></tr></tbody></table></div>
+<p><code>Backtrace</code> 里的地址需要固件符号才能还原成函数名。两种方式：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">pio</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> device</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> monitor</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --port</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> COM5</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --baud</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 115200</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --filter</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> esp32_exception_decoder</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="pio device monitor --port COM5 --baud 115200 --filter esp32_exception_decoder" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bat"><pre><code><span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">%USERPROFILE%\.platformio\packages\toolchain-xtensa-esp32\bin\xtensa-esp32-elf-addr2line.exe </span><span style="color:#005CC5;--shiki-dark:#79B8FF">^</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">  -pfiaC -e .pio\build\esp32dev\firmware.elf </span><span style="color:#005CC5;--shiki-dark:#79B8FF">0x400d3a2e</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bat</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="%USERPROFILE%\.platformio\packages\toolchain-xtensa-esp32\bin\xtensa-esp32-elf-addr2line.exe ^
+  -pfiaC -e .pio\build\esp32dev\firmware.elf 0x400d3a2e" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>地址必须对应烧录进板子的那一版 <code>firmware.elf</code>。重新编译后地址会变，拿旧固件的日志去解析新固件，得到的函数名没有意义。Agent 容易忽略这一点，可以在指令里写明「解析前先确认 elf 与日志来自同一次构建」。</p>
+<p>如果只想快速留一份带时间戳的日志，PlatformIO 的 <code>log2file</code> 过滤器会把内容写到当前目录的 <code>platformio-device-monitor-&#x3C;date>.log</code>：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">pio</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> device</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> monitor</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --port</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> COM5</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --baud</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 115200</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --filter</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> time</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --filter</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> log2file</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="pio device monitor --port COM5 --baud 115200 --filter time --filter log2file" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>它仍然是交互式命令，需要 <code>Ctrl+C</code> 退出。可以用 Git Bash 的 <code>timeout</code> 包一层，或者继续用上面的 Python 脚本。</p>
+<h3 id="把串口封装成受控工具">把串口封装成受控工具<a class="anchor" href="#把串口封装成受控工具">#</a></h3>
+<p>如果串口操作很频繁，可以把「列串口、采集日志、解析 Backtrace、发送测试帧」封装成一个本地 MCP 服务器，让 Agent 通过工具调用，而不是每次拼命令行。MCP 服务器以本地 stdio 进程运行，在 VS Code 的 Copilot MCP 配置里注册，工具调用同样受会话权限控制。具体配置文件位置以当前 Copilot 文档为准。</p>
+<p>封装时守住几条边界：</p>
+<ul>
+<li>采集工具只读，必须带超时和最大字节数；超时后关闭串口再返回。</li>
+<li>发送帧、烧录、擦除属于写操作，单独暴露，并在描述里写明影响。</li>
+<li>工具内部用 <code>try/finally</code> 关闭串口，异常时也要释放 COM 口。</li>
+<li>不把「长期占用串口」做成工具。一次调用对应一次短采集，不要让工具挂在那里等事件。</li>
+</ul>
+<p>只读工具可以放宽批准，写操作保留人工确认。把烧录和擦除做成可自动批准的工具，等于把开发板交给模型。</p>
+<h2 id="四闭环二自动调试与自动测试">四、闭环二：自动调试与自动测试<a class="anchor" href="#四闭环二自动调试与自动测试">#</a></h2>
+<h3 id="编译与链接错误">编译与链接错误<a class="anchor" href="#编译与链接错误">#</a></h3>
+<p>让 Agent 先读第一条错误，不要从最后一行倒着看。编译器报错经常连锁，第一条通常最接近根因。</p>
+<ul>
+<li><code>undefined reference</code>：声明和定义对不上，或者源文件没有被加入构建。检查函数签名、命名空间，以及 <code>lib/</code> 下是否缺少实现文件。</li>
+<li>头文件找不到：检查 <code>build_flags</code> 里的 <code>-I</code> 路径，或者把模块放进 <code>lib/</code>，让 PlatformIO 的依赖查找接管。</li>
+<li>改了文件仍然报旧错误：先跑 <code>pio run -t clean</code> 再构建，排除 <code>.pio/build</code> 里的旧对象文件。</li>
+<li>需要看完整命令行时，用 <code>pio run -e esp32dev -v</code>，但输出很长，最好让 Agent 只提取与错误文件相关的部分。</li>
+</ul>
+<p>修改后要求 Agent 重新构建并报告退出码，而不是只说「已修复」。退出码为 0 才算构建通过。</p>
+<h3 id="运行时异常排查">运行时异常排查<a class="anchor" href="#运行时异常排查">#</a></h3>
+<p>运行时问题没有编译器那样的确定报错，适合让 Agent 按假设逐条验证。一个可用的顺序：</p>
+<ol>
+<li>看复位原因。<code>rst:</code> 后面的编码和括号里的文字，能区分上电复位、软件复位、看门狗复位和欠压复位。</li>
+<li>看 panic 类型和 Backtrace。先定位到函数，再对照源码找可疑的指针、数组下标和对象生命周期。</li>
+<li>看时间点。异常出现在上电后固定秒数、通信开始后、还是随机出现，分别指向初始化、协议处理和并发问题。</li>
+<li>加最小计数器或日志验证假设，确认后删掉临时代码。</li>
+</ol>
+<p>看门狗复位常常和阻塞有关：主循环里有长 <code>delay</code>、在任务里做整页 Flash 写入、I2C 设备无响应导致总线卡住。欠压复位则先查供电：USB 线材、电源额定电流、电机或继电器启动时的浪涌。Agent 可以据此列出检查项，但换线、换电源、测量电压仍然要人做。</p>
+<p>通信帧超时也适合交给 Agent 做假设验证：统计发送数、收到数、CRC 错误数、超时数，比较不同波特率或不同帧长下的变化。临时计数器加在代码里，定位后删除，不要让调试代码进入正式固件。</p>
+<h3 id="分层自动测试">分层自动测试<a class="anchor" href="#分层自动测试">#</a></h3>
+<p>测试分三层，覆盖的问题不一样。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>层级</th><th>运行环境</th><th>命令</th><th>主要覆盖</th></tr></thead><tbody><tr><td>纯逻辑单测</td><td>主机</td><td><code>pio test -e native</code></td><td>CRC、帧解析、状态机边界、参数校验</td></tr><tr><td>真机单元测试</td><td>ESP32</td><td><code>pio test -e esp32dev --test-port COM5</code></td><td>驱动、RTOS 行为、硬件相关分支</td></tr><tr><td>端到端回归</td><td>主机 + 真机</td><td>Python 脚本发帧比对回包</td><td>启动流程、协议时序、真实外设</td></tr></tbody></table></div>
+<h4 id="宿主端纯逻辑测试">宿主端纯逻辑测试<a class="anchor" href="#宿主端纯逻辑测试">#</a></h4>
+<p>把协议解析、CRC、状态机放进 <code>lib/protocol/</code>，不引用 <code>Arduino.h</code>，这样同一份代码既能编进固件，也能在主机上跑。<code>platformio.ini</code> 增加一个 native 环境：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="ini"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">[env:esp32dev]</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">platform</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> = espressif32</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">board</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> = esp32dev</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">framework</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> = arduino</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">monitor_speed</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> = 115200</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">upload_port</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> = COM5</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">test_port</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> = COM5</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">[env:native]</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">platform</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> = native</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">test_framework</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> = unity</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">build_flags</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> = -</span><span style="color:#D73A49;--shiki-dark:#F97583">std</span><span style="color:#24292E;--shiki-dark:#E1E4E8">=gnu++17 -Wall -Wextra</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">ini</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="[env:esp32dev]
+platform = espressif32
+board = esp32dev
+framework = arduino
+monitor_speed = 115200
+upload_port = COM5
+test_port = COM5
+
+[env:native]
+platform = native
+test_framework = unity
+build_flags = -std=gnu++17 -Wall -Wextra" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>测试文件放在 <code>test/test_protocol/test_protocol.cpp</code>。下面用 Unity 写两个用例：一个验证 CRC 被破坏时解析失败，一个验证正常帧能取到命令字和载荷。</p>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="cpp"><pre><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> &#x3C;unity.h></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">#include</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "protocol.h"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> test_crc_detects_bit_flip</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    uint8_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> frame[] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">AA</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">55</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">02</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">01</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">10</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">20</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">00</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">00</span><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    uint16_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> crc </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> crc16_ccitt</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(frame </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">4</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    frame[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">6</span><span style="color:#24292E;--shiki-dark:#E1E4E8">] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> static_cast&#x3C;uint8_t></span><span style="color:#24292E;--shiki-dark:#E1E4E8">(crc </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#D73A49;--shiki-dark:#F97583"> 0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">FF</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    frame[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">7</span><span style="color:#24292E;--shiki-dark:#E1E4E8">] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> static_cast&#x3C;uint8_t></span><span style="color:#24292E;--shiki-dark:#E1E4E8">(crc </span><span style="color:#D73A49;--shiki-dark:#F97583">>></span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 8</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    frame[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">7</span><span style="color:#24292E;--shiki-dark:#E1E4E8">] </span><span style="color:#D73A49;--shiki-dark:#F97583">^=</span><span style="color:#D73A49;--shiki-dark:#F97583"> 0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">01</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span><span style="color:#6A737D;--shiki-dark:#6A737D">  // 破坏 CRC 高字节</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    frame_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> out{};</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    TEST_ASSERT_FALSE</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">protocol_parse</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(frame, </span><span style="color:#D73A49;--shiki-dark:#F97583">sizeof</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(frame), </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">out));</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> test_parse_returns_payload</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">void</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    uint8_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> frame[] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> {</span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">AA</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">55</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">02</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">01</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">10</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">20</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">00</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">00</span><span style="color:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    uint16_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> crc </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> crc16_ccitt</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(frame </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">4</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    frame[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">6</span><span style="color:#24292E;--shiki-dark:#E1E4E8">] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> static_cast&#x3C;uint8_t></span><span style="color:#24292E;--shiki-dark:#E1E4E8">(crc </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#D73A49;--shiki-dark:#F97583"> 0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">FF</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    frame[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">7</span><span style="color:#24292E;--shiki-dark:#E1E4E8">] </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> static_cast&#x3C;uint8_t></span><span style="color:#24292E;--shiki-dark:#E1E4E8">(crc </span><span style="color:#D73A49;--shiki-dark:#F97583">>></span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 8</span><span style="color:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    frame_t</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> out{};</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    TEST_ASSERT_TRUE</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#6F42C1;--shiki-dark:#B392F0">protocol_parse</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(frame, </span><span style="color:#D73A49;--shiki-dark:#F97583">sizeof</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(frame), </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#24292E;--shiki-dark:#E1E4E8">out));</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    TEST_ASSERT_EQUAL_UINT8</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">01</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, out.cmd);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    TEST_ASSERT_EQUAL_UINT8</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">20</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, out.payload[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]);</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">int</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    UNITY_BEGIN</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    RUN_TEST</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(test_crc_detects_bit_flip);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    RUN_TEST</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(test_parse_returns_payload);</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">    UNITY_END</span><span style="color:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">cpp</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="#include <unity.h>
+
+#include &#x22;protocol.h&#x22;
+
+void test_crc_detects_bit_flip(void) {
+    uint8_t frame[] = {0xAA, 0x55, 0x02, 0x01, 0x10, 0x20, 0x00, 0x00};
+    uint16_t crc = crc16_ccitt(frame + 2, 4);
+    frame[6] = static_cast<uint8_t>(crc &#x26; 0xFF);
+    frame[7] = static_cast<uint8_t>(crc >> 8);
+    frame[7] ^= 0x01;  // 破坏 CRC 高字节
+    frame_t out{};
+    TEST_ASSERT_FALSE(protocol_parse(frame, sizeof(frame), &#x26;out));
+}
+
+void test_parse_returns_payload(void) {
+    uint8_t frame[] = {0xAA, 0x55, 0x02, 0x01, 0x10, 0x20, 0x00, 0x00};
+    uint16_t crc = crc16_ccitt(frame + 2, 4);
+    frame[6] = static_cast<uint8_t>(crc &#x26; 0xFF);
+    frame[7] = static_cast<uint8_t>(crc >> 8);
+    frame_t out{};
+    TEST_ASSERT_TRUE(protocol_parse(frame, sizeof(frame), &#x26;out));
+    TEST_ASSERT_EQUAL_UINT8(0x01, out.cmd);
+    TEST_ASSERT_EQUAL_UINT8(0x20, out.payload[1]);
+}
+
+int main() {
+    UNITY_BEGIN();
+    RUN_TEST(test_crc_detects_bit_flip);
+    RUN_TEST(test_parse_returns_payload);
+    UNITY_END();
+    return 0;
+}" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">pio</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> test</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> native</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="pio test -e native" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>宿主测试跑得快，适合每次改完协议代码就让 Agent 执行。它不能验证 GPIO、I2C 时序和真实中断，这些要靠下一层。</p>
+<p>如果测试需要直接编译 <code>src/</code> 下的代码，要额外打开 <code>test_build_src</code>。更省事的做法还是把可移植逻辑拆到 <code>lib/</code>，避免主机端去编译带 Arduino 依赖的 <code>main.cpp</code>。</p>
+<h4 id="真机端自动回归">真机端自动回归<a class="anchor" href="#真机端自动回归">#</a></h4>
+<p><code>pio test -e esp32dev --test-port COM5</code> 会把测试固件烧进板子，在真实硬件上运行 Unity 用例并回传结果。适合验证驱动初始化和 RTOS 行为。缺点是每轮都要烧录，速度比 native 慢，而且要求板子在线、串口空闲。</p>
+<p>协议层的端到端回归可以用 Python 脚本：发送测试帧，读取回包，比对命令字、载荷和 CRC，失败时以非零退出码结束。这样 Agent 拿到的是明确的 PASS/FAIL，而不是一段需要人解读的串口文本。</p>
+<div class="astro-code astro-code-themes github-light github-dark collapsed" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><pre><code><span class="line"><span style="color:#6A737D;--shiki-dark:#6A737D"># tools/serial_regression.py</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> argparse</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> struct</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> sys</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">import</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> serial</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">HEADER</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> b</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span><span style="color:#005CC5;--shiki-dark:#79B8FF">\xaa\x55</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> crc16</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(data: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">bytes</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) -> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    crc </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#D73A49;--shiki-dark:#F97583"> 0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">FFFF</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> byte </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> data:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        crc </span><span style="color:#D73A49;--shiki-dark:#F97583">^=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> byte </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 8</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        for</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> _ </span><span style="color:#D73A49;--shiki-dark:#F97583">in</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> range</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">8</span><span style="color:#24292E;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> crc </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#D73A49;--shiki-dark:#F97583"> 0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">8000</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                crc </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> ((crc </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">^</span><span style="color:#D73A49;--shiki-dark:#F97583"> 0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1021</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#D73A49;--shiki-dark:#F97583"> 0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">FFFF</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            else</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">                crc </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (crc </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x26;</span><span style="color:#D73A49;--shiki-dark:#F97583"> 0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">FFFF</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> crc</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> build_frame</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(cmd: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, payload: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">bytes</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#D73A49;--shiki-dark:#F97583"> b</span><span style="color:#032F62;--shiki-dark:#9ECBFF">''</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) -> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">bytes</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    body </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> bytes</span><span style="color:#24292E;--shiki-dark:#E1E4E8">([</span><span style="color:#005CC5;--shiki-dark:#79B8FF">len</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(payload), cmd]) </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> payload</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> HEADER</span><span style="color:#D73A49;--shiki-dark:#F97583"> +</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> body </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> struct.pack(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'&#x3C;H'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, crc16(body))</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> read_frame</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(port: serial.Serial, timeout: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">float</span><span style="color:#D73A49;--shiki-dark:#F97583"> =</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2.0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) -> tuple[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">bytes</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    deadline </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time.monotonic() </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> timeout</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    buffer </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> bytearray</span><span style="color:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    while</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> time.monotonic() </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> deadline:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        buffer.extend(port.read(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">256</span><span style="color:#24292E;--shiki-dark:#E1E4E8">))</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        start </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> buffer.find(</span><span style="color:#005CC5;--shiki-dark:#79B8FF">HEADER</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> start </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="color:#D73A49;--shiki-dark:#F97583"> or</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> len</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(buffer) </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> start </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 4</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            continue</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        body_len </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#D73A49;--shiki-dark:#F97583"> +</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> buffer[start </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        end </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> start </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#D73A49;--shiki-dark:#F97583"> +</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> body_len </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        if</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> len</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(buffer) </span><span style="color:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> end:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            continue</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        body </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> bytes</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(buffer[start </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:start </span><span style="color:#D73A49;--shiki-dark:#F97583">+</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#D73A49;--shiki-dark:#F97583"> +</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> body_len])</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">        (received_crc,) </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> struct.unpack(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'&#x3C;H'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, buffer[end </span><span style="color:#D73A49;--shiki-dark:#F97583">-</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:end])</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> crc16(body) </span><span style="color:#D73A49;--shiki-dark:#F97583">!=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> received_crc:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">            raise</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> ValueError</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'回包 CRC 校验失败'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> body[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1</span><span style="color:#24292E;--shiki-dark:#E1E4E8">], body[</span><span style="color:#005CC5;--shiki-dark:#79B8FF">2</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:]</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    raise</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> TimeoutError</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'等待回包超时'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">def</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> main</span><span style="color:#24292E;--shiki-dark:#E1E4E8">() -> </span><span style="color:#005CC5;--shiki-dark:#79B8FF">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parser </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> argparse.ArgumentParser()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parser.add_argument(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'--port'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">default</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'COM5'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parser.add_argument(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'--baud'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">type</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">int</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">default</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">115200</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    parser.add_argument(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'--boot-wait'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">type</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">float</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">default</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">1.5</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    args </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> parser.parse_args()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    try</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        with</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> serial.Serial(args.port, args.baud, </span><span style="color:#E36209;--shiki-dark:#FFAB70">timeout</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">0.05</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">as</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> port:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            port.dtr </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> False</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            port.rts </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> False</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            time.sleep(args.boot_wait)</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            port.reset_input_buffer()</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            port.write(build_frame(</span><span style="color:#D73A49;--shiki-dark:#F97583">0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">01</span><span style="color:#24292E;--shiki-dark:#E1E4E8">))</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">            cmd, payload </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> read_frame(port)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    except</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> (serial.SerialException, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">TimeoutError</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#005CC5;--shiki-dark:#79B8FF">ValueError</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">as</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> exc:</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">        print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">f</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'FAIL: </span><span style="color:#005CC5;--shiki-dark:#79B8FF">{</span><span style="color:#24292E;--shiki-dark:#E1E4E8">exc</span><span style="color:#005CC5;--shiki-dark:#79B8FF">}</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">file</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8">sys.stderr)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    if</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> cmd </span><span style="color:#D73A49;--shiki-dark:#F97583">!=</span><span style="color:#D73A49;--shiki-dark:#F97583"> 0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">81</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">        print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">f</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'FAIL: 期望命令字 0x81，收到 0x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">{</span><span style="color:#24292E;--shiki-dark:#E1E4E8">cmd</span><span style="color:#D73A49;--shiki-dark:#F97583">:02x</span><span style="color:#005CC5;--shiki-dark:#79B8FF">}</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#E36209;--shiki-dark:#FFAB70">file</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8">sys.stderr)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">        return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    version </span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> payload.decode(</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'ascii'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">, </span><span style="color:#032F62;--shiki-dark:#9ECBFF">'replace'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">) </span><span style="color:#D73A49;--shiki-dark:#F97583">or</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '&#x3C;empty>'</span></span>
+<span class="line"><span style="color:#005CC5;--shiki-dark:#79B8FF">    print</span><span style="color:#24292E;--shiki-dark:#E1E4E8">(</span><span style="color:#D73A49;--shiki-dark:#F97583">f</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'PASS: version = </span><span style="color:#005CC5;--shiki-dark:#79B8FF">{</span><span style="color:#24292E;--shiki-dark:#E1E4E8">version</span><span style="color:#005CC5;--shiki-dark:#79B8FF">}</span><span style="color:#032F62;--shiki-dark:#9ECBFF">'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">    return</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> 0</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">if</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> __name__</span><span style="color:#D73A49;--shiki-dark:#F97583"> ==</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> '__main__'</span><span style="color:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">    sys.exit(main())</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">python</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="# tools/serial_regression.py
+import argparse
+import struct
+import sys
+import time
+
+import serial
+
+HEADER = b&#x27;\xaa\x55&#x27;
+
+
+def crc16(data: bytes) -> int:
+    crc = 0xFFFF
+    for byte in data:
+        crc ^= byte << 8
+        for _ in range(8):
+            if crc &#x26; 0x8000:
+                crc = ((crc << 1) ^ 0x1021) &#x26; 0xFFFF
+            else:
+                crc = (crc << 1) &#x26; 0xFFFF
+    return crc
+
+
+def build_frame(cmd: int, payload: bytes = b&#x27;&#x27;) -> bytes:
+    body = bytes([len(payload), cmd]) + payload
+    return HEADER + body + struct.pack(&#x27;<H&#x27;, crc16(body))
+
+
+def read_frame(port: serial.Serial, timeout: float = 2.0) -> tuple[int, bytes]:
+    deadline = time.monotonic() + timeout
+    buffer = bytearray()
+    while time.monotonic() < deadline:
+        buffer.extend(port.read(256))
+        start = buffer.find(HEADER)
+        if start < 0 or len(buffer) < start + 4:
+            continue
+        body_len = 2 + buffer[start + 2]
+        end = start + 2 + body_len + 2
+        if len(buffer) < end:
+            continue
+        body = bytes(buffer[start + 2:start + 2 + body_len])
+        (received_crc,) = struct.unpack(&#x27;<H&#x27;, buffer[end - 2:end])
+        if crc16(body) != received_crc:
+            raise ValueError(&#x27;回包 CRC 校验失败&#x27;)
+        return body[1], body[2:]
+    raise TimeoutError(&#x27;等待回包超时&#x27;)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&#x27;--port&#x27;, default=&#x27;COM5&#x27;)
+    parser.add_argument(&#x27;--baud&#x27;, type=int, default=115200)
+    parser.add_argument(&#x27;--boot-wait&#x27;, type=float, default=1.5)
+    args = parser.parse_args()
+
+    try:
+        with serial.Serial(args.port, args.baud, timeout=0.05) as port:
+            port.dtr = False
+            port.rts = False
+            time.sleep(args.boot_wait)
+            port.reset_input_buffer()
+            port.write(build_frame(0x01))
+            cmd, payload = read_frame(port)
+    except (serial.SerialException, TimeoutError, ValueError) as exc:
+        print(f&#x27;FAIL: {exc}&#x27;, file=sys.stderr)
+        return 1
+
+    if cmd != 0x81:
+        print(f&#x27;FAIL: 期望命令字 0x81，收到 0x{cmd:02x}&#x27;, file=sys.stderr)
+        return 1
+
+    version = payload.decode(&#x27;ascii&#x27;, &#x27;replace&#x27;) or &#x27;<empty>&#x27;
+    print(f&#x27;PASS: version = {version}&#x27;)
+    return 0
+
+
+if __name__ == &#x27;__main__&#x27;:
+    sys.exit(main())" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button><button class="collapse-toggle bg-card text-muted-foreground rounded-lg m-2" aria-label="Toggle collapse code block" onclick="this.parentElement.classList.toggle(&#x27;collapsed&#x27;)"><svg class="size-5"><use href="/icons/code.svg#mingcute-arrow-down-line"></use></svg><span class="desc"> code</span></button><div class="collapse-fade"></div></div>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><pre><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">python</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> tools/serial_regression.py</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> --port</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> COM5</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">bash</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="python tools/serial_regression.py --port COM5" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>帧格式和命令字要按实际协议替换。脚本的重点不在具体字段，而在于：一条命令能跑完、有明确退出码、失败时打印可读原因。</p>
+<p>编译通过不等于功能通过。构建只证明语法、链接和内存布局没问题；CRC 校验写反、状态机漏掉分支、回包命令字错误，都能顺利编译并烧录。让 Agent 在每次改动后同时跑 <code>pio test -e native</code> 和协议回归，才算完成验证。</p>
+<p>回归失败时，给 Agent 的指令要限定修改范围：</p>
+<div class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><pre><code><span class="line"><span>运行 python tools/serial_regression.py --port COM5。</span></span>
+<span class="line"><span>如果失败，先读取 FAIL 行和最近一次串口日志，判断是固件问题还是脚本问题。</span></span>
+<span class="line"><span>暂时不要修改测试断言，也不要扩大改动范围。</span></span></code></pre><span class="language ps-1 pe-3 text-sm bg-muted text-muted-foreground">text</span><button class="copy text-muted-foreground p-1 box-content border rounded-lg bg-card" aria-label="Copy code" data-code="运行 python tools/serial_regression.py --port COM5。
+如果失败，先读取 FAIL 行和最近一次串口日志，判断是固件问题还是脚本问题。
+暂时不要修改测试断言，也不要扩大改动范围。" onclick="
+          navigator.clipboard.writeText(this.dataset.code);
+          this.classList.add(&#x27;copied&#x27;);
+          setTimeout(() => this.classList.remove(&#x27;copied&#x27;), 2000)
+        "><div class="ready"><svg class="size-5"><use href="/icons/code.svg#mingcute-clipboard-line"></use></svg></div><div class="success hidden"><svg class="size-5"><use href="/icons/code.svg#mingcute-file-check-line"></use></svg></div></button></div>
+<p>这样能避免 Agent 为了让测试变绿而改测试，或者顺手重构无关代码。</p>
+<h2 id="五人工把关边界与常见坑点">五、人工把关边界与常见坑点<a class="anchor" href="#五人工把关边界与常见坑点">#</a></h2>
+<p><strong>物理连接和供电。</strong> 接线松、USB 线只有充电功能、电源电流不够、开发板没进下载模式，这些 Agent 都感知不到。烧录失败时，先让人检查线材、端口和 BOOT/RST 操作，再让 Agent 分析日志。可以让固件在启动时打印自检信息，把「供电是否稳定」「外设是否应答」变成日志里可读的行。</p>
+<p><strong>串口占用互斥。</strong> <code>pio device monitor</code> 没关，烧录就会报端口被占用或拒绝访问。Windows 上常见的是 <code>could not open port 'COM5': Access is denied</code>。同一时间只让一个程序持有串口：采集脚本要短、要退出，监视器用完就关。Agent 如果发现上传失败，先检查是否有残留的 monitor 或 Python 进程，而不是反复重试烧录。</p>
+<p><strong>破坏性操作要人工确认。</strong> 全片擦除、改分区表、改看门狗和时钟配置、修改 <code>sdkconfig.defaults</code>，这些操作的影响超出当前功能，出错后可能无法启动。把它们写进项目指令的禁止清单，终端权限里也不要自动批准 <code>erase</code>、<code>upload</code> 一类命令。改动前先提交一次 Git，留出可回退的版本。</p>
+<p><strong>提示词和任务粒度。</strong> 一次让 Agent「把项目修好」，它会同时改很多文件，出了问题很难定位。更稳的节奏是：</p>
+<ol>
+<li>只读定位：跑构建、读日志、列出可疑点，不改代码。</li>
+<li>小范围修改：限定到一两个文件，说明不许改测试。</li>
+<li>验证：跑指定的构建和测试命令，报告退出码。</li>
+<li>人工复核：看 diff，确认没有顺手改动配置和无关文件。</li>
+</ol>
+<p><strong>日志里的敏感信息。</strong> 串口日志可能包含 WiFi 名称、密码、设备 ID 和服务器地址。把整段日志贴进云端模型前，先过滤或截断。采集脚本可以只保留最后若干行，项目指令里也可以要求「日志中的凭据用占位符替换」。</p>
+<p><strong>不要把所有权限一次放开。</strong> 只读命令可以自动批准，烧录、擦除、修改配置保留确认。Agent 的执行速度比人快，一次误操作的代价也比人高。</p>
+<h2 id="小结">小结<a class="anchor" href="#小结">#</a></h2>
+<p>把 Copilot Agent 接入 ESP32 开发，核心不是提示词技巧，而是把工程整理成 Agent 能操作的样子：</p>
+<ul>
+<li>工具链能在集成终端里非交互执行，命令有明确退出码。</li>
+<li>项目约束写进 <code>.github/copilot-instructions.md</code>，引脚、串口、分区和禁止操作都写具体。</li>
+<li>编译输出、串口日志、测试结果都能落成文本，Agent 可以读取和比对。</li>
+<li>纯逻辑放 <code>lib/</code>，用 <code>pio test -e native</code> 快速回归；真机行为用 <code>pio test</code> 和串口脚本验证。</li>
+<li>物理连接、供电、破坏性操作和最终 diff 由人把关。</li>
+</ul>
+<p>按这个结构搭好之后，Agent 能承担「构建、读日志、定位、改小范围代码、跑回归」这一段重复工作，人只需要处理硬件和关键决策。相关的基础环境问题可以看 <a href="/blog/devtools/platformio-notes" class="wikilink" data-wikilink="true">PlatformIO 首次安装使用注意事项</a>，烧录和固件地址的细节可以看 <a href="/blog/embedded/esp32-flash-download-tool" class="wikilink" data-wikilink="true">乐鑫 Flash Download Tool 完全指南</a>。</p>
+<h2 id="参考资料">参考资料<a class="anchor" href="#参考资料">#</a></h2>
+<ul>
+<li><a href="https://code.visualstudio.com/docs/copilot/chat/chat-agent-mode" rel="nofollow noopener noreferrer" target="_blank">VS Code：在 Chat 中使用 Agent<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://code.visualstudio.com/docs/copilot/customization/custom-instructions" rel="nofollow noopener noreferrer" target="_blank">VS Code：自定义指令<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://code.visualstudio.com/docs/agents/run/approvals" rel="nofollow noopener noreferrer" target="_blank">VS Code：批准与权限<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://code.visualstudio.com/docs/copilot/chat/mcp-servers" rel="nofollow noopener noreferrer" target="_blank">VS Code：MCP 服务器<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://docs.platformio.org/en/latest/core/userguide/cmd_run.html" rel="nofollow noopener noreferrer" target="_blank">PlatformIO：pio run<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://docs.platformio.org/en/latest/core/userguide/cmd_test.html" rel="nofollow noopener noreferrer" target="_blank">PlatformIO：pio test<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://docs.platformio.org/en/latest/core/userguide/device/cmd_monitor.html" rel="nofollow noopener noreferrer" target="_blank">PlatformIO：设备监视器与过滤器<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://docs.platformio.org/en/latest/advanced/unit-testing/index.html" rel="nofollow noopener noreferrer" target="_blank">PlatformIO：单元测试<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/fatal-errors.html" rel="nofollow noopener noreferrer" target="_blank">Espressif：Fatal Errors 与 Backtrace<span style="user-select:none"> ↗</span></a></li>
+<li><a href="https://pyserial.readthedocs.io/en/latest/shortintro.html" rel="nofollow noopener noreferrer" target="_blank">pySerial：短介绍<span style="user-select:none"> ↗</span></a></li>
+</ul>    </div> <div class="article-after astro-bvzihdzo">  <details class="article-knowledge astro-n43itdb3"> <summary class="astro-n43itdb3"> <span class="astro-n43itdb3"> <strong class="astro-n43itdb3">知识关联</strong> <small class="astro-n43itdb3">4 条关联链接 · 含局部知识图谱</small> </span> <span class="knowledge-toggle astro-n43itdb3" aria-hidden="true">展开</span> </summary> <div class="article-knowledge-content astro-n43itdb3"> <div id="wikilinks-section" class="wikilinks-container flex flex-col gap-3 astro-n43itdb3"> <section class="outgoing-links-section rounded-xl border px-3 sm:px-4 py-2 sm:py-3 astro-n43itdb3 astro-mw4si2mf"><div class="links-header astro-mw4si2mf"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground astro-mw4si2mf"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" class="astro-mw4si2mf"></path><polyline points="15 3 21 3 21 9" class="astro-mw4si2mf"></polyline><line x1="10" y1="14" x2="21" y2="3" class="astro-mw4si2mf"></line></svg><h3 class="links-title astro-mw4si2mf">相关链接</h3><span class="links-count astro-mw4si2mf">(2)</span></div><ul class="links-list astro-mw4si2mf"><li class="links-item astro-mw4si2mf"><div class="links-row astro-mw4si2mf"><a href="/blog/devtools/platformio-notes" class="links-link group astro-mw4si2mf"><span class="links-link-title astro-mw4si2mf">PlatformIO 首次安装使用注意事项</span><span class="links-date astro-mw4si2mf">2024/10/20</span></a><button class="outgoing-locate-btn astro-mw4si2mf" data-target="devtools/platformio-notes" title="定位到引用处" aria-label="定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-mw4si2mf"><circle cx="12" cy="12" r="10" class="astro-mw4si2mf"></circle><circle cx="12" cy="12" r="3" class="astro-mw4si2mf"></circle></svg></button></div></li><li class="links-item astro-mw4si2mf"><div class="links-row astro-mw4si2mf"><a href="/blog/embedded/esp32-flash-download-tool" class="links-link group astro-mw4si2mf"><span class="links-link-title astro-mw4si2mf">Flash Download Tool 使用指南</span><span class="links-date astro-mw4si2mf">2025/03/15</span></a><button class="outgoing-locate-btn astro-mw4si2mf" data-target="embedded/esp32-flash-download-tool" title="定位到引用处" aria-label="定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-mw4si2mf"><circle cx="12" cy="12" r="10" class="astro-mw4si2mf"></circle><circle cx="12" cy="12" r="3" class="astro-mw4si2mf"></circle></svg></button></div></li></ul></section><script type="module">function l(){document.querySelectorAll(".outgoing-locate-btn").forEach(t=>{t.dataset.locateReady!=="true"&&(t.dataset.locateReady="true",t.addEventListener("click",a=>{a.preventDefault();const i=t.dataset.target;if(!i)return;const n=i.split("/").filter(Boolean).at(-1),r=document.querySelectorAll("#content a[href]");for(const e of r){const o=(e.getAttribute("href")||"").split("#",1)[0].replace(/^\/(?:blog|docs)\//,"").replace(/\/$/,""),s=o.split("/").filter(Boolean).at(-1);if(o===i||s===n){e.scrollIntoView({behavior:"smooth",block:"center"}),e.classList.remove("wikilink-highlight"),e.offsetWidth,e.classList.add("wikilink-highlight"),setTimeout(()=>e.classList.remove("wikilink-highlight"),2e3);break}}}))})}l();document.addEventListener("astro:page-load",l);</script> <section class="rounded-xl border px-3 sm:px-4 py-2 sm:py-3 astro-n43itdb3 astro-z3rps4ux"><div class="links-header astro-z3rps4ux"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground astro-z3rps4ux"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" class="astro-z3rps4ux"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" class="astro-z3rps4ux"></path></svg><h3 class="links-title astro-z3rps4ux">反向链接</h3><span class="links-count astro-z3rps4ux">(2)</span></div><ul class="links-list astro-z3rps4ux"><li class="links-item astro-z3rps4ux"><div class="links-row astro-z3rps4ux"><a href="/blog/ai-agent/prompt-engineering-guide" class="links-link group astro-z3rps4ux"><span class="links-link-title astro-z3rps4ux">提示词工程</span><span class="links-date astro-z3rps4ux">2025/04/22</span></a><a href="/blog/ai-agent/prompt-engineering-guide?locate=embedded%2Fvscode-copilot-agent-embedded-dev" class="locate-btn astro-z3rps4ux" title="跳转并定位到引用处" aria-label="跳转并定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-z3rps4ux"><circle cx="12" cy="12" r="10" class="astro-z3rps4ux"></circle><circle cx="12" cy="12" r="3" class="astro-z3rps4ux"></circle></svg></a></div></li><li class="links-item astro-z3rps4ux"><div class="links-row astro-z3rps4ux"><a href="/blog/ai-agent/ai-agent-beginner-guide" class="links-link group astro-z3rps4ux"><span class="links-link-title astro-z3rps4ux">AI Agent 概述与选型</span><span class="links-date astro-z3rps4ux">2025/04/20</span></a><a href="/blog/ai-agent/ai-agent-beginner-guide?locate=embedded%2Fvscode-copilot-agent-embedded-dev" class="locate-btn astro-z3rps4ux" title="跳转并定位到引用处" aria-label="跳转并定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-z3rps4ux"><circle cx="12" cy="12" r="10" class="astro-z3rps4ux"></circle><circle cx="12" cy="12" r="3" class="astro-z3rps4ux"></circle></svg></a></div></li></ul></section> </div> <section id="blog-graph-view" class="graph-view-container blog-graph-view astro-n43itdb3 astro-5lsr7mwr" data-graph-view data-current-slug="blog/embedded/vscode-copilot-agent-embedded-dev" aria-labelledby="blog-graph-view-title"> <header class="graph-view-header astro-5lsr7mwr"> <div class="astro-5lsr7mwr"> <span class="astro-5lsr7mwr">Knowledge map</span> <h2 id="blog-graph-view-title" class="astro-5lsr7mwr">知识图谱</h2> <p class="astro-5lsr7mwr">当前文章与分类、标签和引用关系。</p> </div> <div class="graph-view-actions astro-5lsr7mwr"> <span class="graph-view-stats astro-5lsr7mwr" data-graph-stats>准备中</span> </div> </header> <div class="graph-canvas astro-5lsr7mwr" data-graph-canvas> <p data-graph-status class="astro-5lsr7mwr">正在构建知识图谱...</p> </div> <footer class="graph-view-footer astro-5lsr7mwr"> <span class="astro-5lsr7mwr">拖动节点 · 滚动缩放 · 点击打开</span> <button type="button" data-graph-reset class="astro-5lsr7mwr">重置视图</button> </footer> </section> <script type="module" src="/_astro/GraphView.astro_astro_type_script_index_0_lang.DTRrxNLH.js"></script> </div> </details>  <div class="flex max-sm:flex-col sm:justify-between gap-2 astro-bvzihdzo"> <span class="min-w-0"> <a href="/blog/embedded/esp32-flash-download-tool" class="group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 no-underline transition-colors duration-300 hover:bg-muted max-sm:max-w-[80%] sm:flex"> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 rotate-180 stroke-muted-foreground transition-colors group-hover:stroke-primary"> <line x1="5" y1="12" x2="19" y2="12" class="translate-x-4 scale-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100"></line> <polyline points="12 5 19 12 12 19" class="translate-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1"></polyline> </svg> <p class="truncate font-medium transition-colors">Flash Download Tool 使用指南</p> </a> </span> <span class="min-w-0">  </span> </div> </div> </article> </main> <nav class="article-mobile-actions astro-scuu7fyy" aria-label="文章阅读工具"> <button type="button" data-mobile-toc class="astro-scuu7fyy">
+目录
+</button> <span data-mobile-reading-progress aria-live="off" class="astro-scuu7fyy">
+0%
+</span>  </nav><div class="bottom mt-6 items-start gap-x-10 md:flex article-bottom astro-scuu7fyy">  <div class="flex-1 text-muted-foreground md:min-w-[50ch] astro-scuu7fyy">  </div> <div class="min-w-48 basis-60 astro-scuu7fyy">  </div> </div>   </div> <footer class="mx-auto mb-5 mt-16 w-full astro-hd5q5qpd"> <div class="border-t pt-5 astro-hd5q5qpd"> <div class="flex items-center gap-y-3 max-sm:flex-col sm:justify-between sm:gap-y-0 astro-hd5q5qpd"> <div class="flex items-center gap-x-4 gap-y-2 text-muted-foreground max-sm:flex-col astro-hd5q5qpd">   <div class="astro-hd5q5qpd"> © 2026 Sukkk  </div> <span class="astro-hd5q5qpd"> <a href="https://github.com/withastro/astro" target="_blank" class="astro-hd5q5qpd">
+Astro
+</a>
+powered
+</span> </div>  <div class="flex items-center gap-x-4 astro-hd5q5qpd"> <a href="https://github.com/Sukkk-zcy" rel="me" class="sl-flex astro-hd5q5qpd"> <span class="sr-only astro-hd5q5qpd">GitHub</span> <svg aria-hidden="true" class="astro-hd5q5qpd astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M6.315 6.176c-.25-.638-.24-1.367-.129-2.034a6.8 6.8 0 0 1 2.12 1.07c.28.214.647.283.989.18A9.3 9.3 0 0 1 12 5c.961 0 1.874.14 2.703.391c.342.104.709.034.988-.18a6.8 6.8 0 0 1 2.119-1.07c.111.667.12 1.396-.128 2.033c-.15.384-.075.826.208 1.14C18.614 8.117 19 9.04 19 10c0 2.114-1.97 4.187-5.134 4.818c-.792.158-1.101 1.155-.495 1.726c.389.366.629.882.629 1.456v3a1 1 0 0 0 2 0v-3c0-.57-.12-1.112-.334-1.603C18.683 15.35 21 12.993 21 10c0-1.347-.484-2.585-1.287-3.622c.21-.82.191-1.646.111-2.28c-.071-.568-.17-1.312-.57-1.756c-.595-.659-1.58-.271-2.28-.032a9 9 0 0 0-2.125 1.045A11.4 11.4 0 0 0 12 3c-.994 0-1.953.125-2.851.356a9 9 0 0 0-2.125-1.045c-.7-.24-1.686-.628-2.281.031c-.408.452-.493 1.137-.566 1.719l-.005.038c-.08.635-.098 1.462.112 2.283C3.484 7.418 3 8.654 3 10c0 2.992 2.317 5.35 5.334 6.397A4 4 0 0 0 8 17.98l-.168.034c-.717.099-1.176.01-1.488-.122c-.76-.322-1.152-1.133-1.63-1.753c-.298-.385-.732-.866-1.398-1.088a1 1 0 0 0-.632 1.898c.558.186.944 1.142 1.298 1.566c.373.448.869.916 1.58 1.218c.682.29 1.483.393 2.438.276V21a1 1 0 0 0 2 0v-3c0-.574.24-1.09.629-1.456c.607-.572.297-1.568-.495-1.726C6.969 14.187 5 12.114 5 10c0-.958.385-1.881 1.108-2.684c.283-.314.357-.756.207-1.14"/></g></svg> </a><a href="/rss.xml" rel="me" class="sl-flex astro-hd5q5qpd"> <span class="sr-only astro-hd5q5qpd">RSS</span> <svg aria-hidden="true" class="astro-hd5q5qpd astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5.5 17a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3m0-14C14.06 3 21 9.94 21 18.5q0 .268-.009.534a1 1 0 0 1-1.999-.068Q19 18.734 19 18.5C19 11.044 12.956 5 5.5 5q-.234 0-.466.008a1 1 0 0 1-.068-1.999Q5.231 3 5.5 3m0 7a8.5 8.5 0 0 1 8.482 9.066a1 1 0 0 1-1.996-.132a6.5 6.5 0 0 0-6.92-6.92a1 1 0 1 1-.132-1.995q.28-.02.566-.019"/></g></svg> </a> </div> </div> </div> </footer> </div> <dialog class="tagcloud-overlay astro-n6dgkco7" data-tagcloud-overlay data-astro-transition-persist="tagcloud-overlay"> <div class="tagcloud-modal astro-n6dgkco7"> <header class="tagcloud-header astro-n6dgkco7"> <div class="tagcloud-title astro-n6dgkco7"> <svg aria-hidden="true" class="tagcloud-icon astro-n6dgkco7 astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> <strong class="astro-n6dgkco7">标签云 / Tag Cloud</strong> </div> <button type="button" aria-label="关闭" data-tagcloud-close class="astro-n6dgkco7">×</button> </header> <div class="tagcloud-content astro-n6dgkco7"> <div class="tag-cloud-wrapper astro-n6dgkco7"> <a href="/tags/AI%20Agent" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.8rem; --tag-opacity: 1;"> <span class="tag-hash astro-n6dgkco7">#</span>AI Agent <span class="tag-count astro-n6dgkco7">7</span> </a><a href="/tags/ESP32" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.7258200997725515rem; --tag-opacity: 0.9703280399090206;"> <span class="tag-hash astro-n6dgkco7">#</span>ESP32 <span class="tag-count astro-n6dgkco7">6</span> </a><a href="/tags/LLM" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.5559289460184544rem; --tag-opacity: 0.9023715784073818;"> <span class="tag-hash astro-n6dgkco7">#</span>LLM <span class="tag-count astro-n6dgkco7">4</span> </a><a href="/tags/%E5%85%A5%E9%97%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4546536707079771rem; --tag-opacity: 0.8618614682831909;"> <span class="tag-hash astro-n6dgkco7">#</span>入门 <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/MCP" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4546536707079771rem; --tag-opacity: 0.8618614682831909;"> <span class="tag-hash astro-n6dgkco7">#</span>MCP <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/WSL2" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4546536707079771rem; --tag-opacity: 0.8618614682831909;"> <span class="tag-hash astro-n6dgkco7">#</span>WSL2 <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/%E5%9B%BA%E4%BB%B6%E7%83%A7%E5%BD%95" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>固件烧录 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>机器学习 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>网络安全 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Agent%20Skills" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>Agent Skills <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Blinker" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>Blinker <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Mininet" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>Mininet <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/OpenFlow" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>OpenFlow <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>大模型 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>工具调用 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%B7%A5%E4%BD%9C%E6%B5%81" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>工作流 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AA%97%E5%8F%A3" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>上下文窗口 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>上下文工程 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E6%8F%90%E7%A4%BA%E8%AF%8D" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>提示词 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%9B%BE%E5%BA%8A" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>图床 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>效率工具 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%8D%8F%E8%AE%AE" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>协议 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E7%BB%88%E7%AB%AF" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>终端 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/GitHub%20Copilot" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>GitHub Copilot <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/Harness" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>Harness <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/P4Runtime" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>P4Runtime <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/PlatformIO" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>PlatformIO <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/Prompt%20Engineering" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>Prompt Engineering <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/RAG" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>RAG <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/Skills" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>Skills <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/VS%20Code" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>VS Code <span class="tag-count astro-n6dgkco7">1</span> </a> </div> </div> </div> </dialog> <script type="module">function o(){const e=document.querySelector("[data-tagcloud-overlay]");if(!e)return;const c=document.querySelectorAll("[data-tagcloud-trigger]"),d=e.querySelector("[data-tagcloud-close]");c.forEach(t=>{t.addEventListener("click",()=>{e.showModal(),document.documentElement.classList.add("tagcloud-open")})}),d?.addEventListener("click",()=>{e.close()}),e.addEventListener("click",t=>{t.target===e&&e.close()}),e.addEventListener("close",()=>{document.documentElement.classList.remove("tagcloud-open")})}o();document.addEventListener("astro:page-load",o);</script> <div class="z-10 md:z-50 group fixed bottom-8 end-4 transition-all flex flex-col gap-y-4 sm:end-8 astro-7ciavms3" id="action-buttons"> <button type="button" aria-label="跳转到知识图谱" title="知识图谱" class="size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 hover:text-primary sm:size-12 astro-scuu7fyy" data-graph-jump="#blog-graph-view"> <svg viewBox="0 0 24 24" class="size-5 astro-scuu7fyy" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <circle cx="6" cy="6" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="18" cy="7" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="8" cy="18" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="18" cy="17" r="2.25" class="astro-scuu7fyy"></circle> <path d="m8 6.3 7.8.5M7.2 8l-.4 7.8m3.2 1.8 5.8-.5m1-7.9.4 5.5M8 8l8 7.2" class="astro-scuu7fyy"></path> </svg> </button> <scroll-button class="astro-7ciavms3"> <button aria-label="Back to Top" class="relative size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 sm:size-12 opacity-0 astro-7ciavms3" id="to-top-btn"> <div class="top-text absolute bottom-0 end-0 start-0 top-0 flex items-center justify-center group-[.ended]:opacity-0 astro-7ciavms3"> <span class="text astro-7ciavms3">10</span> <span class="text-xs astro-7ciavms3">%</span> </div> <svg aria-hidden="true" class="top-icon group-[.ended]:opacity-100 astro-7ciavms3 astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="M24 0v24H0V0zM12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M11.293 8.293a1 1 0 0 1 1.414 0l5.657 5.657a1 1 0 0 1-1.414 1.414L12 10.414l-4.95 4.95a1 1 0 0 1-1.414-1.414z"/></g></svg> </button> </scroll-button> </div> <script>(function(){const headerName = "content-header";
+const contentName = "content";
+const needPercent = true;
+
+  class ScrollBtn extends HTMLElement {
+    actionBtns
+    scrollBtn
+    scrollPercentEl
+    targetHeader
+    articleEl
+    scrollHeight = 0
+    articleTop = 0
+    clientHeight = 0
+    ticking = false
+    needPercent = true
+
+    calculateScrollPercent() {
+      const scrollTop = Math.max(0, window.scrollY || document.documentElement.scrollTop)
+      // Before article
+      if (scrollTop < this.articleTop) return 0
+      const maxScrollable = this.scrollHeight - this.clientHeight
+      // After article
+      if (maxScrollable <= 0) return 100
+      const progress = Math.min(scrollTop - this.articleTop, maxScrollable)
+      return Math.round((progress / maxScrollable) * 100)
+    }
+
+    updateScrollPercent() {
+      const percent = this.calculateScrollPercent()
+      this.scrollPercentEl.textContent = percent.toString()
+      this.actionBtns.classList.toggle('ended', percent >= 100)
+      this.ticking = false
+    }
+
+    connectedCallback() {
+      this.needPercent = needPercent
+      this.actionBtns = document.getElementById('action-buttons')
+      this.scrollBtn = this.querySelector('button#to-top-btn')
+      this.scrollPercentEl = this.scrollBtn.querySelector('.top-text .text')
+      this.targetHeader = document.getElementById(headerName)
+      this.articleEl = document.getElementById(contentName)
+
+      if (!this.articleEl) {
+        console.error(`Element with ID ${contentName} not found.`)
+        needPercent = false
+      }
+      // Scroll to top action
+      this.scrollBtn.addEventListener('click', this)
+      // Observe header visibility
+      if (this.targetHeader) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            this.actionBtns.classList.toggle('show', !entry.isIntersecting)
+          })
+        })
+        observer.observe(this.targetHeader)
+      } else {
+        console.error(`Element with ID ${headerName} not found.`)
+      }
+      // Scroll percent update
+      if (this.needPercent) {
+        this.scrollHeight = this.articleEl.scrollHeight
+        this.articleTop = this.articleEl.offsetTop
+        this.clientHeight = document.documentElement.clientHeight
+
+        document.addEventListener('scroll', () => {
+          if (!this.ticking) {
+            requestAnimationFrame(() => this.updateScrollPercent())
+            this.ticking = true
+          }
+        })
+      } else {
+        this.actionBtns.classList.add('ended')
+      }
+    }
+
+    handleEvent(event) {
+      if (event.type === 'click') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    }
+  }
+  customElements.define('scroll-button', ScrollBtn)
+})();</script>  <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.BJ-zmHLF.js"></script> </body> </html> <script type="module">function c(){const t=document.getElementById("sidebar"),e=document.getElementById("sidebar-btn"),a=document.getElementById("sidebar-shade");if(!t||!e||!a||e.dataset.sidebarReady==="true")return;e.dataset.sidebarReady="true";function r(){t?.classList.toggle("show"),a?.classList.toggle("show")}e.addEventListener("click",r),a.addEventListener("click",r)}function i(){const t=document.getElementById("reading-progress-bar"),e=document.getElementById("content"),a=document.querySelectorAll("[data-mobile-reading-progress]");if(!e||!t&&a.length===0||e.dataset.progressReady==="true")return;e.dataset.progressReady="true";let r=!1;const o=()=>{const g=Math.max(0,window.scrollY||document.documentElement.scrollTop),n=Math.max(0,e.offsetTop+e.scrollHeight-window.innerHeight),d=n===0?0:Math.min(1,Math.max(0,g/n));t&&(t.style.transform=`scaleX(${d})`),document.querySelectorAll("[data-mobile-reading-progress]").forEach(h=>{h.textContent=`${Math.round(d*100)}%`}),r=!1},s=()=>{r||(r=!0,requestAnimationFrame(o))};document.addEventListener("scroll",s,{passive:!0}),window.addEventListener("resize",s),o()}function l(){document.querySelectorAll("[data-comment-jump]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{document.querySelector(t.dataset.commentJump||"")?.scrollIntoView({behavior:"smooth",block:"start"})}))})}function u(){document.querySelectorAll("[data-mobile-toc]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{const e=document.getElementById("article-toc");if(e instanceof HTMLDetailsElement){e.open=!0,e.scrollIntoView({behavior:"smooth",block:"center"});return}document.getElementById("sidebar-btn")?.click()}))})}function p(t){t.closest("details:not([open])")?.setAttribute("open","")}function m(){document.querySelectorAll("[data-graph-jump]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{const e=document.querySelector(t.dataset.graphJump||"");e&&(p(e),e.scrollIntoView({behavior:"smooth",block:"center"}),e.classList.remove("graph-view-locate-highlight"),e.offsetWidth,e.classList.add("graph-view-locate-highlight"),setTimeout(()=>e.classList.remove("graph-view-locate-highlight"),2200))}))})}c();i();l();u();m();document.addEventListener("astro:page-load",()=>{c(),i(),l(),u(),m()});</script>  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/pure/medium-zoom.min.umd.js"></script> <script>(function(){const selector = ".prose .zoomable";
+const background = "hsl(var(--background) / 0.8)";
+
+  mediumZoom(selector, { background })
+})();</script>  <script type="module" src="/_astro/BlogPost.astro_astro_type_script_index_0_lang.DsRp_Lv-.js"></script> <script type="module">function f(i,n="anchor-highlight"){i.scrollIntoView({behavior:"smooth",block:"center"}),i.classList.remove(n),i.offsetWidth,i.classList.add(n),setTimeout(()=>i.classList.remove(n),2400)}function u(){document.querySelectorAll("a[data-footnote-ref], a[data-footnote-backref]").forEach(e=>{e.addEventListener("click",l=>{const t=e.getAttribute("href");if(!t?.startsWith("#"))return;const s=document.getElementById(t.slice(1));s&&(l.preventDefault(),f(s))})});const i=document.querySelectorAll("a.wikilink"),n=new Map;let a=1;i.forEach(e=>{const t=(e.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/);t&&!n.has(t[1])&&n.set(t[1],a++)}),i.forEach(e=>{if(e.nextElementSibling?.classList.contains("wikilink-locate-btn"))return;const t=(e.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/),s=t?n.get(t[1]):null;if(!s)return;const r=document.createElement("button");r.className="wikilink-locate-btn",r.title="定位到相关链接",r.innerHTML=`<span class="btn-number">${s}</span><span class="btn-arrow">↓</span>`,r.addEventListener("click",d=>{d.preventDefault(),d.stopPropagation();const h=document.getElementById("wikilinks-section");h&&(h.scrollIntoView({behavior:"smooth",block:"center"}),setTimeout(()=>{const c=h.querySelector(`.links-row[data-index="${s}"]`);c&&(c.classList.remove("links-row-highlight"),c.offsetWidth,c.classList.add("links-row-highlight"),setTimeout(()=>c.classList.remove("links-row-highlight"),2e3))},500))}),e.parentNode?.insertBefore(r,e.nextSibling)}),document.querySelector(".outgoing-links-section")?.querySelectorAll(".links-row").forEach(e=>{if(e.querySelector(".links-index"))return;const t=(e.querySelector("a.links-link")?.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/),s=t?n.get(t[1]):null;if(s){e.setAttribute("data-index",String(s));const r=document.createElement("span");r.className="links-index",r.textContent=String(s),e.insertBefore(r,e.firstChild)}});const o=new URLSearchParams(window.location.search).get("locate");o&&setTimeout(()=>{const e=o.split("/").filter(Boolean).at(-1),l=Array.from(document.querySelectorAll("a.wikilink")).find(t=>(t.getAttribute("href")||"").split("/").filter(Boolean).at(-1)===e);l&&(f(l,"wikilink-highlight"),window.history.replaceState({},"",window.location.pathname+window.location.hash))},500)}function g(i){i.closest("details:not([open])")?.setAttribute("open","")}function m(){document.documentElement.dataset.relatedNavigationReady!=="true"&&(document.documentElement.dataset.relatedNavigationReady="true",document.addEventListener("click",i=>{const n=i.target?.closest("[data-related-jump]");if(!n)return;const a=n.getAttribute("href"),o=a?.startsWith("#")?document.querySelector(a):null;o&&(i.preventDefault(),g(o),o.scrollIntoView({behavior:"smooth",block:"center"}),a==="#wikilinks-section"?o.querySelectorAll(".links-header").forEach(e=>{e.classList.remove("links-header-highlight"),e.offsetWidth,e.classList.add("links-header-highlight"),setTimeout(()=>e.classList.remove("links-header-highlight"),2e3)}):a==="#blog-graph-view"&&(o.classList.remove("graph-view-locate-highlight"),o.offsetWidth,o.classList.add("graph-view-locate-highlight"),setTimeout(()=>o.classList.remove("graph-view-locate-highlight"),2200)))}))}m();u();document.addEventListener("astro:page-load",u);</script> 

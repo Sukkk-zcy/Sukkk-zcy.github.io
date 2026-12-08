@@ -1,0 +1,581 @@
+<!DOCTYPE html><html lang="zh-CN" class="overflow-y-scroll astro-37fxchfa" data-astro-transition-scope="astro-mo47iqwu-1"> <head><script>
+      ;(function () {
+        var mode = ''
+        try {
+          mode = localStorage.getItem('display-mode') || ''
+        } catch (e) {}
+        if (mode !== 'night' && mode !== 'day' && mode !== 'sunny') {
+          var legacy = ''
+          try {
+            legacy = localStorage.getItem('theme') || ''
+          } catch (e) {}
+          if (legacy === 'dark') mode = 'night'
+          else if (legacy === 'light') mode = 'day'
+          else mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
+        }
+        var root = document.documentElement
+        root.classList.toggle('dark', mode === 'night')
+        root.classList.toggle('sunny', mode === 'sunny')
+        root.dataset.mode = mode
+        root.setAttribute('data-theme', mode === 'night' ? 'dark' : 'light')
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) {
+          meta.setAttribute(
+            'content',
+            mode === 'night' ? '#0a0a0a' : mode === 'sunny' ? '#f8f4ec' : '#f5f0eb'
+          )
+        }
+      })()
+    </script><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no, viewport-fit=cover" name="viewport"><meta content="IE=edge" http-equiv="X-UA-Compatible"><title>AI Agent 概述与选型</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="dns-prefetch" href="https://dummyjson.com"><link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon/favicon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/favicon/favicon-180.png"><link rel="canonical" href="https://sukkk-zcy.github.io/blog/ai-agent/ai-agent-beginner-guide"><meta content="AI Agent 概述与选型" name="title"><meta content="写给初次接触 Agent 的读者：先分清聊天机器人和 Agent 的区别，再看懂 LLM、工具、MCP、上下文这些词，最后按任务、隐私和成本挑一个适合自己的组合。" name="description"><meta content="Sukkk" name="author"><meta name="color-scheme" content="light dark"><meta content="article" property="og:type"><meta content="AI Agent 概述与选型" property="og:title"><meta content="写给初次接触 Agent 的读者：先分清聊天机器人和 Agent 的区别，再看懂 LLM、工具、MCP、上下文这些词，最后按任务、隐私和成本挑一个适合自己的组合。" property="og:description"><meta content="https://sukkk-zcy.github.io/blog/ai-agent/ai-agent-beginner-guide" property="og:url"><meta content="Sukkk" property="og:site_name"><meta content="zh_CN" property="og:locale"><meta content="https://sukkk-zcy.github.io/og-cover.png" property="og:image"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="image/png" property="og:image:type"><meta content="Sukkk - 记录技术笔记和成长历程" property="og:image:alt"><meta content="Sukkk" property="article:author"><meta content="2025-04-20T00:00:00.000Z" property="article:published_time"><meta content="summary_large_image" property="twitter:card"><meta content="https://sukkk-zcy.github.io/blog/ai-agent/ai-agent-beginner-guide" property="twitter:url"><meta content="AI Agent 概述与选型" property="twitter:title"><meta content="写给初次接触 Agent 的读者：先分清聊天机器人和 Agent 的区别，再看懂 LLM、工具、MCP、上下文这些词，最后按任务、隐私和成本挑一个适合自己的组合。" property="twitter:description"><meta content="https://sukkk-zcy.github.io/og-cover.png" property="twitter:image"><link href="/sitemap-index.xml" rel="sitemap"><link rel="alternate" type="application/rss+xml" title="Sukkk" href="https://sukkk-zcy.github.io/rss.xml"><meta content="Astro v6.4.8" name="generator"><script type="module">console.log("%c Sukkk Blog %c https://github.com/Sukkk-zcy","color:#fff;background:linear-gradient(90deg,#448bff,#44e9ff);padding:5px 0;","color:#000;background:linear-gradient(90deg,#44e9ff,#ffffff);padding:5px 10px 5px 0px;");</script><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.B9LQvgpz.js"></script><link rel="stylesheet" href="/_astro/BaseLayout.GLTwMcog.css"><style>.tippy-box[data-animation=fade][data-state=hidden]{opacity:0}[data-tippy-root]{max-width:calc(100vw - 10px)}.tippy-box{position:relative;background-color:#333;color:#fff;border-radius:4px;font-size:14px;line-height:1.4;white-space:normal;outline:0;transition-property:transform,visibility,opacity}.tippy-box[data-placement^=top]>.tippy-arrow{bottom:0}.tippy-box[data-placement^=top]>.tippy-arrow:before{bottom:-7px;left:0;border-width:8px 8px 0;border-top-color:initial;transform-origin:center top}.tippy-box[data-placement^=bottom]>.tippy-arrow{top:0}.tippy-box[data-placement^=bottom]>.tippy-arrow:before{top:-7px;left:0;border-width:0 8px 8px;border-bottom-color:initial;transform-origin:center bottom}.tippy-box[data-placement^=left]>.tippy-arrow{right:0}.tippy-box[data-placement^=left]>.tippy-arrow:before{border-width:8px 0 8px 8px;border-left-color:initial;right:-7px;transform-origin:center left}.tippy-box[data-placement^=right]>.tippy-arrow{left:0}.tippy-box[data-placement^=right]>.tippy-arrow:before{left:-7px;border-width:8px 8px 8px 0;border-right-color:initial;transform-origin:center right}.tippy-box[data-inertia][data-state=visible]{transition-timing-function:cubic-bezier(.54,1.5,.38,1.11)}.tippy-arrow{width:16px;height:16px;color:#333}.tippy-arrow:before{content:"";position:absolute;border-color:transparent;border-style:solid}.tippy-content{position:relative;padding:5px 9px;z-index:1}
+</style><link rel="stylesheet" href="/_astro/_..DXQBXgqy.css"><link rel="stylesheet" href="/_astro/PFSearch.DoZA-3oD.css"><style>:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}
+.expand-content:where(.astro-znbwadyx){grid-template-rows:0fr}.expanded:where(.astro-znbwadyx) .expand-content:where(.astro-znbwadyx){grid-template-rows:1fr}svg:where(.astro-udet5etc){color:var(--sl-icon-color);font-size:var(--sl-icon-size, 1em);width:1.5em;height:1.5em}.aside:where(.astro-x75cnk7d)>.aside-container:where(.astro-x75cnk7d){--un-bg-opacity: .07;&.aside-tip{--primary: 234 60% 60%}&.aside-caution{--primary: 41 90% 50%}&.aside-danger{--primary: 339 90% 60%}.aside-content{>:where(.astro-x75cnk7d):first-child{margin-top:0}>:where(.astro-x75cnk7d):last-child{margin-bottom:0}}}.sl-steps{--bullet-size: 1.75rem ;--bullet-margin: .375rem;list-style:none!important;counter-reset:steps-counter var(--sl-steps-start, 0);padding-inline-start:0!important}.sl-steps>li{counter-increment:steps-counter;position:relative;padding-inline-start:calc(var(--bullet-size) + 1rem);padding-bottom:1px;min-height:calc(var(--bullet-size) + var(--bullet-margin))}.sl-steps>li+li{margin-top:0}.sl-steps>li:before{content:counter(steps-counter);position:absolute;top:0;inset-inline-start:0;width:var(--bullet-size);height:var(--bullet-size);line-height:var(--bullet-size);font-size:.8125rem;font-weight:600;text-align:center;color:hsl(var(--foreground) / var(--un-text-opacity, 1));background-color:hsl(var(--card) / var(--un-bg-opacity, 1));border-radius:99rem;box-shadow:inset 0 0 0 1px hsl(var(--border) / var(--un-border-opacity, 1))}.sl-steps>li:after{--guide-width: 1px;content:"";position:absolute;top:calc(var(--bullet-size) + var(--bullet-margin));bottom:var(--bullet-margin);inset-inline-start:calc((var(--bullet-size) - var(--guide-width)) / 2);width:var(--guide-width);background-color:hsl(var(--border) / var(--un-border-opacity, 1))}.sl-steps>li>:first-child{--lh: 1.75em ;--shift-y: calc(.5 * (var(--bullet-size) - var(--lh)));margin-top:0;transform:translateY(var(--shift-y));margin-bottom:var(--shift-y);color:hsl(var(--foreground) / var(--un-text-opacity, 1))}.sl-steps>li>:first-child:where(h1,h2,h3,h4,h5,h6){--lh: 1.2em }
+</style><script type="module" src="/_astro/page.BwBBvms9.js"></script><style>[data-astro-transition-scope="astro-mo47iqwu-1"] { view-transition-name: astro-mo47iqwu-1; }@layer astro { ::view-transition-old(astro-mo47iqwu-1) { animation: none; opacity: 0; mix-blend-mode: normal; }::view-transition-new(astro-mo47iqwu-1) { animation: none; mix-blend-mode: normal; }::view-transition-group(astro-mo47iqwu-1) { animation: none } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-mo47iqwu-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-mo47iqwu-1"] { animation: none; mix-blend-mode: normal; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-mo47iqwu-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-mo47iqwu-1"] { animation: none; mix-blend-mode: normal; }</style></head> <body class="bg-background text-foreground astro-37fxchfa" class="astro-scuu7fyy">  <div class="site-atmosphere astro-37fxchfa" aria-hidden="true"> <div class="site-atmosphere__glow astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--1 astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--2 astro-37fxchfa"></div> <div class="site-atmosphere__shaft site-atmosphere__shaft--3 astro-37fxchfa"></div> </div> <div class="site-atmosphere__noise astro-37fxchfa" aria-hidden="true"></div> <div id="main-container" class="relative z-[1] mx-auto w-full max-w-[52rem] min-h-[100dvh] flex flex-col justify-between astro-37fxchfa"> <header-component class="site-header astro-eag27k4z" data-astro-transition-persist="site-header"> <div class="site-header__scrim astro-eag27k4z" aria-hidden="true"></div> <div class="site-header__bar astro-eag27k4z"> <a class="site-brand astro-eag27k4z" href="/" aria-label="Sukkk 首页" data-astro-prefetch> Sukkk<span class="site-brand__dot astro-eag27k4z" aria-hidden="true">.</span> </a> <nav class="site-nav astro-eag27k4z" aria-label="主导航"> <a href="/blog" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 博客 </a><a href="/categories" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 分类 </a><a href="/archives" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 归档 </a><a href="/links" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 友链 </a><a href="/about" class="site-nav__link astro-eag27k4z" aria-label="Nav menu item" data-astro-prefetch="load"> 关于 </a> </nav> <div class="site-tools astro-eag27k4z"> <a class="site-tool astro-eag27k4z" href="/search" aria-label="搜索" title="搜索" data-astro-prefetch> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5 10a5 5 0 1 1 10 0a5 5 0 0 1-10 0m5-7a7 7 0 1 0 4.192 12.606l5.1 5.101a1 1 0 0 0 1.415-1.414l-5.1-5.1A7 7 0 0 0 10 3"/></g></svg> </a> <button aria-label="标签云" title="标签云" data-tagcloud-trigger class="site-tool astro-eag27k4z"> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> </button> </div> <div class="site-modes astro-eag27k4z" role="group" aria-label="显示模式"> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="night" title="夜间 N"></button> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="day" title="日间 D"></button> <button type="button" class="mode-dot astro-eag27k4z" data-mode-dot="sunny" title="晴日 S"></button> </div> <button id="toggleMenu" class="site-menu-toggle astro-eag27k4z" aria-label="菜单" aria-expanded="false"> <svg aria-hidden="true" class="size-4 astro-eag27k4z astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M20 18a1 1 0 0 1 .117 1.993L20 20H4a1 1 0 0 1-.117-1.993L4 18zm0-7a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2zm0-7a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2z"/></g></svg> </button> </div> <div id="headerExpandContent" class="site-drawer astro-eag27k4z"> <nav class="site-drawer__nav astro-eag27k4z" aria-label="主导航（移动端）"> <a href="/blog" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 博客 </a><a href="/categories" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 分类 </a><a href="/archives" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 归档 </a><a href="/links" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 友链 </a><a href="/about" class="site-drawer__link astro-eag27k4z" data-astro-prefetch="load"> 关于 </a> </nav> </div> </header-component> <div class="shortcuts-hint astro-eag27k4z" aria-hidden="true"> <kbd class="astro-eag27k4z">D</kbd> day <kbd class="astro-eag27k4z">N</kbd> night <kbd class="astro-eag27k4z">S</kbd> sunny
+</div> <script type="module" src="/_astro/CustomHeader.astro_astro_type_script_index_0_lang.BP1nxJJh.js"></script> <div id="page-content" class="flex-1 w-full astro-37fxchfa" data-page-content> <div class="article-progress astro-scuu7fyy" aria-hidden="true"></div><main class="mt-6 items-start article-reading-layout astro-scuu7fyy">  <article class="min-w-0 grow article-reading-column post-shell article-shell astro-scuu7fyy">  <div id="content-header" class="animate astro-scuu7fyy">  <nav class="category-breadcrumbs astro-764t2oga" aria-label="Article category"><a href="/categories" data-astro-prefetch class="astro-764t2oga">
+分类
+</a><span aria-hidden="true" class="astro-764t2oga">/</span><a href="/categories/ai-agent" data-astro-prefetch class="astro-764t2oga">AI Agent</a></nav> <div class="post-head astro-dzhm7s2a"> <div class="post-meta astro-dzhm7s2a"> <time datetime="2025-04-20T00:00:00.000Z" class="astro-dzhm7s2a">2025.04.20</time>  <span class="astro-dzhm7s2a">32 min</span> <span class="astro-dzhm7s2a">中文</span> <span class="post-tags astro-dzhm7s2a"> <a aria-label="View more blogs with the tag AI Agent" href="/tags/AI Agent" class="astro-dzhm7s2a">
+#AI Agent </a><a aria-label="View more blogs with the tag LLM" href="/tags/LLM" class="astro-dzhm7s2a">
+#LLM </a><a aria-label="View more blogs with the tag 大模型" href="/tags/大模型" class="astro-dzhm7s2a">
+#大模型 </a><a aria-label="View more blogs with the tag MCP" href="/tags/MCP" class="astro-dzhm7s2a">
+#MCP </a><a aria-label="View more blogs with the tag 效率工具" href="/tags/效率工具" class="astro-dzhm7s2a">
+#效率工具 </a> </span>  </div> <h1 class="post-title astro-dzhm7s2a">AI Agent 概述与选型</h1> <p class="post-description astro-dzhm7s2a">写给初次接触 Agent 的读者：先分清聊天机器人和 Agent 的区别，再看懂 LLM、工具、MCP、上下文这些词，最后按任务、隐私和成本挑一个适合自己的组合。</p>  </div> <section class="article-overview astro-bkofsxsv" data-article-overview aria-label="系列位置"><span class="mono-label astro-bkofsxsv">Series</span><p class="article-overview__line astro-bkofsxsv">AI Agent 入门与实践<span class="article-overview__index astro-bkofsxsv">01 / 05</span></p></section> <details class="article-toc astro-bvzihdzo" id="article-toc"> <summary class="astro-bvzihdzo"> <span class="article-toc__label astro-bvzihdzo">目录</span> <span class="article-toc__count astro-bvzihdzo">25 节</span> </summary> <ol class="article-toc__list astro-bvzihdzo"> <li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#一agent-和网页版大模型差在哪" class="astro-bvzihdzo">一、Agent 和网页版大模型差在哪</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#一个日常对照整理-30-份杂乱资料" class="astro-bvzihdzo">一个日常对照：整理 30 份杂乱资料</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#二初次接触也能理解的基础概念" class="astro-bvzihdzo">二、初次接触也能理解的基础概念</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#大模型是大脑不是全部" class="astro-bvzihdzo">大模型是大脑，不是全部</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#工具调用给大脑配一双手" class="astro-bvzihdzo">工具调用：给大脑配一双手</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#mcp工具的通用插座" class="astro-bvzihdzo">MCP：工具的通用插座</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#规则system-prompt-与-skills" class="astro-bvzihdzo">规则、System Prompt 与 Skills</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#上下文窗口一张有限的桌面" class="astro-bvzihdzo">上下文窗口：一张有限的桌面</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#subagent把任务分给几个助手" class="astro-bvzihdzo">Subagent：把任务分给几个助手</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#记忆靠文件不靠模型自觉" class="astro-bvzihdzo">记忆：靠文件，不靠模型自觉</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#四个常见误区" class="astro-bvzihdzo">四个常见误区</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#人工确认边界" class="astro-bvzihdzo">人工确认边界</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#三常见形态与日常用法" class="astro-bvzihdzo">三、常见形态与日常用法</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#网页里的通用助手" class="astro-bvzihdzo">网页里的通用助手</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#本地文件与笔记整理" class="astro-bvzihdzo">本地文件与笔记整理</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#编程开发-agent" class="astro-bvzihdzo">编程开发 Agent</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#定时或事件自动化" class="astro-bvzihdzo">定时或事件自动化</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#差指令与好指令四组对照" class="astro-bvzihdzo">差指令与好指令：四组对照</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#第一次动手前的安全检查清单" class="astro-bvzihdzo">第一次动手前的安全检查清单</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#初次上手的三条习惯" class="astro-bvzihdzo">初次上手的三条习惯</a> </li><li class="article-toc__item article-toc__item--h2 astro-bvzihdzo"> <a href="#四怎么选先判断需不需要再挑组合" class="astro-bvzihdzo">四、怎么选：先判断需不需要，再挑组合</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#第一步这件事真的需要-agent-吗" class="astro-bvzihdzo">第一步：这件事真的需要 Agent 吗</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#第二步先认清三种产品形态" class="astro-bvzihdzo">第二步：先认清三种产品形态</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#第三步模型按任务分不按名气分" class="astro-bvzihdzo">第三步：模型按任务分，不按名气分</a> </li><li class="article-toc__item article-toc__item--h3 astro-bvzihdzo"> <a href="#第四步先小范围用起来" class="astro-bvzihdzo">第四步：先小范围用起来</a> </li> </ol> </details> </div>  <div id="content" class="max-w-none animate mt-4 md:min-w-[45ch] overflow-x-hidden prose astro-scuu7fyy">    <h2 id="一agent-和网页版大模型差在哪">一、Agent 和网页版大模型差在哪<a class="anchor" href="#一agent-和网页版大模型差在哪">#</a></h2>
+<p>多数人第一次接触大模型，是在豆包、ChatGPT 这类网页产品的聊天框里：输入一句话，等它回一段文字。这个用法很直接，但它有一个固定边界——<strong>它只能给你回答，不能替你做操作</strong>。</p>
+<p>AI Agent 的不同不在于「模型更聪明」，而在于它被接上了手和脚。同样是那个大模型，外面多了一层程序：可以读你指定的文件、搜索网页、执行命令、调用接口，看到结果之后再决定下一步。它不再是只回答一次问题的参谋，而是一个能连续做事、直到达成目标或停下来问你的执行者。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>对比项</th><th>网页版聊天大模型</th><th>AI Agent</th></tr></thead><tbody><tr><td>你给它什么</td><td>一段问题或粘贴进去的材料</td><td>一个目标，以及它可以访问的目录、账号或工具</td></tr><tr><td>它怎么工作</td><td>一次性生成回答</td><td>拆步骤，调用工具，看结果，再决定下一步</td></tr><tr><td>输出形态</td><td>文字、图片，偶尔一段代码</td><td>文字，加上改好的文件、执行过的命令、生成的结果</td></tr><tr><td>谁能碰你的环境</td><td>只有你手动复制粘贴</td><td>Agent 按授权直接读写文件、执行命令、访问网络</td></tr><tr><td>出错方式</td><td>说错话，由你判断</td><td>说错话，还可能把错误操作落到真实文件上</td></tr><tr><td>适合的事</td><td>问答、改写、解释概念</td><td>多步骤、需要动手、需要重复执行的任务</td></tr></tbody></table></div>
+<p>把 Agent 的工作方式画出来，是一个带判断和回退的循环，而不是一条直线：</p>
+<pre class="mermaid">flowchart LR
+    A[你说清目标和完成标准] --> B[模型理解并拆成步骤]
+    B --> C[调用工具：读文件、搜索、执行命令]
+    C --> D[读取工具返回的结果]
+    D --> E{达到完成标准了吗}
+    E -->|没有| B
+    E -->|有| F[整理结果并交付]
+    B -.-> G[缺信息或需要授权时停下来问你]
+    G -.-> B</pre>
+<p>这个循环解释了两件事。第一，Agent 的能力上限不只由模型决定，还由它能用的工具和权限决定。第二，循环每多转一圈，就多一次出错的机会，也多吃掉一些上下文和费用。所以「让 Agent 全自动」通常不是最优解，明确哪几步必须人来确认才是。</p>
+<p>从实现上看，网页聊天框通常只提供一次性的对话界面：它没有你电脑上的工作目录，也不会在两次回答之间保留一个可执行的环境。Agent 则多了一个宿主程序，负责保存任务状态、提供工具、执行命令并把结果送回模型。模型还是那个模型，差别在宿主给了它什么。</p>
+<h3 id="一个日常对照整理-30-份杂乱资料">一个日常对照：整理 30 份杂乱资料<a class="anchor" href="#一个日常对照整理-30-份杂乱资料">#</a></h3>
+<p>假设你的下载目录里堆了 30 份资料：几份会议记录、一些网页摘录、几张截图说明、两个表格文件，文件名有中文有英文，日期和主题混在一起。目标是按主题分成四个目录，并生成一份带摘要的清单。</p>
+<p><strong>用网页聊天框，过程通常是这样：</strong></p>
+<ol>
+<li>你逐个打开文件，复制内容，分批粘贴进对话，还要说明每段内容是什么。</li>
+<li>模型给出分类建议，比如分为「项目会议」「技术资料」「行政事务」「待归档」。</li>
+<li>你回到文件管理器，手动建四个目录，再一份份移动、重命名。</li>
+<li>中途发现两份文件归错类，需要自己回头找；对话越长，模型越容易忘记前面说过的规则。</li>
+<li>最后你还要自己写一份清单，记录每份文件去了哪里。</li>
+</ol>
+<p>聊天框能做的是「帮你判断怎么分」，不能替你移动文件。它看不见你的目录结构，也不会在移动完之后检查结果。</p>
+<p><strong>换成能访问本地目录的 Agent，过程会变成：</strong></p>
+<ol>
+<li>你指定资料目录，并说明「只在这个目录内操作，先不要改名」。</li>
+<li>Agent 列出文件清单，读取内容，给出分类方案和将要执行的动作。</li>
+<li>你确认方案，或者改掉其中两条规则。</li>
+<li>Agent 建立子目录、移动文件、按统一格式重命名，并生成清单：原文件名、新位置、主题、日期、一句话摘要。</li>
+<li>遇到无法判断的文件，它单独列出来问你，而不是自己猜。</li>
+<li>全部完成后输出变更日志和未处理清单，你抽查几项即可。</li>
+</ol>
+<p>两者的差别可以按阶段拆开看：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>阶段</th><th>网页聊天框</th><th>Agent</th></tr></thead><tbody><tr><td>了解现状</td><td>你逐个打开、复制、粘贴</td><td>自己列目录、读文件内容</td></tr><tr><td>制定分类</td><td>给建议</td><td>给方案，并说明将改哪些文件</td></tr><tr><td>执行整理</td><td>做不到，需要你手工搬运</td><td>建目录、移动、重命名、写清单</td></tr><tr><td>处理异常</td><td>靠你自己发现</td><td>把不确定的文件列出来问你</td></tr><tr><td>验收</td><td>你逐项检查</td><td>输出变更日志，你抽查关键项</td></tr></tbody></table></div>
+<p>这个例子也说明 Agent 的风险在哪里：它真的会动文件。所以第一步不是「让它全自动」，而是限定目录、先看方案、保留回滚方式。</p>
+<p>反过来说，如果任务只是解释一个概念、改写一段文字，聊天框往往更快：不用配置目录，不用担心误操作，复制结果就能用。工具越重，越需要任务本身值得。</p>
+<h2 id="二初次接触也能理解的基础概念">二、初次接触也能理解的基础概念<a class="anchor" href="#二初次接触也能理解的基础概念">#</a></h2>
+<p>下面这些词在产品说明里反复出现，其实用日常类比就能理解，不需要先学机器学习。</p>
+<h3 id="大模型是大脑不是全部">大模型是大脑，不是全部<a class="anchor" href="#大模型是大脑不是全部">#</a></h3>
+<p>大模型（LLM，Large Language Model）做的事，本质是根据前面的内容预测接下来最合理的词。它读过大量文本，所以会解释、会总结、会写代码，但它本身没有眼睛、没有手，也不会自动记住上一次对话之外的事情。</p>
+<p>可以把它想成一个知识面很广、但一直坐在房间里的人。你问他问题，他能答；你让他去改桌上的文件，他做不到。Agent 就是给这个人配了电脑、文件柜和电话，并且允许他离开座位去操作。</p>
+<h3 id="工具调用给大脑配一双手">工具调用：给大脑配一双手<a class="anchor" href="#工具调用给大脑配一双手">#</a></h3>
+<p>工具调用（Tool Calling）是 Agent 的核心机制。模型不会真的去执行命令，它做的是输出一个请求：调用哪个工具、传什么参数。外层的宿主程序收到请求后执行，再把结果返回给模型。</p>
+<p>例如模型说「读取 <code>notes/</code> 目录下的文件列表」，宿主程序执行列目录的命令，把结果交回去，模型再决定下一步。真正执行动作的是宿主程序，所以权限控制、目录白名单、命令审批，都应该放在宿主这一层，而不是指望模型自觉。</p>
+<h3 id="mcp工具的通用插座">MCP：工具的通用插座<a class="anchor" href="#mcp工具的通用插座">#</a></h3>
+<p>MCP（Model Context Protocol）是一个开放协议，用来统一「AI 客户端」和「外部工具服务」之间的连接方式。没有它的时候，每个客户端要接文件系统、数据库、日历，都得各写一套适配；有了它，工具方实现一次 MCP 服务，多个支持 MCP 的客户端都能直接使用。</p>
+<p>类比就是插座标准：电器不必为每个房间重新设计插头。需要说明的是，MCP 只解决「怎么连」，不解决「该不该连」和「连上之后准不准」。权限仍然要人来划，结果仍然要人来抽查。</p>
+<h3 id="规则system-prompt-与-skills">规则、System Prompt 与 Skills<a class="anchor" href="#规则system-prompt-与-skills">#</a></h3>
+<p>这三个词经常混在一起，作用层次并不相同：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>名称</th><th>是什么</th><th>生效方式</th><th>例子</th></tr></thead><tbody><tr><td>System Prompt</td><td>产品方或开发者预设的角色、语气和边界</td><td>每次请求都带上，用户通常看不到全文</td><td>用中文回答、不执行危险命令</td></tr><tr><td>规则文件</td><td>项目级的长期约定</td><td>会话开始时读入</td><td><code>AGENTS.md</code>、<code>CLAUDE.md</code></td></tr><tr><td>Skills</td><td>具体工序的操作手册或脚本包</td><td>相关任务触发时才加载</td><td>发布流程、表格处理、代码审查</td></tr></tbody></table></div>
+<p>规则文件适合写「这个项目一直要遵守的事」，比如目录约定、提交前必须跑测试、哪些目录只读。Skills 适合写「做某件事的具体步骤」，平时不占上下文，需要时才读。System Prompt 则由产品方控制，普通用户能改的范围有限。</p>
+<p>分清这三层的好处是：不要把一次性的要求写进长期规则，也不要把长期约定每次重复粘贴。写清楚规则，比在对话里反复纠正更稳定。</p>
+<h3 id="上下文窗口一张有限的桌面">上下文窗口：一张有限的桌面<a class="anchor" href="#上下文窗口一张有限的桌面">#</a></h3>
+<p>上下文窗口是模型一次能「看见」的内容总量。可以把它想成一张书桌：桌面大小固定，每份文件都要占一块地方。资料放得太多，早先摊开的纸就会被挤下去；对话越长，模型越容易忘记开头说过的条件。</p>
+<p>这里有两个常见误解：</p>
+<ul>
+<li><strong>窗口大不等于记性好。</strong> 内容只是被放进去了，模型未必会均匀地注意到每一段。放在中间位置的信息，有时反而不如开头和结尾可靠。</li>
+<li><strong>token 不等于字数。</strong> token 是模型计量的单位，中文、英文、符号的分词方式不同，同一个窗口能装多少字也随模型变化。</li>
+</ul>
+<p>比较实用的做法是：把稳定的背景写进规则文件，把长文档先分节或检索，只把当前需要的那一段放上桌面。需要引用时，让模型标出出处，方便你回查。</p>
+<p>举个具体的例子：你要读一份 80 页的手册，并回答其中三章的问题。直接把整本丢进去，既贵又容易漏；更稳的做法是先让 Agent 列出章节，再只读那三章，必要时回到目录核对页码。</p>
+<h3 id="subagent把任务分给几个助手">Subagent：把任务分给几个助手<a class="anchor" href="#subagent把任务分给几个助手">#</a></h3>
+<p>一些客户端支持把一个任务拆给子 Agent（Subagent）。主 Agent 负责拆解和汇总，子 Agent 各自在独立上下文里做一件事，只把结论交回来。</p>
+<p>可以类比成主编和记者：主编定选题、分任务，记者分头采访，最后把稿子交回。好处是上下文互相隔离，长任务不容易互相挤占，独立的部分还能并行。代价也很直接：子任务之间的信息可能在交接时丢失，汇总要额外花 token，每个子 Agent 的权限还要分别限制。</p>
+<p>不是所有产品都提供这个能力，任务简单时也用不上。是否值得拆，取决于子任务能否独立完成、结果能否用一段话交接。</p>
+<p>以一个整理资料的任务为例：主 Agent 先定分类规则，再把会议记录、网页摘录、表格文件分别交给三个子 Agent 读取和归纳，最后只收回三份摘要和疑点清单。如果任务之间需要频繁对照，拆开反而增加沟通成本，这时单个 Agent 更合适。</p>
+<h3 id="记忆靠文件不靠模型自觉">记忆：靠文件，不靠模型自觉<a class="anchor" href="#记忆靠文件不靠模型自觉">#</a></h3>
+<p>模型本身不会跨会话记住你昨天说过什么。产品里说的「记忆」，通常是宿主程序把信息写进文件或数据库，下次会话再读回来。常见有三层：</p>
+<ul>
+<li><strong>会话内上下文</strong>：当前对话里的内容，关掉就没了</li>
+<li><strong>项目规则或记忆文件</strong>：写在仓库或配置目录里，可查看、可修改、可进版本管理</li>
+<li><strong>外部知识库</strong>：把资料存进数据库或检索服务，需要时按关键词取回</li>
+</ul>
+<p>记忆写在文件里的好处是可检查。信息过期了，你能直接改；记错了，你能删。完全依赖模型「自己记住」，反而难以核对。长期使用的项目，最好定期清理过期规则，免得旧约定一直生效。</p>
+<h3 id="四个常见误区">四个常见误区<a class="anchor" href="#四个常见误区">#</a></h3>
+<p><strong>问：Agent 会自己思考、有意识吗？</strong></p>
+<p>答：它做的是根据上下文预测下一步，再通过工具和循环把步骤串起来。看起来像「自己想办法」，本质仍是模式匹配加程序控制，没有人的意图和常识。</p>
+<p><strong>问：用了 Agent 就可以不管了吗？</strong></p>
+<p>答：目标、边界和验收仍然要人来定。Agent 能减少重复操作，但不能替你判断「这件事该不该做」「结果能不能接受」。</p>
+<p><strong>问：上下文窗口越大越好吗？</strong></p>
+<p>答：窗口大适合初读长材料，但输入费用更高，信息太多也会分散注意力。大多数任务先筛选、再分段，比一次性全塞进去更稳。</p>
+<p><strong>问：装了 MCP 工具就什么都能做了吗？</strong></p>
+<p>答：协议只负责连接。某个工具能不能用、数据准不准、权限给到什么程度，仍然取决于具体服务和你的配置。连上之后也要抽查结果。</p>
+<h3 id="人工确认边界">人工确认边界<a class="anchor" href="#人工确认边界">#</a></h3>
+<p>人工确认边界是安全底线。下面这些动作，默认都应该停下来等人点头：</p>
+<ul>
+<li>删除、覆盖、批量重命名文件</li>
+<li>提交、推送、合并代码，或改动生产环境</li>
+<li>发送对外消息、提交表单、付款下单</li>
+<li>上传含个人信息、密钥、合同的文件</li>
+</ul>
+<p>比较稳妥的习惯是：先在副本或沙箱里跑，保留 Git 记录或备份，确认结果后再放开到真实目录。</p>
+<h2 id="三常见形态与日常用法">三、常见形态与日常用法<a class="anchor" href="#三常见形态与日常用法">#</a></h2>
+<p>Agent 不是一个固定产品，而是几种形态。下面按上手难度从低到高排列。</p>
+<h3 id="网页里的通用助手">网页里的通用助手<a class="anchor" href="#网页里的通用助手">#</a></h3>
+<p>豆包、ChatGPT 这类网页产品，除了聊天，通常还带联网搜索、文件上传、图片理解，部分版本能运行代码或操作浏览器。它们适合一次性任务：查资料、读一份 PDF、把会议记录整理成待办、让模型帮忙看一张报错截图。</p>
+<p>优点是无需安装、权限小；缺点是每次都要你重新交代背景，也碰不到你电脑上的文件。涉及隐私的材料，上传前先想清楚这份文件是否适合离开本机。</p>
+<h3 id="本地文件与笔记整理">本地文件与笔记整理<a class="anchor" href="#本地文件与笔记整理">#</a></h3>
+<p>桌面客户端或编辑器插件可以让 Agent 读取你指定的文件夹。典型用法包括：</p>
+<ul>
+<li>把散落的 Markdown 笔记按主题归类，生成目录页</li>
+<li>找出内容重复或标题相似的笔记</li>
+<li>把一段会议记录拆成「结论、待办、负责人」</li>
+<li>按统一模板批量补全文章开头的摘要</li>
+</ul>
+<p>这类任务的关键是范围控制：只授权一个笔记目录，先让它给出整理方案，确认后再批量移动文件。</p>
+<p>如果客户端支持 MCP，还可以把日历、数据库、待办工具接进来。配置时先只给只读权限，确认返回的数据范围；有些服务一次会返回大量记录，最好在指令里限定时间范围和字段，避免把上下文塞满。</p>
+<h3 id="编程开发-agent">编程开发 Agent<a class="anchor" href="#编程开发-agent">#</a></h3>
+<p>在 IDE 或终端里运行的 Agent，能读整个代码仓库、修改文件、执行构建和测试、根据报错继续修。它适合「改代码 → 编译 → 运行 → 看日志 → 再改」这种多轮任务。本站另有一篇 <a href="/blog/embedded/vscode-copilot-agent-embedded-dev" class="wikilink" data-wikilink="true">Copilot Agent 嵌入式开发工作流</a>，讲的是这类 Agent 在硬件项目里的具体用法。</p>
+<p>编程 Agent 的验收标准很明确：测试通过、构建成功、改动范围可控。也正因为它能直接改文件，使用前要确认分支、备份和回滚方式。</p>
+<h3 id="定时或事件自动化">定时或事件自动化<a class="anchor" href="#定时或事件自动化">#</a></h3>
+<p>再进一步，是把 Agent 挂到时间表或事件上：每天早上汇总订阅和邮件，收到新的问题单自动初筛，某个目录出现新文件就按规则处理。</p>
+<p>无人值守的场景对工程性要求最高。至少要准备：明确的输入输出目录、失败时通知你的方式、每次运行的日志、可回滚的版本。没有这些，自动化只会把错误放大得更快。</p>
+<h3 id="差指令与好指令四组对照">差指令与好指令：四组对照<a class="anchor" href="#差指令与好指令四组对照">#</a></h3>
+<p>Agent 的输出质量，很大程度取决于指令里有没有目标、范围、完成标准和异常处理。下面四组对照可以直接套用：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>场景</th><th>差指令</th><th>好指令</th></tr></thead><tbody><tr><td>整理资料</td><td>帮我整理一下这些文件</td><td>把 <code>D:/资料</code> 下的文件按主题分到 4 个子目录，生成清单；无法判断的列出来问我</td></tr><tr><td>写摘要</td><td>总结一下这篇文章</td><td>用 200 字总结，列出 3 条结论和 2 个待确认问题，保留原文数字</td></tr><tr><td>改代码</td><td>修一下这个报错</td><td>先复现并说明原因，只改相关文件，改完跑测试；失败就停下汇报</td></tr><tr><td>定时任务</td><td>每天早上帮我看看新闻</td><td>每天 8 点汇总 3 个指定来源的标题和链接，去重后输出 10 条，失败时通知我</td></tr></tbody></table></div>
+<p>共同点是：说清做什么、在哪做、做到什么程度算完成、遇到不确定时怎么办。指令越具体，Agent 越少自由发挥，你也越容易验收。</p>
+<h3 id="第一次动手前的安全检查清单">第一次动手前的安全检查清单<a class="anchor" href="#第一次动手前的安全检查清单">#</a></h3>
+<p>正式把目录或账号交给 Agent 之前，逐项确认：</p>
+<ul>
+<li>重要文件已备份，或目录处于 Git 等版本管理之下</li>
+<li>只授权必要的目录，能只读就先只读</li>
+<li>明确写出禁止操作：删除、推送、付款、对外发送</li>
+<li>先用一个样本或一个子目录试跑</li>
+<li>要求先给方案和变更清单，确认后再执行</li>
+<li>保留运行日志，知道每一步改了什么</li>
+<li>想好失败后的回滚方式</li>
+<li>含个人信息、密钥、合同的文件先脱敏，或干脆不交给云端</li>
+</ul>
+<p>这份清单不复杂，但能挡掉大部分「本来只想整理文件，结果改错了目录」的事故。</p>
+<h3 id="初次上手的三条习惯">初次上手的三条习惯<a class="anchor" href="#初次上手的三条习惯">#</a></h3>
+<ol>
+<li><strong>给清目标与完成标准</strong>：不要只说「帮我整理一下」，而要说「把这 20 篇笔记按主题分成 4 类，输出一个目录文件，每个主题下列出文件名和一句话摘要」。完成标准越具体，返工越少。</li>
+<li><strong>划定目录与范围</strong>：明确告诉它只能碰哪个文件夹、哪个分支、哪些账号。只读的任务就别给写权限，能先在副本上做就别直接改原件。</li>
+<li><strong>先出方案或小步试跑</strong>：先让它列步骤和将要改动的文件，你确认后再执行；批量任务先拿一条样本试跑，结果符合预期再放大。</li>
+</ol>
+<h2 id="四怎么选先判断需不需要再挑组合">四、怎么选：先判断需不需要，再挑组合<a class="anchor" href="#四怎么选先判断需不需要再挑组合">#</a></h2>
+<h3 id="第一步这件事真的需要-agent-吗">第一步：这件事真的需要 Agent 吗<a class="anchor" href="#第一步这件事真的需要-agent-吗">#</a></h3>
+<p>很多任务用聊天框就够。判断标准可以看四点：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>任务特征</th><th>聊天就够</th><th>值得用 Agent</th></tr></thead><tbody><tr><td>步骤</td><td>一两步能说清</td><td>多步，且下一步取决于上一步的结果</td></tr><tr><td>对象</td><td>你自己粘贴的文字或图片</td><td>本地文件、代码仓库、网页、数据库</td></tr><tr><td>频率</td><td>偶尔一次</td><td>每天或每周重复</td></tr><tr><td>验收</td><td>读一遍就能判断好坏</td><td>要跑测试、核对数字、检查生成的文件</td></tr></tbody></table></div>
+<p>四项里多数落在右列，才值得花时间配置 Agent。否则配置和调试的成本，往往高于手动做完。</p>
+<h3 id="第二步先认清三种产品形态">第二步：先认清三种产品形态<a class="anchor" href="#第二步先认清三种产品形态">#</a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>形态</th><th>常见入口</th><th>能接触的范围</th><th>适合的任务</th><th>注意</th></tr></thead><tbody><tr><td>网页通用助手</td><td>豆包、Kimi、ChatGPT 等</td><td>对话、上传文件、联网搜索、图片理解</td><td>问答、摘要、翻译、资料初读</td><td>每次要重新交代背景，通常碰不到本地目录</td></tr><tr><td>桌面助手</td><td>支持本地目录与 MCP 的客户端</td><td>指定文件夹、本地应用、已接入的 MCP 服务</td><td>笔记整理、批量文件处理、跨工具查询</td><td>权限最大，先划目录白名单</td></tr><tr><td>编程开发 Agent</td><td>VS Code Copilot Agent、Claude Code、Codex 等</td><td>代码仓库、终端、测试与构建</td><td>多文件修改、排错、写测试</td><td>必须能回滚，改动逐条审查</td></tr></tbody></table></div>
+<p>网页通用助手的优势是门槛低，适合先建立使用习惯；桌面助手的优势是能碰到本地文件和已接入的工具，适合把重复整理交给它；编程 Agent 的优势是能跑测试和构建，适合有明确验收标准的代码任务。</p>
+<p>同一个产品在不同版本、不同套餐里开放的能力并不一样，MCP、本地目录、自动化通常需要额外配置。选之前先看当前版本的官方说明，不要按宣传页上的能力清单直接推断。</p>
+<p>实际挑选时，可以用同一个任务做横向对比：给两个候选产品相同的目标、相同的目录和相同的完成标准，看谁能一次做对、谁的变更记录更清楚、谁在不确定时更愿意停下来问。比看功能列表更能反映日常体验。</p>
+<h3 id="第三步模型按任务分不按名气分">第三步：模型按任务分，不按名气分<a class="anchor" href="#第三步模型按任务分不按名气分">#</a></h3>
+<p>模型不需要全程用同一档。按任务拆开看：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>类型</th><th>擅长</th><th>相对代价</th><th>使用建议</th></tr></thead><tbody><tr><td>通用模型</td><td>日常问答、改写、摘要、翻译</td><td>响应快，成本较低</td><td>大多数轻任务默认用它</td></tr><tr><td>推理型模型</td><td>多步推理、复杂代码、数学与排查</td><td>更慢，费用更高</td><td>用在关键步骤，改完仍要跑测试</td></tr><tr><td>多模态视觉模型</td><td>截图、扫描件、图表、界面检查</td><td>图片会占上下文</td><td>数字和表格要人工复核</td></tr><tr><td>长上下文模型</td><td>整本手册、大仓库初读</td><td>输入费用高，注意力易分散</td><td>先分段或检索，再让它标出处</td></tr><tr><td>本地或私有部署</td><td>敏感资料、内网环境</td><td>需要硬件与运维投入</td><td>先做数据分级，再决定是否上云</td></tr></tbody></table></div>
+<p>关于成本，只需要记住一条规律：按 token 计费，输入越长、上下文越大、调用次数越多，花费越高。具体单价各服务商不同，以其官方页面为准；不要相信来源不明的「包月无限量」说法。</p>
+<p>云端和本地也不是非此即彼。常见做法是分级：公开资料用云端通用模型，内部文档用企业版或私有部署，密钥和个人信息根本不进模型。隐私要求越高，越要接受便利性和成本的折中。</p>
+<p>把场景、形态和模型放在一起，大致是这样：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="overflow-x-auto w-full flex justify-center"><table><thead><tr><th>场景</th><th>典型任务</th><th>形态建议</th><th>模型侧重</th></tr></thead><tbody><tr><td>日常轻任务</td><td>摘要、改写、翻译、列提纲</td><td>网页助手，或权限很小的轻量 Agent</td><td>响应快的通用模型，够用就行</td></tr><tr><td>复杂推理与代码</td><td>排查报错、跨文件修改、写测试</td><td>IDE 或终端里的编程 Agent</td><td>推理型模型，改完必须跑测试</td></tr><tr><td>看图读表</td><td>截图问答、PDF 表格提取、界面检查</td><td>支持图片输入的助手或 Agent</td><td>视觉能力较可靠的多模态模型</td></tr><tr><td>隐私敏感</td><td>合同、病历、内部资料</td><td>本地或私有部署，限制上传</td><td>能离线运行，或明确不用于训练的模型</td></tr><tr><td>成本敏感</td><td>长文档、批量处理</td><td>先过滤再交给模型</td><td>便宜模型做粗活，关键步骤换强模型</td></tr></tbody></table></div>
+<h3 id="第四步先小范围用起来">第四步：先小范围用起来<a class="anchor" href="#第四步先小范围用起来">#</a></h3>
+<p>选型不必一次到位。比较务实的路径是：</p>
+<ol>
+<li>挑一个重复频率高、失败代价小的任务，比如整理笔记或生成周报初稿。</li>
+<li>用最小权限跑两周，记录哪些步骤需要你纠正。</li>
+<li>把反复出现的纠正写进规则文件，再考虑扩大范围或换更强的模型。</li>
+<li>涉及删除、发布、付款的动作，始终保留人工确认。</li>
+</ol>
+<p>Agent 改变的是执行方式，不是判断标准。目标由你定，边界由你划，结果也得由你验收。把它当成一个能干活但需要交代清楚的助手，比把它当成什么都能做的工具更接近实际。</p>    </div> <div class="article-after astro-bvzihdzo"> <nav id="series-navigation" class="series-nav rounded-xl border px-3 py-3 sm:px-4 astro-bvzihdzo astro-jqgzt6pz" aria-label="AI Agent 入门与实践 系列导航"><div class="series-header astro-jqgzt6pz"><h3 class="series-title astro-jqgzt6pz">AI Agent 入门与实践</h3><span class="series-progress astro-jqgzt6pz">第 1 / 5 篇</span></div><div class="series-progress-track astro-jqgzt6pz" role="progressbar" aria-label="AI Agent 入门与实践 阅读进度" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-valuetext="第 1 / 5 篇"><span style="width:20%" class="astro-jqgzt6pz"></span></div><ol class="series-list astro-jqgzt6pz"><li class="series-item is-current astro-jqgzt6pz"><span class="series-link astro-jqgzt6pz" aria-current="page"><span class="series-index astro-jqgzt6pz">1</span><span class="series-name astro-jqgzt6pz">AI Agent 概述与选型</span></span></li><li class="series-item astro-jqgzt6pz"><a class="series-link astro-jqgzt6pz" href="/blog/ai-agent/prompt-engineering-guide"><span class="series-index astro-jqgzt6pz">2</span><span class="series-name astro-jqgzt6pz">提示词工程</span></a></li><li class="series-item astro-jqgzt6pz"><a class="series-link astro-jqgzt6pz" href="/blog/ai-agent/mcp-protocol-guide"><span class="series-index astro-jqgzt6pz">3</span><span class="series-name astro-jqgzt6pz">MCP 协议</span></a></li><li class="series-item astro-jqgzt6pz"><a class="series-link astro-jqgzt6pz" href="/blog/ai-agent/context-engineering-guide"><span class="series-index astro-jqgzt6pz">4</span><span class="series-name astro-jqgzt6pz">上下文工程</span></a></li><li class="series-item astro-jqgzt6pz"><a class="series-link astro-jqgzt6pz" href="/blog/ai-agent/agent-skills-guide"><span class="series-index astro-jqgzt6pz">5</span><span class="series-name astro-jqgzt6pz">Agent Skills</span></a></li></ol><div class="series-pager astro-jqgzt6pz"><span class="series-pager-empty astro-jqgzt6pz">已是第一篇</span><a class="series-pager-link is-next astro-jqgzt6pz" href="/blog/ai-agent/prompt-engineering-guide" rel="next"><span class="series-pager-label astro-jqgzt6pz">下一篇</span><span class="series-pager-title astro-jqgzt6pz">提示词工程</span></a></div></nav> <details class="article-knowledge astro-n43itdb3"> <summary class="astro-n43itdb3"> <span class="astro-n43itdb3"> <strong class="astro-n43itdb3">知识关联</strong> <small class="astro-n43itdb3">6 条关联链接 · 含局部知识图谱</small> </span> <span class="knowledge-toggle astro-n43itdb3" aria-hidden="true">展开</span> </summary> <div class="article-knowledge-content astro-n43itdb3"> <div id="wikilinks-section" class="wikilinks-container flex flex-col gap-3 astro-n43itdb3"> <section class="outgoing-links-section rounded-xl border px-3 sm:px-4 py-2 sm:py-3 astro-n43itdb3 astro-mw4si2mf"><div class="links-header astro-mw4si2mf"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground astro-mw4si2mf"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" class="astro-mw4si2mf"></path><polyline points="15 3 21 3 21 9" class="astro-mw4si2mf"></polyline><line x1="10" y1="14" x2="21" y2="3" class="astro-mw4si2mf"></line></svg><h3 class="links-title astro-mw4si2mf">相关链接</h3><span class="links-count astro-mw4si2mf">(1)</span></div><ul class="links-list astro-mw4si2mf"><li class="links-item astro-mw4si2mf"><div class="links-row astro-mw4si2mf"><a href="/blog/embedded/vscode-copilot-agent-embedded-dev" class="links-link group astro-mw4si2mf"><span class="links-link-title astro-mw4si2mf">Copilot Agent 嵌入式开发工作流</span><span class="links-date astro-mw4si2mf">2025/04/15</span></a><button class="outgoing-locate-btn astro-mw4si2mf" data-target="embedded/vscode-copilot-agent-embedded-dev" title="定位到引用处" aria-label="定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-mw4si2mf"><circle cx="12" cy="12" r="10" class="astro-mw4si2mf"></circle><circle cx="12" cy="12" r="3" class="astro-mw4si2mf"></circle></svg></button></div></li></ul></section><script type="module">function l(){document.querySelectorAll(".outgoing-locate-btn").forEach(t=>{t.dataset.locateReady!=="true"&&(t.dataset.locateReady="true",t.addEventListener("click",a=>{a.preventDefault();const i=t.dataset.target;if(!i)return;const n=i.split("/").filter(Boolean).at(-1),r=document.querySelectorAll("#content a[href]");for(const e of r){const o=(e.getAttribute("href")||"").split("#",1)[0].replace(/^\/(?:blog|docs)\//,"").replace(/\/$/,""),s=o.split("/").filter(Boolean).at(-1);if(o===i||s===n){e.scrollIntoView({behavior:"smooth",block:"center"}),e.classList.remove("wikilink-highlight"),e.offsetWidth,e.classList.add("wikilink-highlight"),setTimeout(()=>e.classList.remove("wikilink-highlight"),2e3);break}}}))})}l();document.addEventListener("astro:page-load",l);</script> <section class="rounded-xl border px-3 sm:px-4 py-2 sm:py-3 astro-n43itdb3 astro-z3rps4ux"><div class="links-header astro-z3rps4ux"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground astro-z3rps4ux"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" class="astro-z3rps4ux"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" class="astro-z3rps4ux"></path></svg><h3 class="links-title astro-z3rps4ux">反向链接</h3><span class="links-count astro-z3rps4ux">(5)</span></div><ul class="links-list astro-z3rps4ux"><li class="links-item astro-z3rps4ux"><div class="links-row astro-z3rps4ux"><a href="/blog/ai-agent/ai-buzzwords-glossary" class="links-link group astro-z3rps4ux"><span class="links-link-title astro-z3rps4ux">AI 热词</span><span class="links-date astro-z3rps4ux">2026/05/12</span></a><a href="/blog/ai-agent/ai-buzzwords-glossary?locate=ai-agent%2Fai-agent-beginner-guide" class="locate-btn astro-z3rps4ux" title="跳转并定位到引用处" aria-label="跳转并定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-z3rps4ux"><circle cx="12" cy="12" r="10" class="astro-z3rps4ux"></circle><circle cx="12" cy="12" r="3" class="astro-z3rps4ux"></circle></svg></a></div></li><li class="links-item astro-z3rps4ux"><div class="links-row astro-z3rps4ux"><a href="/blog/ai-agent/agent-skills-guide" class="links-link group astro-z3rps4ux"><span class="links-link-title astro-z3rps4ux">Agent Skills</span><span class="links-date astro-z3rps4ux">2026/01/19</span></a><a href="/blog/ai-agent/agent-skills-guide?locate=ai-agent%2Fai-agent-beginner-guide" class="locate-btn astro-z3rps4ux" title="跳转并定位到引用处" aria-label="跳转并定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-z3rps4ux"><circle cx="12" cy="12" r="10" class="astro-z3rps4ux"></circle><circle cx="12" cy="12" r="3" class="astro-z3rps4ux"></circle></svg></a></div></li><li class="links-item astro-z3rps4ux"><div class="links-row astro-z3rps4ux"><a href="/blog/ai-agent/context-engineering-guide" class="links-link group astro-z3rps4ux"><span class="links-link-title astro-z3rps4ux">上下文工程</span><span class="links-date astro-z3rps4ux">2025/10/05</span></a><a href="/blog/ai-agent/context-engineering-guide?locate=ai-agent%2Fai-agent-beginner-guide" class="locate-btn astro-z3rps4ux" title="跳转并定位到引用处" aria-label="跳转并定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-z3rps4ux"><circle cx="12" cy="12" r="10" class="astro-z3rps4ux"></circle><circle cx="12" cy="12" r="3" class="astro-z3rps4ux"></circle></svg></a></div></li><li class="links-item astro-z3rps4ux"><div class="links-row astro-z3rps4ux"><a href="/blog/ai-agent/mcp-protocol-guide" class="links-link group astro-z3rps4ux"><span class="links-link-title astro-z3rps4ux">MCP 协议</span><span class="links-date astro-z3rps4ux">2025/05/15</span></a><a href="/blog/ai-agent/mcp-protocol-guide?locate=ai-agent%2Fai-agent-beginner-guide" class="locate-btn astro-z3rps4ux" title="跳转并定位到引用处" aria-label="跳转并定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-z3rps4ux"><circle cx="12" cy="12" r="10" class="astro-z3rps4ux"></circle><circle cx="12" cy="12" r="3" class="astro-z3rps4ux"></circle></svg></a></div></li><li class="links-item astro-z3rps4ux"><div class="links-row astro-z3rps4ux"><a href="/blog/ai-agent/prompt-engineering-guide" class="links-link group astro-z3rps4ux"><span class="links-link-title astro-z3rps4ux">提示词工程</span><span class="links-date astro-z3rps4ux">2025/04/22</span></a><a href="/blog/ai-agent/prompt-engineering-guide?locate=ai-agent%2Fai-agent-beginner-guide" class="locate-btn astro-z3rps4ux" title="跳转并定位到引用处" aria-label="跳转并定位到引用处"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="astro-z3rps4ux"><circle cx="12" cy="12" r="10" class="astro-z3rps4ux"></circle><circle cx="12" cy="12" r="3" class="astro-z3rps4ux"></circle></svg></a></div></li></ul></section> </div> <section id="blog-graph-view" class="graph-view-container blog-graph-view astro-n43itdb3 astro-5lsr7mwr" data-graph-view data-current-slug="blog/ai-agent/ai-agent-beginner-guide" aria-labelledby="blog-graph-view-title"> <header class="graph-view-header astro-5lsr7mwr"> <div class="astro-5lsr7mwr"> <span class="astro-5lsr7mwr">Knowledge map</span> <h2 id="blog-graph-view-title" class="astro-5lsr7mwr">知识图谱</h2> <p class="astro-5lsr7mwr">当前文章与分类、标签和引用关系。</p> </div> <div class="graph-view-actions astro-5lsr7mwr"> <span class="graph-view-stats astro-5lsr7mwr" data-graph-stats>准备中</span> </div> </header> <div class="graph-canvas astro-5lsr7mwr" data-graph-canvas> <p data-graph-status class="astro-5lsr7mwr">正在构建知识图谱...</p> </div> <footer class="graph-view-footer astro-5lsr7mwr"> <span class="astro-5lsr7mwr">拖动节点 · 滚动缩放 · 点击打开</span> <button type="button" data-graph-reset class="astro-5lsr7mwr">重置视图</button> </footer> </section> <script type="module" src="/_astro/GraphView.astro_astro_type_script_index_0_lang.DTRrxNLH.js"></script> </div> </details>  <div class="flex max-sm:flex-col sm:justify-between gap-2 astro-bvzihdzo"> <span class="min-w-0"> <a href="/blog/ai-agent/agent-skills-guide" class="group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 no-underline transition-colors duration-300 hover:bg-muted max-sm:max-w-[80%] sm:flex"> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 rotate-180 stroke-muted-foreground transition-colors group-hover:stroke-primary"> <line x1="5" y1="12" x2="19" y2="12" class="translate-x-4 scale-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100"></line> <polyline points="12 5 19 12 12 19" class="translate-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1"></polyline> </svg> <p class="truncate font-medium transition-colors">Agent Skills</p> </a> </span> <span class="min-w-0"> <a href="/blog/ai-agent/ai-buzzwords-glossary" class="group inline-flex items-center gap-x-2 rounded-xl px-4 py-2 text-right no-underline transition-colors duration-300 hover:bg-muted max-sm:float-end max-sm:max-w-[80%] sm:flex"> <p class="truncate font-medium transition-colors">AI 热词</p> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 stroke-muted-foreground transition-colors group-hover:stroke-primary"> <line x1="5" y1="12" x2="19" y2="12" class="translate-x-4 scale-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100"></line> <polyline points="12 5 19 12 12 19" class="translate-x-0 pointer-events-none transition-all duration-300 ease-in-out group-hover:translate-x-1"></polyline> </svg> </a> </span> </div> </div> </article> </main> <nav class="article-mobile-actions astro-scuu7fyy" aria-label="文章阅读工具"> <button type="button" data-mobile-toc class="astro-scuu7fyy">
+目录
+</button> <span data-mobile-reading-progress aria-live="off" class="astro-scuu7fyy">
+0%
+</span> <a href="#article-toc" class="astro-scuu7fyy">系列</a> </nav><div class="bottom mt-6 items-start gap-x-10 md:flex article-bottom astro-scuu7fyy">  <div class="flex-1 text-muted-foreground md:min-w-[50ch] astro-scuu7fyy">  </div> <div class="min-w-48 basis-60 astro-scuu7fyy">  </div> </div>   </div> <footer class="mx-auto mb-5 mt-16 w-full astro-hd5q5qpd"> <div class="border-t pt-5 astro-hd5q5qpd"> <div class="flex items-center gap-y-3 max-sm:flex-col sm:justify-between sm:gap-y-0 astro-hd5q5qpd"> <div class="flex items-center gap-x-4 gap-y-2 text-muted-foreground max-sm:flex-col astro-hd5q5qpd">   <div class="astro-hd5q5qpd"> © 2026 Sukkk  </div> <span class="astro-hd5q5qpd"> <a href="https://github.com/withastro/astro" target="_blank" class="astro-hd5q5qpd">
+Astro
+</a>
+powered
+</span> </div>  <div class="flex items-center gap-x-4 astro-hd5q5qpd"> <a href="https://github.com/Sukkk-zcy" rel="me" class="sl-flex astro-hd5q5qpd"> <span class="sr-only astro-hd5q5qpd">GitHub</span> <svg aria-hidden="true" class="astro-hd5q5qpd astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M6.315 6.176c-.25-.638-.24-1.367-.129-2.034a6.8 6.8 0 0 1 2.12 1.07c.28.214.647.283.989.18A9.3 9.3 0 0 1 12 5c.961 0 1.874.14 2.703.391c.342.104.709.034.988-.18a6.8 6.8 0 0 1 2.119-1.07c.111.667.12 1.396-.128 2.033c-.15.384-.075.826.208 1.14C18.614 8.117 19 9.04 19 10c0 2.114-1.97 4.187-5.134 4.818c-.792.158-1.101 1.155-.495 1.726c.389.366.629.882.629 1.456v3a1 1 0 0 0 2 0v-3c0-.57-.12-1.112-.334-1.603C18.683 15.35 21 12.993 21 10c0-1.347-.484-2.585-1.287-3.622c.21-.82.191-1.646.111-2.28c-.071-.568-.17-1.312-.57-1.756c-.595-.659-1.58-.271-2.28-.032a9 9 0 0 0-2.125 1.045A11.4 11.4 0 0 0 12 3c-.994 0-1.953.125-2.851.356a9 9 0 0 0-2.125-1.045c-.7-.24-1.686-.628-2.281.031c-.408.452-.493 1.137-.566 1.719l-.005.038c-.08.635-.098 1.462.112 2.283C3.484 7.418 3 8.654 3 10c0 2.992 2.317 5.35 5.334 6.397A4 4 0 0 0 8 17.98l-.168.034c-.717.099-1.176.01-1.488-.122c-.76-.322-1.152-1.133-1.63-1.753c-.298-.385-.732-.866-1.398-1.088a1 1 0 0 0-.632 1.898c.558.186.944 1.142 1.298 1.566c.373.448.869.916 1.58 1.218c.682.29 1.483.393 2.438.276V21a1 1 0 0 0 2 0v-3c0-.574.24-1.09.629-1.456c.607-.572.297-1.568-.495-1.726C6.969 14.187 5 12.114 5 10c0-.958.385-1.881 1.108-2.684c.283-.314.357-.756.207-1.14"/></g></svg> </a><a href="/rss.xml" rel="me" class="sl-flex astro-hd5q5qpd"> <span class="sr-only astro-hd5q5qpd">RSS</span> <svg aria-hidden="true" class="astro-hd5q5qpd astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none"><path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M5.5 17a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3m0-14C14.06 3 21 9.94 21 18.5q0 .268-.009.534a1 1 0 0 1-1.999-.068Q19 18.734 19 18.5C19 11.044 12.956 5 5.5 5q-.234 0-.466.008a1 1 0 0 1-.068-1.999Q5.231 3 5.5 3m0 7a8.5 8.5 0 0 1 8.482 9.066a1 1 0 0 1-1.996-.132a6.5 6.5 0 0 0-6.92-6.92a1 1 0 1 1-.132-1.995q.28-.02.566-.019"/></g></svg> </a> </div> </div> </div> </footer> </div> <dialog class="tagcloud-overlay astro-n6dgkco7" data-tagcloud-overlay data-astro-transition-persist="tagcloud-overlay"> <div class="tagcloud-modal astro-n6dgkco7"> <header class="tagcloud-header astro-n6dgkco7"> <div class="tagcloud-title astro-n6dgkco7"> <svg aria-hidden="true" class="tagcloud-icon astro-n6dgkco7 astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="m12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.018-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M10.124 3.008a1 1 0 0 1 .868 1.116L10.508 8h3.984l.516-4.124a1 1 0 1 1 1.984.248L16.508 8H20a1 1 0 1 1 0 2h-3.742l-.5 4H19.5a1 1 0 1 1 0 2h-3.992l-.516 4.124a1 1 0 1 1-1.984-.248L13.492 16H9.508l-.516 4.124a1 1 0 1 1-1.984-.248L7.492 16H4.5a1 1 0 1 1 0-2h3.242l.5-4H5a1 1 0 0 1 0-2h3.492l.516-4.124a1 1 0 0 1 1.116-.868M13.742 14l.5-4h-3.984l-.5 4z"/></g></svg> <strong class="astro-n6dgkco7">标签云 / Tag Cloud</strong> </div> <button type="button" aria-label="关闭" data-tagcloud-close class="astro-n6dgkco7">×</button> </header> <div class="tagcloud-content astro-n6dgkco7"> <div class="tag-cloud-wrapper astro-n6dgkco7"> <a href="/tags/AI%20Agent" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.8rem; --tag-opacity: 1;"> <span class="tag-hash astro-n6dgkco7">#</span>AI Agent <span class="tag-count astro-n6dgkco7">7</span> </a><a href="/tags/ESP32" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.7258200997725515rem; --tag-opacity: 0.9703280399090206;"> <span class="tag-hash astro-n6dgkco7">#</span>ESP32 <span class="tag-count astro-n6dgkco7">6</span> </a><a href="/tags/LLM" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.5559289460184544rem; --tag-opacity: 0.9023715784073818;"> <span class="tag-hash astro-n6dgkco7">#</span>LLM <span class="tag-count astro-n6dgkco7">4</span> </a><a href="/tags/%E5%85%A5%E9%97%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4546536707079771rem; --tag-opacity: 0.8618614682831909;"> <span class="tag-hash astro-n6dgkco7">#</span>入门 <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/MCP" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4546536707079771rem; --tag-opacity: 0.8618614682831909;"> <span class="tag-hash astro-n6dgkco7">#</span>MCP <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/WSL2" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.4546536707079771rem; --tag-opacity: 0.8618614682831909;"> <span class="tag-hash astro-n6dgkco7">#</span>WSL2 <span class="tag-count astro-n6dgkco7">3</span> </a><a href="/tags/%E5%9B%BA%E4%BB%B6%E7%83%A7%E5%BD%95" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>固件烧录 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>机器学习 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>网络安全 <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Agent%20Skills" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>Agent Skills <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Blinker" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>Blinker <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/Mininet" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>Mininet <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/OpenFlow" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.3345224838248488rem; --tag-opacity: 0.8138089935299395;"> <span class="tag-hash astro-n6dgkco7">#</span>OpenFlow <span class="tag-count astro-n6dgkco7">2</span> </a><a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>大模型 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>工具调用 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%B7%A5%E4%BD%9C%E6%B5%81" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>工作流 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AA%97%E5%8F%A3" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>上下文窗口 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>上下文工程 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E6%8F%90%E7%A4%BA%E8%AF%8D" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>提示词 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%9B%BE%E5%BA%8A" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>图床 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>效率工具 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E5%8D%8F%E8%AE%AE" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>协议 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/%E7%BB%88%E7%AB%AF" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>终端 <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/GitHub%20Copilot" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>GitHub Copilot <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/Harness" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>Harness <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/P4Runtime" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>P4Runtime <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/PlatformIO" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>PlatformIO <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/Prompt%20Engineering" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>Prompt Engineering <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/RAG" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>RAG <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/Skills" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>Skills <span class="tag-count astro-n6dgkco7">1</span> </a><a href="/tags/VS%20Code" class="tag-cloud-item astro-n6dgkco7" style="--tag-size: 1.1779644730092271rem; --tag-opacity: 0.7511857892036908;"> <span class="tag-hash astro-n6dgkco7">#</span>VS Code <span class="tag-count astro-n6dgkco7">1</span> </a> </div> </div> </div> </dialog> <script type="module">function o(){const e=document.querySelector("[data-tagcloud-overlay]");if(!e)return;const c=document.querySelectorAll("[data-tagcloud-trigger]"),d=e.querySelector("[data-tagcloud-close]");c.forEach(t=>{t.addEventListener("click",()=>{e.showModal(),document.documentElement.classList.add("tagcloud-open")})}),d?.addEventListener("click",()=>{e.close()}),e.addEventListener("click",t=>{t.target===e&&e.close()}),e.addEventListener("close",()=>{document.documentElement.classList.remove("tagcloud-open")})}o();document.addEventListener("astro:page-load",o);</script> <div class="z-10 md:z-50 group fixed bottom-8 end-4 transition-all flex flex-col gap-y-4 sm:end-8 astro-7ciavms3" id="action-buttons"> <button type="button" aria-label="跳转到知识图谱" title="知识图谱" class="size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 hover:text-primary sm:size-12 astro-scuu7fyy" data-graph-jump="#blog-graph-view"> <svg viewBox="0 0 24 24" class="size-5 astro-scuu7fyy" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <circle cx="6" cy="6" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="18" cy="7" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="8" cy="18" r="2.25" class="astro-scuu7fyy"></circle> <circle cx="18" cy="17" r="2.25" class="astro-scuu7fyy"></circle> <path d="m8 6.3 7.8.5M7.2 8l-.4 7.8m3.2 1.8 5.8-.5m1-7.9.4 5.5M8 8l8 7.2" class="astro-scuu7fyy"></path> </svg> </button> <scroll-button class="astro-7ciavms3"> <button aria-label="Back to Top" class="relative size-10 flex items-center justify-center rounded-full border-2 border-transparent bg-muted text-muted-foreground duration-300 hover:border-border/75 sm:size-12 opacity-0 astro-7ciavms3" id="to-top-btn"> <div class="top-text absolute bottom-0 end-0 start-0 top-0 flex items-center justify-center group-[.ended]:opacity-0 astro-7ciavms3"> <span class="text astro-7ciavms3">10</span> <span class="text-xs astro-7ciavms3">%</span> </div> <svg aria-hidden="true" class="top-icon group-[.ended]:opacity-100 astro-7ciavms3 astro-udet5etc" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><g fill="none" fill-rule="evenodd"><path d="M24 0v24H0V0zM12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035q-.016-.005-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.017-.018m.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01z"/><path fill="currentColor" d="M11.293 8.293a1 1 0 0 1 1.414 0l5.657 5.657a1 1 0 0 1-1.414 1.414L12 10.414l-4.95 4.95a1 1 0 0 1-1.414-1.414z"/></g></svg> </button> </scroll-button> </div> <script>(function(){const headerName = "content-header";
+const contentName = "content";
+const needPercent = true;
+
+  class ScrollBtn extends HTMLElement {
+    actionBtns
+    scrollBtn
+    scrollPercentEl
+    targetHeader
+    articleEl
+    scrollHeight = 0
+    articleTop = 0
+    clientHeight = 0
+    ticking = false
+    needPercent = true
+
+    calculateScrollPercent() {
+      const scrollTop = Math.max(0, window.scrollY || document.documentElement.scrollTop)
+      // Before article
+      if (scrollTop < this.articleTop) return 0
+      const maxScrollable = this.scrollHeight - this.clientHeight
+      // After article
+      if (maxScrollable <= 0) return 100
+      const progress = Math.min(scrollTop - this.articleTop, maxScrollable)
+      return Math.round((progress / maxScrollable) * 100)
+    }
+
+    updateScrollPercent() {
+      const percent = this.calculateScrollPercent()
+      this.scrollPercentEl.textContent = percent.toString()
+      this.actionBtns.classList.toggle('ended', percent >= 100)
+      this.ticking = false
+    }
+
+    connectedCallback() {
+      this.needPercent = needPercent
+      this.actionBtns = document.getElementById('action-buttons')
+      this.scrollBtn = this.querySelector('button#to-top-btn')
+      this.scrollPercentEl = this.scrollBtn.querySelector('.top-text .text')
+      this.targetHeader = document.getElementById(headerName)
+      this.articleEl = document.getElementById(contentName)
+
+      if (!this.articleEl) {
+        console.error(`Element with ID ${contentName} not found.`)
+        needPercent = false
+      }
+      // Scroll to top action
+      this.scrollBtn.addEventListener('click', this)
+      // Observe header visibility
+      if (this.targetHeader) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            this.actionBtns.classList.toggle('show', !entry.isIntersecting)
+          })
+        })
+        observer.observe(this.targetHeader)
+      } else {
+        console.error(`Element with ID ${headerName} not found.`)
+      }
+      // Scroll percent update
+      if (this.needPercent) {
+        this.scrollHeight = this.articleEl.scrollHeight
+        this.articleTop = this.articleEl.offsetTop
+        this.clientHeight = document.documentElement.clientHeight
+
+        document.addEventListener('scroll', () => {
+          if (!this.ticking) {
+            requestAnimationFrame(() => this.updateScrollPercent())
+            this.ticking = true
+          }
+        })
+      } else {
+        this.actionBtns.classList.add('ended')
+      }
+    }
+
+    handleEvent(event) {
+      if (event.type === 'click') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    }
+  }
+  customElements.define('scroll-button', ScrollBtn)
+})();</script>  <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.BJ-zmHLF.js"></script> </body> </html> <script type="module">function c(){const t=document.getElementById("sidebar"),e=document.getElementById("sidebar-btn"),a=document.getElementById("sidebar-shade");if(!t||!e||!a||e.dataset.sidebarReady==="true")return;e.dataset.sidebarReady="true";function r(){t?.classList.toggle("show"),a?.classList.toggle("show")}e.addEventListener("click",r),a.addEventListener("click",r)}function i(){const t=document.getElementById("reading-progress-bar"),e=document.getElementById("content"),a=document.querySelectorAll("[data-mobile-reading-progress]");if(!e||!t&&a.length===0||e.dataset.progressReady==="true")return;e.dataset.progressReady="true";let r=!1;const o=()=>{const g=Math.max(0,window.scrollY||document.documentElement.scrollTop),n=Math.max(0,e.offsetTop+e.scrollHeight-window.innerHeight),d=n===0?0:Math.min(1,Math.max(0,g/n));t&&(t.style.transform=`scaleX(${d})`),document.querySelectorAll("[data-mobile-reading-progress]").forEach(h=>{h.textContent=`${Math.round(d*100)}%`}),r=!1},s=()=>{r||(r=!0,requestAnimationFrame(o))};document.addEventListener("scroll",s,{passive:!0}),window.addEventListener("resize",s),o()}function l(){document.querySelectorAll("[data-comment-jump]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{document.querySelector(t.dataset.commentJump||"")?.scrollIntoView({behavior:"smooth",block:"start"})}))})}function u(){document.querySelectorAll("[data-mobile-toc]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{const e=document.getElementById("article-toc");if(e instanceof HTMLDetailsElement){e.open=!0,e.scrollIntoView({behavior:"smooth",block:"center"});return}document.getElementById("sidebar-btn")?.click()}))})}function p(t){t.closest("details:not([open])")?.setAttribute("open","")}function m(){document.querySelectorAll("[data-graph-jump]").forEach(t=>{t.dataset.ready!=="true"&&(t.dataset.ready="true",t.addEventListener("click",()=>{const e=document.querySelector(t.dataset.graphJump||"");e&&(p(e),e.scrollIntoView({behavior:"smooth",block:"center"}),e.classList.remove("graph-view-locate-highlight"),e.offsetWidth,e.classList.add("graph-view-locate-highlight"),setTimeout(()=>e.classList.remove("graph-view-locate-highlight"),2200))}))})}c();i();l();u();m();document.addEventListener("astro:page-load",()=>{c(),i(),l(),u(),m()});</script>  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/pure/medium-zoom.min.umd.js"></script> <script>(function(){const selector = ".prose .zoomable";
+const background = "hsl(var(--background) / 0.8)";
+
+  mediumZoom(selector, { background })
+})();</script>  <script type="module" src="/_astro/BlogPost.astro_astro_type_script_index_0_lang.DsRp_Lv-.js"></script> <script type="module">function f(i,n="anchor-highlight"){i.scrollIntoView({behavior:"smooth",block:"center"}),i.classList.remove(n),i.offsetWidth,i.classList.add(n),setTimeout(()=>i.classList.remove(n),2400)}function u(){document.querySelectorAll("a[data-footnote-ref], a[data-footnote-backref]").forEach(e=>{e.addEventListener("click",l=>{const t=e.getAttribute("href");if(!t?.startsWith("#"))return;const s=document.getElementById(t.slice(1));s&&(l.preventDefault(),f(s))})});const i=document.querySelectorAll("a.wikilink"),n=new Map;let a=1;i.forEach(e=>{const t=(e.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/);t&&!n.has(t[1])&&n.set(t[1],a++)}),i.forEach(e=>{if(e.nextElementSibling?.classList.contains("wikilink-locate-btn"))return;const t=(e.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/),s=t?n.get(t[1]):null;if(!s)return;const r=document.createElement("button");r.className="wikilink-locate-btn",r.title="定位到相关链接",r.innerHTML=`<span class="btn-number">${s}</span><span class="btn-arrow">↓</span>`,r.addEventListener("click",d=>{d.preventDefault(),d.stopPropagation();const h=document.getElementById("wikilinks-section");h&&(h.scrollIntoView({behavior:"smooth",block:"center"}),setTimeout(()=>{const c=h.querySelector(`.links-row[data-index="${s}"]`);c&&(c.classList.remove("links-row-highlight"),c.offsetWidth,c.classList.add("links-row-highlight"),setTimeout(()=>c.classList.remove("links-row-highlight"),2e3))},500))}),e.parentNode?.insertBefore(r,e.nextSibling)}),document.querySelector(".outgoing-links-section")?.querySelectorAll(".links-row").forEach(e=>{if(e.querySelector(".links-index"))return;const t=(e.querySelector("a.links-link")?.getAttribute("href")||"").match(/\/blog\/(?:.*\/)?([^/]+)$/),s=t?n.get(t[1]):null;if(s){e.setAttribute("data-index",String(s));const r=document.createElement("span");r.className="links-index",r.textContent=String(s),e.insertBefore(r,e.firstChild)}});const o=new URLSearchParams(window.location.search).get("locate");o&&setTimeout(()=>{const e=o.split("/").filter(Boolean).at(-1),l=Array.from(document.querySelectorAll("a.wikilink")).find(t=>(t.getAttribute("href")||"").split("/").filter(Boolean).at(-1)===e);l&&(f(l,"wikilink-highlight"),window.history.replaceState({},"",window.location.pathname+window.location.hash))},500)}function g(i){i.closest("details:not([open])")?.setAttribute("open","")}function m(){document.documentElement.dataset.relatedNavigationReady!=="true"&&(document.documentElement.dataset.relatedNavigationReady="true",document.addEventListener("click",i=>{const n=i.target?.closest("[data-related-jump]");if(!n)return;const a=n.getAttribute("href"),o=a?.startsWith("#")?document.querySelector(a):null;o&&(i.preventDefault(),g(o),o.scrollIntoView({behavior:"smooth",block:"center"}),a==="#wikilinks-section"?o.querySelectorAll(".links-header").forEach(e=>{e.classList.remove("links-header-highlight"),e.offsetWidth,e.classList.add("links-header-highlight"),setTimeout(()=>e.classList.remove("links-header-highlight"),2e3)}):a==="#blog-graph-view"&&(o.classList.remove("graph-view-locate-highlight"),o.offsetWidth,o.classList.add("graph-view-locate-highlight"),setTimeout(()=>o.classList.remove("graph-view-locate-highlight"),2200)))}))}m();u();document.addEventListener("astro:page-load",u);</script> 

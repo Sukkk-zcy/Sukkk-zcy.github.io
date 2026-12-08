@@ -132,6 +132,8 @@ Schema（`src/content.config.ts`）支持：`title`、`description`、`publishDa
 
 剩余 3 篇为独立文章：CloudFlare ImgBed、PlatformIO、加热台复刻。双链 52 处，说明「相关文章」主要靠正文双链和反链，而不是推荐算法；这是本站已有的优势，应继续保持。
 
+> 注：加热台复刻文章已于 2026-12-07 删除，以上为当时的记录。
+
 ## 四、信息架构问题清单
 
 按影响排序。

@@ -10,6 +10,7 @@
 - **P4**：P4 语言入门、程序结构、V1Model 流水线、P4Runtime
 - **Embedded**：ESP32 开发、Blinker 物联网、固件烧录、硬件 DIY
 - **Devtools**：开发环境搭建、终端配置（Nushell / Starship）、实用工具推荐
+- **AI Agent**：AI Agent 概述与选型、提示词工程、上下文工程、MCP 协议、Agent Skills、AI 热词
 
 ## 技术栈
 
@@ -30,10 +31,9 @@ npm run dev
 
 # 构建
 npm run build
-
-# 部署（推送到 gh-pages 分支）
-.\deploy.ps1
 ```
+
+发布流程见 `AGENTS.md` 的「部署」小节：构建 `dist` 后复制到独立部署目录，推送到 `gh-pages` 分支。仓库中没有 `deploy.ps1`。
 
 ## 联系方式
 

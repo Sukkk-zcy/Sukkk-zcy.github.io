@@ -10,7 +10,7 @@
   --primary-foreground: 33 100% 97%;
   /* Foreground */
   --foreground: 24 10% 15%;
-  --muted-foreground: 30 5% 45%;
+  --muted-foreground: 30 5% 42%;
   /* Background */
   --background: 30 33% 94%;
   --muted: 30 20% 91%;
@@ -167,7 +167,7 @@ body {
 }
 
 :focus-visible {
-  outline: 1px dashed hsl(var(--ring) / 0.8);
+  outline: 2px dashed hsl(var(--ring) / 0.8);
   outline-offset: 4px;
 }
 

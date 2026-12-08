@@ -183,7 +183,7 @@ test('页面标题只输出干净的页面名，不再拼接 • Sukkk 后缀', 
     return node.textContent.trim()
   }
 
-  assert.equal(titleOf('index.html'), 'Home')
+  assert.equal(titleOf('index.html'), '首页')
   assert.equal(titleOf(path.join('blog', 'index.html')), '博客')
 
   const articleDir = fs

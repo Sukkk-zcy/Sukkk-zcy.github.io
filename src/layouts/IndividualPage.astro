@@ -18,15 +18,15 @@ type Props = MarkdownLayoutProps<{
 }
 
 const { frontmatter, headings } = Astro.props
-const { title, description, heroImage, language } = frontmatter
+const { title, description, heroImage, language, back } = frontmatter
 const socialImage = heroImage?.src ?? config.socialCard
 ---
 
 <PageLayout meta={{ title, description, ogImage: socialImage }}>
   <Button
     title='Back'
-    href='#'
-    onclick='history.back(); return false;'
+    href={back ?? '/terms'}
+    onclick='if (history.length > 1) { history.back(); return false; }'
     data-astro-prefetch='false'
     variant='back'
   />

@@ -88,7 +88,7 @@ test('签名 2.6s 落笔后入口才淡入，重播时两者一起重置', () =>
     /animation:\s*home-entry-in 1400ms cubic-bezier\(0\.16, 1, 0\.3, 1\)\s*calc\(var\(--sig-dur, 2\.6s\) \+ 0\.12s\)/
   )
   assert.match(home, /transform:\s*translateY\(8px\)/)
-  assert.match(home, /margin-top:\s*clamp\(180px, 20vh, 220px\)/)
+  assert.match(home, /margin-top:\s*clamp\(178px, 20vh, 220px\)/)
   assert.match(home, /margin-top:\s*clamp\(70px, 9vh, 100px\)/)
   assert.match(home, /data-home-cover/)
   assert.match(home, /\.home-cover\.is-replaying \.home-cover__entry\s*\{\s*animation:\s*none;/)

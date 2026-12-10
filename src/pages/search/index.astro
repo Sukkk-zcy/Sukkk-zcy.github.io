@@ -24,36 +24,58 @@ const meta = {
         placeholder='关键词，例如 P4、OpenFlow、图床'
         autocomplete='off'
         aria-label='搜索关键词'
+        role='combobox'
+        aria-expanded='false'
+        aria-controls='search-results'
+        aria-autocomplete='list'
         data-search-input
       />
       <kbd>/</kbd>
     </form>
 
+    <p class='search-hints' aria-hidden='true'>
+      <kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 清空
+    </p>
+
     <p class='search-status' data-search-status aria-live='polite'>加载索引中…</p>
 
-    <div class='entries' data-search-results></div>
+    <div
+      class='entries'
+      id='search-results'
+      role='listbox'
+      aria-label='搜索结果'
+      data-search-results
+    >
+    </div>
+
+    <div class='search-empty' data-search-empty hidden>
+      <p class='search-empty__lead'>没有找到匹配的文章，换个关键词试试。</p>
+      <p class='search-empty__tags' data-search-empty-tags></p>
+      <a class='search-empty__all' href='/blog/'>查看全部文章 →</a>
+    </div>
   </main>
 </PageLayout>
 
 <script>
-  type IndexEntry = {
-    slug: string
-    title: string
-    description?: string
-    content?: string
-    tags?: string[]
-    categories?: string[]
-    publishDate?: string
-  }
+  import { rankDocuments, tokenizeQuery } from '../../utils/search'
+  import type { SearchDocument } from '../../utils/search'
 
-  type SearchDoc = IndexEntry & { haystack: string }
+  type IndexEntry = SearchDocument
+
+  type SearchDoc = IndexEntry
 
   const form = document.querySelector<HTMLFormElement>('[data-search-form]')
   const input = document.querySelector<HTMLInputElement>('[data-search-input]')
   const status = document.querySelector<HTMLElement>('[data-search-status]')
   const results = document.querySelector<HTMLElement>('[data-search-results]')
+  const empty = document.querySelector<HTMLElement>('[data-search-empty]')
+  const emptyTags = document.querySelector<HTMLElement>('[data-search-empty-tags]')
 
   let docsPromise: Promise<SearchDoc[]> | null = null
+  let allDocs: SearchDoc[] = []
+  let options: HTMLElement[] = []
+  let selectedIndex = -1
+  let activeTokens: string[] = []
 
   const formatDate = (value?: string) => {
     if (!value) return ''
@@ -69,26 +91,44 @@ const meta = {
         if (!response.ok) throw new Error('索引加载失败')
         return response.json() as Promise<Record<string, IndexEntry>>
       })
-      .then((index) =>
-        Object.values(index).map((entry) => ({
-          ...entry,
-          haystack: [
-            entry.title,
-            entry.description ?? '',
-            (entry.tags ?? []).join(' '),
-            (entry.categories ?? []).join(' '),
-            entry.content ?? ''
-          ]
-            .join(' ')
-            .toLocaleLowerCase()
-        }))
-      )
+      .then((index) => Object.values(index))
     return docsPromise
   }
 
-  function makeEntry(doc: SearchDoc) {
+  const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+  /**
+   * 只把命中的片段包进 <mark>，全程用文本节点拼装，不碰 innerHTML：
+   * 索引内容来自文章正文，任何拼接 HTML 的写法都会变成注入面。
+   */
+  function appendHighlighted(parent: HTMLElement, text: string, tokens: string[]) {
+    const valid = tokens.filter(Boolean).sort((a, b) => b.length - a.length)
+    if (!valid.length) {
+      parent.append(document.createTextNode(text))
+      return
+    }
+
+    const pattern = new RegExp(`(${valid.map(escapeRegExp).join('|')})`, 'giu')
+    let last = 0
+    for (const match of text.matchAll(pattern)) {
+      const start = match.index ?? 0
+      if (start > last) parent.append(document.createTextNode(text.slice(last, start)))
+      const mark = document.createElement('mark')
+      mark.className = 'search-hit'
+      mark.textContent = match[0]
+      parent.append(mark)
+      last = start + match[0].length
+    }
+    if (last < text.length) parent.append(document.createTextNode(text.slice(last)))
+  }
+
+  function makeEntry(doc: SearchDoc, index: number) {
     const article = document.createElement('article')
     article.className = 'entry-card'
+    article.id = `search-option-${index}`
+    article.setAttribute('role', 'option')
+    article.setAttribute('aria-selected', 'false')
+    article.dataset.searchOption = ''
 
     const link = document.createElement('a')
     link.className = 'entry-link'
@@ -106,29 +146,88 @@ const meta = {
 
     const title = document.createElement('h2')
     title.className = 'entry-title'
-    title.textContent = doc.title
+    appendHighlighted(title, doc.title, activeTokens)
 
     const excerpt = document.createElement('p')
     excerpt.className = 'entry-excerpt'
     const plain = (doc.content ?? '').replace(/\s+/g, ' ').trim()
-    excerpt.textContent = doc.description?.trim() || plain.slice(0, 120)
+    appendHighlighted(excerpt, doc.description?.trim() || plain.slice(0, 120), activeTokens)
 
     link.append(meta, title, excerpt)
     article.append(link)
     return article
   }
 
-  function render(list: SearchDoc[]) {
-    if (!results || !status) return
-    results.replaceChildren(...list.map((doc) => makeEntry(doc)))
-    if (!list.length) {
-      status.textContent = allDocs.length ? '没有匹配的文章' : '索引里还没有文章'
-      return
-    }
-    status.textContent = `找到 ${list.length} 篇文章`
+  function topTags(limit = 4) {
+    const counts = new Map<string, number>()
+    allDocs.forEach((doc) => {
+      ;(doc.tags ?? []).forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1))
+    })
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, limit)
+      .map(([tag]) => tag)
   }
 
-  let allDocs: SearchDoc[] = []
+  function renderEmptyState(query: string) {
+    if (!empty || !emptyTags) return
+    const shouldShow = Boolean(query) && allDocs.length > 0
+    empty.hidden = !shouldShow
+    if (!shouldShow) {
+      emptyTags.replaceChildren()
+      return
+    }
+
+    const label = document.createElement('span')
+    label.textContent = '热门标签：'
+    emptyTags.replaceChildren(label)
+
+    topTags().forEach((tag) => {
+      const link = document.createElement('a')
+      link.href = `/tags/${encodeURIComponent(tag)}`
+      link.textContent = `#${tag}`
+      emptyTags.append(link)
+    })
+  }
+
+  function setSelected(index: number, scroll = true) {
+    if (!input) return
+    const next = index >= 0 && index < options.length ? index : -1
+    options.forEach((option, i) => {
+      option.setAttribute('aria-selected', String(i === next))
+    })
+    selectedIndex = next
+
+    if (next >= 0) {
+      const option = options[next]
+      input.setAttribute('aria-activedescendant', option.id)
+      if (scroll) option.scrollIntoView({ block: 'nearest' })
+    } else {
+      input.removeAttribute('aria-activedescendant')
+    }
+  }
+
+  function openSelected() {
+    const option = options[selectedIndex]
+    const link = option?.querySelector<HTMLAnchorElement>('a.entry-link')
+    if (link?.href) window.location.href = link.href
+  }
+
+  function render(list: SearchDoc[], query: string) {
+    if (!results || !status) return
+    options = list.map((doc, index) => makeEntry(doc, index))
+    results.replaceChildren(...options)
+
+    if (!list.length) {
+      status.textContent = allDocs.length ? '没有匹配的文章' : '索引里还没有文章'
+    } else {
+      status.textContent = `找到 ${list.length} 篇文章`
+    }
+
+    renderEmptyState(allDocs.length ? query : '')
+    input?.setAttribute('aria-expanded', String(list.length > 0))
+    setSelected(list.length ? 0 : -1, false)
+  }
 
   async function runSearch(query: string) {
     if (!results || !status) return
@@ -139,22 +238,22 @@ const meta = {
       return
     }
 
-    const tokens = query.toLocaleLowerCase().split(/\s+/).filter(Boolean)
-    if (!tokens.length) {
+    const trimmed = query.trim()
+    activeTokens = tokenizeQuery(trimmed)
+
+    if (!trimmed) {
+      options = []
+      selectedIndex = -1
       results.replaceChildren()
+      input?.removeAttribute('aria-activedescendant')
+      input?.setAttribute('aria-expanded', 'false')
+      renderEmptyState('')
       status.textContent = `共 ${allDocs.length} 篇文章，输入关键词开始搜索`
       return
     }
 
-    const matched = allDocs
-      .filter((doc) => tokens.every((token) => doc.haystack.includes(token)))
-      .sort((a, b) => {
-        const timeA = a.publishDate ? new Date(a.publishDate).getTime() : 0
-        const timeB = b.publishDate ? new Date(b.publishDate).getTime() : 0
-        return timeB - timeA
-      })
-      .slice(0, 20)
-    render(matched)
+    const matched = rankDocuments(allDocs, trimmed).slice(0, 20)
+    render(matched, trimmed)
   }
 
   function syncUrl(query: string) {
@@ -188,6 +287,40 @@ const meta = {
         syncUrl(query)
         void runSearch(query)
       }, 220)
+    })
+
+    input.addEventListener('search', () => {
+      const query = input.value.trim()
+      syncUrl(query)
+      void runSearch(query)
+    })
+
+    // 键盘操作只在输入框内接管，鼠标点击与滚动行为保持不变
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (!options.length) return
+        event.preventDefault()
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        const next = selectedIndex < 0 ? 0 : selectedIndex + step
+        setSelected(Math.min(options.length - 1, Math.max(0, next)))
+        return
+      }
+
+      if (event.key === 'Enter') {
+        if (options.length && selectedIndex >= 0) {
+          event.preventDefault()
+          openSelected()
+        }
+        return
+      }
+
+      if (event.key === 'Escape') {
+        if (!input.value && selectedIndex < 0) return
+        event.preventDefault()
+        input.value = ''
+        syncUrl('')
+        void runSearch('')
+      }
     })
 
     document.addEventListener('keydown', (event) => {
@@ -268,5 +401,88 @@ const meta = {
     margin-top: 0;
     padding-top: 0;
     border-top: 0;
+  }
+
+  .search-hints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-items: center;
+    margin-top: 0.55rem;
+    color: hsl(var(--muted-foreground));
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    letter-spacing: 0.04em;
+  }
+
+  .search-hints kbd {
+    padding: 1px 5px;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+  }
+
+  /*
+   * 结果项由脚本创建，不带 Astro 的 scope 属性，样式必须 :global。
+   * 选中态只加左侧细线与标题色，不加底色块；内边距在所有项上常驻并用负外边距
+   * 抵消，避免选中时文字左右位移。
+   */
+  :global(#search-results .entry-card) {
+    padding-inline-start: 0.9rem;
+    margin-inline-start: -0.9rem;
+  }
+
+  :global(#search-results .entry-card[aria-selected='true']) {
+    box-shadow: inset 2px 0 0 hsl(var(--primary));
+  }
+
+  :global(#search-results .entry-card[aria-selected='true'] .entry-title) {
+    color: hsl(var(--primary));
+  }
+
+  :global(mark.search-hit) {
+    padding: 0 0.08em;
+    border-radius: 2px;
+    color: inherit;
+    background: hsl(var(--primary) / 0.16);
+  }
+
+  .search-empty {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid hsl(var(--border) / 0.9);
+    color: hsl(var(--muted-foreground));
+    font-size: 0.875rem;
+  }
+
+  .search-empty[hidden] {
+    display: none;
+  }
+
+  .search-empty__tags {
+    margin-top: 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+  }
+
+  :global(.search-empty__tags a) {
+    margin-inline-start: 0.5rem;
+    color: hsl(var(--primary));
+  }
+
+  .search-empty__all {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: hsl(var(--primary));
+  }
+
+  @media (max-width: 640px) {
+    .search-hints {
+      display: none;
+    }
   }
 </style>

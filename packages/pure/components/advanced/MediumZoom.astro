@@ -13,7 +13,8 @@ const { selector = config.integ.mediumZoom.selector, background = 'hsl(var(--bac
 
 <script is:inline src={`${config.npmCDN}/medium-zoom/dist/pure/medium-zoom.min.umd.js`}></script>
 <script is:inline define:vars={{ selector, background }}>
-  mediumZoom(selector, { background })
+  // 暴露实例给站点侧的增强脚本（多图切换等），不改变本组件自身的开合行为。
+  window.__mediumZoom = mediumZoom(selector, { background })
 </script>
 <style is:global>
   .medium-zoom-overlay {

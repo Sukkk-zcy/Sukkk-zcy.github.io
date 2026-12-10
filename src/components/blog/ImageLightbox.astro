@@ -1,0 +1,228 @@
+---
+/**
+ * 文章多图灯箱：在 MediumZoom 之上补一层极轻的切换 UI。
+ *
+ * MediumZoom 1.1.2 的实例方法里没有「换图」，已打开时再调 open() 会被忽略，
+ * 所以切换走 close() → open({ target })：保留它自己的缩放动画、点击关闭与
+ * Esc 关闭，不加依赖、不复制图片节点。
+ *
+ * 单图文章（getImages().length < 2）完全不显示这套 UI。
+ */
+---
+<script>
+  type ZoomImage = HTMLImageElement
+
+  interface MediumZoomInstance {
+    getImages(): ZoomImage[]
+    getZoomedImage(): ZoomImage | null
+    open(options?: { target?: ZoomImage }): Promise<unknown>
+    close(): Promise<unknown>
+    on(event: string, handler: (event: Event) => void): MediumZoomInstance
+  }
+
+  const zoomInstance = (window as unknown as { __mediumZoom?: MediumZoomInstance }).__mediumZoom
+
+  if (zoomInstance) {
+    const zoom = zoomInstance
+    let ui: HTMLElement | null = null
+    let countEl: HTMLElement | null = null
+    let prevBtn: HTMLButtonElement | null = null
+    let nextBtn: HTMLButtonElement | null = null
+    let busy = false
+
+    const visibleImages = () => zoom.getImages().filter((image) => image.getClientRects().length > 0)
+
+    function ensureUi() {
+      if (ui && document.body.contains(ui)) return
+      ui = document.createElement('div')
+      ui.className = 'image-lightbox-ui'
+      ui.hidden = true
+      ui.setAttribute('aria-hidden', 'true')
+
+      prevBtn = document.createElement('button')
+      prevBtn.type = 'button'
+      prevBtn.className = 'image-lightbox-ui__nav image-lightbox-ui__nav--prev'
+      prevBtn.setAttribute('aria-label', '上一张')
+      prevBtn.textContent = '‹'
+
+      const meta = document.createElement('div')
+      meta.className = 'image-lightbox-ui__meta'
+      countEl = document.createElement('span')
+      countEl.className = 'image-lightbox-ui__count'
+      const hint = document.createElement('span')
+      hint.className = 'image-lightbox-ui__hint'
+      hint.textContent = '← → 切换 · Esc 关闭'
+      meta.append(countEl, hint)
+
+      nextBtn = document.createElement('button')
+      nextBtn.type = 'button'
+      nextBtn.className = 'image-lightbox-ui__nav image-lightbox-ui__nav--next'
+      nextBtn.setAttribute('aria-label', '下一张')
+      nextBtn.textContent = '›'
+
+      ui.append(prevBtn, meta, nextBtn)
+      document.body.append(ui)
+
+      prevBtn.addEventListener('click', (event) => {
+        event.stopPropagation()
+        void go(-1)
+      })
+      nextBtn.addEventListener('click', (event) => {
+        event.stopPropagation()
+        void go(1)
+      })
+    }
+
+    function hideUi() {
+      if (ui) ui.hidden = true
+    }
+
+    function updateUi() {
+      ensureUi()
+      const list = visibleImages()
+      const current = zoom.getZoomedImage()
+      const index = current ? list.indexOf(current) : -1
+
+      if (!ui || !countEl || !prevBtn || !nextBtn || list.length < 2 || index < 0) {
+        hideUi()
+        return
+      }
+
+      countEl.textContent = `${index + 1} / ${list.length}`
+      prevBtn.disabled = index === 0
+      nextBtn.disabled = index === list.length - 1
+      ui.hidden = false
+    }
+
+    async function go(delta: number) {
+      if (busy) return
+      const list = visibleImages()
+      const current = zoom.getZoomedImage()
+      const index = current ? list.indexOf(current) : -1
+      const target = index >= 0 ? list[index + delta] : undefined
+      if (!target) return
+
+      busy = true
+      try {
+        await zoom.close()
+        await zoom.open({ target })
+      } finally {
+        busy = false
+        updateUi()
+      }
+    }
+
+    const init = () => {
+      if (document.documentElement.dataset.imageLightboxReady === 'true') {
+        updateUi()
+        return
+      }
+      document.documentElement.dataset.imageLightboxReady = 'true'
+
+      zoom.on('open', updateUi)
+      zoom.on('close', hideUi)
+
+      document.addEventListener('keydown', (event) => {
+        if (!document.body.classList.contains('medium-zoom--opened')) return
+        if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          void go(1)
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          void go(-1)
+        }
+      })
+    }
+
+    init()
+    document.addEventListener('astro:page-load', init)
+  }
+</script>
+
+<style is:global>
+  .image-lightbox-ui {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.75rem;
+    /* 只有按钮接收点击，其余区域留给 MediumZoom 的「点遮罩关闭」 */
+    pointer-events: none;
+    font-family: var(--font-mono);
+  }
+
+  .image-lightbox-ui[hidden] {
+    display: none;
+  }
+
+  .image-lightbox-ui__meta {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid hsl(var(--border) / 0.8);
+    border-radius: 999px;
+    color: hsl(var(--muted-foreground));
+    background: hsl(var(--background) / 0.86);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    transform: translateX(-50%);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .image-lightbox-ui__count {
+    color: hsl(var(--foreground));
+  }
+
+  .image-lightbox-ui__nav {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    place-items: center;
+    border: 1px solid hsl(var(--border) / 0.8);
+    border-radius: 50%;
+    color: hsl(var(--foreground));
+    background: hsl(var(--background) / 0.86);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+    transition:
+      color 160ms var(--ease-standard),
+      border-color 160ms var(--ease-standard);
+  }
+
+  .image-lightbox-ui__nav:hover:not(:disabled) {
+    border-color: hsl(var(--primary) / 0.6);
+    color: hsl(var(--primary));
+  }
+
+  .image-lightbox-ui__nav:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  @media (max-width: 640px) {
+    .image-lightbox-ui__hint {
+      display: none;
+    }
+
+    .image-lightbox-ui {
+      padding: 0 0.35rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .image-lightbox-ui__nav {
+      transition: none;
+    }
+  }
+</style>

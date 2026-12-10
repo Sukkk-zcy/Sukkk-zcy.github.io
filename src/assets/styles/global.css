@@ -287,7 +287,7 @@ html:not([data-theme='dark']) pre.mermaid {
           position: sticky;
           content: counter(step);
           counter-increment: step;
-          color: hsl(var(--muted-foreground) / 0.6);
+          color: hsl(var(--muted-foreground));
           background-color: hsl(var(--muted) / var(--un-bg-opacity, 1));
           inset-inline-start: 0;
           justify-content: end;

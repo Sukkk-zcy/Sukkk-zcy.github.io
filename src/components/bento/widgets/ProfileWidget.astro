@@ -7,7 +7,9 @@ import { Icon } from 'astro-pure/user'
 
 const imagePath = config.logo.src
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/*.{jpeg,jpg,png,gif,avif,webp}')
-if (!images[imagePath]) throw new Error(`"${imagePath}" does not exist in glob`)
+// logo.src 也可以指向 public/ 下的静态文件（如 /avatar.jpg），此时没有 ImageMetadata。
+const logoModule = images[imagePath]
+const logoAlt = config.logo.alt || 'Profile'
 ---
 
 <BentoCard class="col-span-1 md:col-span-2 row-span-2 flex flex-col justify-between">
@@ -26,13 +28,24 @@ if (!images[imagePath]) throw new Error(`"${imagePath}" does not exist in glob`)
       </p>
     </div>
 
-    <Image
-      src={images[imagePath]()}
-      alt="Profile"
-      class="shrink-0 size-16 md:size-20 rounded-full border border-border object-cover"
-      width={80}
-      height={80}
-    />
+    {logoModule ? (
+      <Image
+        src={logoModule()}
+        alt={logoAlt}
+        class="shrink-0 size-16 md:size-20 rounded-full border border-border object-cover"
+        width={80}
+        height={80}
+      />
+    ) : (
+      <img
+        src={imagePath}
+        alt={logoAlt}
+        class="shrink-0 size-16 md:size-20 rounded-full border border-border object-cover"
+        width={80}
+        height={80}
+        loading="lazy"
+      />
+    )}
   </div>
 
   <div class="mt-6 flex items-center gap-2">

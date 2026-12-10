@@ -13,7 +13,7 @@
     "preview": "astro preview",
     "sync": "astro sync",
     "check": "astro check",
-    "test": "node --test tests/home-links.test.mjs tests/rss-content.test.ts tests/article-ui.test.mjs tests/markdown-rendering.test.ts",
+    "test": "node --test tests/home-links.test.mjs tests/rss-content.test.ts tests/article-ui.test.mjs tests/markdown-rendering.test.ts tests/search-ranking.test.ts",
     "test:render": "npm run build && node --test tests/rendered-content.test.ts",
     "astro": "astro",
     "pure": "astro-pure",

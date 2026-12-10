@@ -13,6 +13,7 @@ import PageLayout from '@/layouts/ContentLayout.astro'
 import ArticleKnowledge from '@/components/blog/ArticleKnowledge.astro'
 import ArticleOverview from '@/components/blog/ArticleOverview.astro'
 import CategoryBreadcrumbs from '@/components/blog/CategoryBreadcrumbs.astro'
+import ImageLightbox from '@/components/blog/ImageLightbox.astro'
 import SeriesNav from '@/components/blog/SeriesNav.astro'
 import type { Backlink } from '@/utils/backlinks'
 import { getPostSlug } from '@/utils/content-paths'
@@ -116,6 +117,7 @@ const hasSeries = seriesMembers.length > 1 && seriesPosition > 0
 </PageLayout>
 
 {config.integ.mediumZoom.enable && <MediumZoom />}
+{config.integ.mediumZoom.enable && <ImageLightbox />}
 
 <script>
   import('@/components/scripts/wikilink-preview.ts').catch((err) => {
@@ -238,6 +240,72 @@ const hasSeries = seriesMembers.length > 1 && seriesPosition > 0
     target.closest('details:not([open])')?.setAttribute('open', '')
   }
 
+  /**
+   * 目录跟随滚动：取「最后一个已越过视口上沿的标题」作为当前小节。
+   * 只改文字色与 aria-current，折叠态 <details>、点击跳转和布局都不动。
+   */
+  function initTocScrollSpy() {
+    const toc = document.getElementById('article-toc')
+    if (!toc || toc.dataset.spyReady === 'true') return
+
+    const entries = Array.from(toc.querySelectorAll<HTMLAnchorElement>('.article-toc__item a'))
+      .map((link) => {
+        const raw = (link.getAttribute('href') ?? '').replace(/^#/, '')
+        if (!raw) return null
+        let id = raw
+        try {
+          id = decodeURIComponent(raw)
+        } catch {
+          /* 保留原始值 */
+        }
+        const target = document.getElementById(id) ?? document.getElementById(raw)
+        return target ? { link, target } : null
+      })
+      .filter((entry): entry is { link: HTMLAnchorElement; target: HTMLElement } => entry !== null)
+
+    if (entries.length < 2) return
+    toc.dataset.spyReady = 'true'
+
+    let active: HTMLAnchorElement | null = null
+    const setActive = (link: HTMLAnchorElement | null) => {
+      if (link === active) return
+      active?.removeAttribute('aria-current')
+      active?.classList.remove('is-active')
+      active = link
+      if (link) {
+        link.setAttribute('aria-current', 'location')
+        link.classList.add('is-active')
+      }
+    }
+
+    const update = () => {
+      if (!toc.isConnected) return
+      // 顶栏 3.5rem + 一点余量：标题滚过这条线才算「当前」
+      const threshold = 120
+      let current = entries[0]
+      for (const entry of entries) {
+        if (entry.target.getBoundingClientRect().top > threshold) break
+        current = entry
+      }
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+      setActive((atBottom ? entries[entries.length - 1] : current).link)
+    }
+
+    let ticking = false
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        update()
+        ticking = false
+      })
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    update()
+  }
+
   function setupRelatedNavigation() {
     if (document.documentElement.dataset.relatedNavigationReady === 'true') return
     document.documentElement.dataset.relatedNavigationReady = 'true'
@@ -274,7 +342,11 @@ const hasSeries = seriesMembers.length > 1 && seriesPosition > 0
 
   setupRelatedNavigation()
   initBlogNavigation()
-  document.addEventListener('astro:page-load', initBlogNavigation)
+  initTocScrollSpy()
+  document.addEventListener('astro:page-load', () => {
+    initBlogNavigation()
+    initTocScrollSpy()
+  })
 </script>
 
 <style>
@@ -308,7 +380,6 @@ const hasSeries = seriesMembers.length > 1 && seriesPosition > 0
   .article-toc summary::after {
     content: '＋';
     font-size: 0.75rem;
-    opacity: 0.6;
     transition: transform 200ms var(--ease-standard);
   }
 
@@ -323,7 +394,6 @@ const hasSeries = seriesMembers.length > 1 && seriesPosition > 0
   .article-toc__count {
     margin-inline-start: auto;
     margin-inline-end: 0.75rem;
-    opacity: 0.6;
   }
 
   .article-toc__list {
@@ -349,11 +419,17 @@ const hasSeries = seriesMembers.length > 1 && seriesPosition > 0
 
   .article-toc__item a::before {
     content: counter(toc, decimal-leading-zero);
-    color: hsl(var(--muted-foreground) / 0.55);
+    color: hsl(var(--muted-foreground));
     font-size: 0.625rem;
   }
 
   .article-toc__item a:hover {
+    color: hsl(var(--primary));
+  }
+
+  /* 跟随滚动的高亮：只改文字色，不加底色块、不改行高 */
+  .article-toc__item a.is-active,
+  .article-toc__item a.is-active::before {
     color: hsl(var(--primary));
   }
 

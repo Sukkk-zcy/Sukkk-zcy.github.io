@@ -10,7 +10,9 @@
   --primary-foreground: 33 100% 97%;
   /* Foreground */
   --foreground: 24 10% 15%;
-  --muted-foreground: 30 5% 42%;
+  /* 40%：对 --background 约 5.0:1，对 --muted / --accent 底色约 4.67 / 4.59:1。
+     42% 时落在 --muted / --accent 上只有 4.33 / 4.26:1，低于 AA。 */
+  --muted-foreground: 30 5% 40%;
   /* Background */
   --background: 30 33% 94%;
   --muted: 30 20% 91%;
@@ -361,7 +363,8 @@ h6 {
   font-weight: 400;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  opacity: 0.7;
+  /* 不再叠 opacity：0.7 会把已调深的 muted-foreground 再压到约 3:1。
+     辅助层级靠 10px 字号和字距维持，不靠降低对比度。 */
 }
 
 .subtle-link {

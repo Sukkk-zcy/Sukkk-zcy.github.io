@@ -75,28 +75,16 @@ npm run build
 if ($LASTEXITCODE -ne 0) { throw '构建失败，停止部署' }
 
 New-Item -Path 'dist\.nojekyll' -ItemType File -Force | Out-Null
-if (Test-Path -LiteralPath 'deploy-temp') {
-  throw 'deploy-temp 已存在，请先检查并另行处理，避免混入旧文件'
-}
-New-Item -Path 'deploy-temp' -ItemType Directory -ErrorAction Stop | Out-Null
-Get-ChildItem -LiteralPath 'dist' -Force |
-  Copy-Item -Destination 'deploy-temp' -Recurse -Force -ErrorAction Stop
-
-Push-Location 'deploy-temp'
-try {
-  git init -b master
-  if ($LASTEXITCODE -ne 0) { throw 'Git 初始化失败' }
-  git add .
-  if ($LASTEXITCODE -ne 0) { throw '暂存失败' }
-  git commit -m "deploy: $(Get-Date -Format 'yyyy-MM-dd')" -m 'Made-with: Proma'
-  if ($LASTEXITCODE -ne 0) { throw '提交失败' }
-  git push -f git@github.com:Sukkk-zcy/Sukkk-zcy.github.io.git master:gh-pages
-  if ($LASTEXITCODE -ne 0) { throw '推送失败' }
-} finally {
-  Pop-Location
-}
-# 部署目录保留供检查；确认无须保留后再清理，不自动删除。
+# 只检查现有独立部署仓，不初始化、不删除、不推送。
+$repo = (Resolve-Path -LiteralPath './deploy-temp' -ErrorAction Stop).Path
+$root = git -C $repo rev-parse --show-toplevel
+if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($root) -ne $repo) { throw '部署仓路径异常' }
+$changes = git -C $repo status --porcelain
+if ($LASTEXITCODE -ne 0 -or $changes) { throw '请先核对部署仓改动' }
+git -C $repo log -1 --oneline
 ```
+
+发布前核对 origin、远端 gh-pages 与本地 master 的提交，确认可回滚。取得发布授权后再同步 dist 内容，保留部署仓的 .git 和 .nojekyll，复核差异后提交。优先使用普通快进推送，遇到分叉先停下核对历史，禁止直接强推。
 
 ## 文章管理
 
@@ -131,7 +119,7 @@ comment: true
 
 - **图床地址**: `https://sukk-imgbed.pages.dev`
 - **图床管理后台**: `https://sukk-imgbed.pages.dev/dashboard`
-- **认证码**: 不写入仓库，见本机 `C:\Users\29016\.orca\imgbed-auth.txt`（2026-12-06 已在后台更换，旧码作废）
+- **认证码**: 不写入仓库，使用本机 `%USERPROFILE%\.config\sukk-imgbed\auth.txt`，不得在日志或对话中输出。
 - **上传方式**: Telegram Bot（CloudFlare ImgBed 方案）
 - Markdown 中引用：`![描述](https://sukk-imgbed.pages.dev/file/xxx.png)`
 
@@ -262,7 +250,7 @@ Linux / WSL 与 Windows 的 `node_modules` 不可直接复用，迁移平台时�
 | 本地预览 | 构建后 `npm run preview`，检查文章、分类、搜索与知识图谱等受影响页面。 |
 | 仅检查、不自动修复源码 | `npx --no-install eslint "src/**/*.{js,ts,jsx,tsx,astro}"`；指定文件的格式检查用 `npx --no-install prettier --check <文件路径>`。 |
 | 自动修改文件 | `npm run lint` 含 `--fix`，`npm run format` 含 `--write`；`npm run yijiansilian` 也会修改文件，不能当作只读自检。 |
-| 清理 | `npm run clean` 会递归删除 `.astro`、`.vercel`、`dist`、`deploy-temp`；必须先确认这些产物无须保留，不作例行验证。 |
+| 清理 | `npm run clean` 会递归删除 `.astro`、`.vercel`、`dist`，保留独立仓 `deploy-temp`；必须先确认这些产物无须保留，不作例行验证。 |
 
 - 根 manifest 已有上述针对性 `test` 脚本；主题包自身的 `test` 仍仅输出“no test specified”并以失败退出，勿与根测试混淆。`.github/workflows/` 为空；不要将类型检查、构建或历史报告冒称为全站测试覆盖。
 - `public/.nojekyll` 已存在；发布仍按上文取得确认并检查产物。README 中的 `.\deploy.ps1` 目前无对应文件，不可直接照抄执行；部署入口以上文人工流程为准。
@@ -270,24 +258,26 @@ Linux / WSL 与 Windows 的 `node_modules` 不可直接复用，迁移平台时�
 
 ### 关键文档索引
 
-- `README.md`：站点简介、分类和技术栈入口；部署脚本示例有上述缺口。
+历史报告原路径已失效，以下保留当时的摘要。当前维护请以 [项目说明](README.md)、[构建与测试命令](package.json) 和实际仓库状态为准。
+
+- `README.md`：站点简介、分类和技术栈入口。发布前参见上方部署检查。
 - `docs/REVIEW-2026-08.md`：2026-08-20 的审查与建议，是历史证据而非当前待办或用户画像，不能直接把全部问题视为仍未解决。
 - `docs/BUGFIX-2026-08.md`：对应修复、误报澄清与当时验证结果。阅读审查结论时应一并核对；其中 Linux 路径与部署示例不是当前 Windows 执行入口。
-- [2026-10-15 迁移报告](C:/Users/29016/.proma/agent-workspaces/blog/77ec985c-716b-4ae1-9c0a-2e7489dd3b12/migration-report.md)：Windows 迁移、旧副本删除、备份和回退证据。正文包含私有配置的保存位置，不公开上传报告或备份。
-- [2026-10-15 全面自检报告](C:/Users/29016/.proma/agent-workspaces/blog/77ec985c-716b-4ae1-9c0a-2e7489dd3b12/fullcheck-report.md)：文章结构、构建、HTTP 和浏览器的历史验证结果及未解决项；不是当前每次修改后的自动验收。
+- 2026-10-15 迁移报告（本机原报告缺失）：Windows 迁移、旧副本删除、备份和回退证据。正文包含私有配置的保存位置，不公开上传报告或备份。
+- 2026-10-15 全面自检报告（本机原报告缺失）：文章结构、构建、HTTP 和浏览器的历史验证结果及未解决项；不是当前每次修改后的自动验收。
 
 ### 历史复核补充（2026-10-15）
 
 - 当日 19:33（GMT+8）的自检最终记录确认：测试文章只保留本地，未提交、推送或部署。随后用户在本会话明确确认“删除 C1–C4”，已于 2026-10-15 删除 `src/content/blog/Devtools/windows-blog-publish-test.mdx`；本轮未重建或发布，现有 `dist` 不作为最新内容基线，后续部署前必须重新构建。旧自检报告中 21 篇文章及测试页的结果仅代表删除前状态。
 - 上述早期自检报告曾记录依赖告警37项、首页失效入口和RSS兼容问题；2026-10-15 晚间修复后，本地重新审计为9项（critical 1、high 1、moderate 1、low 6），首页引用与RSS正文扫描通过。剩余项涉及Astro主版本及其图片/数学依赖，不能视为已通过安全审计；不使用强制升级或不兼容override来隐藏告警。
-- [2026-10-15 修复与剩余风险报告](C:/Users/29016/.proma/agent-workspaces/blog/77ec985c-716b-4ae1-9c0a-2e7489dd3b12/remediation/report.md)：12项针对性测试、173文件类型检查、74页构建和312项HTTP验证通过，20篇原文章未改动。该报告生成时仅重建本地 dist，尚未发布；后续发布状态见下条。
-- [2026-10-15 发布记录](C:/Users/29016/.proma/agent-workspaces/blog/70d5c40c-8e28-415d-b298-4ff80ca15bc1/deployment/report.md)：经用户授权，已于当日 21:28（GMT+8）完成部署核验，`gh-pages` 提交为 `8aea01b053f16b16aff8339fbe7657c02184a21d`，GitHub Pages 任务成功；本轮重新通过 12 项测试、173 文件检查、74 页构建，线上 312 个文件 HTTP 与内容比对全部通过，RSS 的 20 条文章正文有效。源码 main 仍未提交或推送；此前 9 项依赖风险未在本轮解决或重新审计。
+- 2026-10-15 修复与剩余风险报告（本机原报告缺失）：12项针对性测试、173文件类型检查、74页构建和312项HTTP验证通过，20篇原文章未改动。该报告生成时仅重建本地 dist，尚未发布；后续发布状态见下条。
+- 2026-10-15 发布记录（本机原报告缺失）：经用户授权，已于当日 21:28（GMT+8）完成部署核验，`gh-pages` 提交为 `8aea01b053f16b16aff8339fbe7657c02184a21d`，GitHub Pages 任务成功；本轮重新通过 12 项测试、173 文件检查、74 页构建，线上 312 个文件 HTTP 与内容比对全部通过，RSS 的 20 条文章正文有效。源码 main 仍未提交或推送；此前 9 项依赖风险未在本轮解决或重新审计。
 - 发布安全补充：新建独立部署仓库后，在 `git add` 前设置仓库级 `git config core.autocrlf false`（不改全局配置）；推送前保留旧部署提交，并优先使用带精确旧提交约束的 `--force-with-lease` 替代无条件 `-f`。本次 `deploy-temp/` 保留了 `refs/deploy-backups/previous-gh-pages`（旧版本 `9cec02e`），不可未经检查自动清理；回滚仍须授权。
 ### 内容渲染复核补充（2026-10-16）
 
 - 共享 Markdown/MDX 插件入口为 `src/plugins/markdown-config.ts`；`astro.config.ts` 同时供给 unified processor 与 MDX 兼容数组。当前 `@astrojs/mdx@5.0.6` 不继承 processor 的隐式 GFM 默认值，必须显式注册 `remark-gfm`；不要因弃用提示直接删掉 MDX 仍读取的兼容数组。`src/plugins/remark-mermaid.ts` 在代码高亮前生成 Mermaid 容器，浏览器渲染仍由 `astro-mermaid` 负责。
 - `src/plugins/remark-wikilinks.ts` 会重组表格内被 GFM 竖线拆开的 `[[目标|别名]]` 单元格，再解析链接；改动 GFM 或双链时须验证列数及后续文字，不能只检查表格数量。中文标点紧邻粗体分隔符时也应检查是否残留星号。
-- 本轮本地验收：20 篇、52 张表格/696 个单元格、32 个 Mermaid、99 个围栏代码块、52 个双链、26 张图片；22 项单元/结构/编译测试和21项构建产物检查通过，180文件类型检查、74页构建通过。此处是截至当轮的快照，不作为以后修改后的验收结论。随后经用户授权，表格修复已于当日15:05（GMT+8）完成上线核验，gh-pages提交为`131c19039e68cb45ba408d5ba7e3d396df7848fa`，Pages任务成功，线上20篇文章HTML与本地哈希一致。旧版`3f1a706`保留于部署仓库的`refs/deploy-backups/pre-table-fix-20261016-1500`，main源码仍未提交或推送；详见[发布记录](C:/Users/29016/.proma/agent-workspaces/blog/ba322364-3a0c-415c-a4b3-4529c2a61bb7/deployment-table-fix.md)。详见 [渲染检查报告](C:/Users/29016/.proma/agent-workspaces/blog/ba322364-3a0c-415c-a4b3-4529c2a61bb7/rendering-check-report.md)。
+- 本轮本地验收：20 篇、52 张表格/696 个单元格、32 个 Mermaid、99 个围栏代码块、52 个双链、26 张图片；22 项单元/结构/编译测试和21项构建产物检查通过，180文件类型检查、74页构建通过。此处是截至当轮的快照，不作为以后修改后的验收结论。随后经用户授权，表格修复已于当日15:05（GMT+8）完成上线核验，gh-pages提交为`131c19039e68cb45ba408d5ba7e3d396df7848fa`，Pages任务成功，线上20篇文章HTML与本地哈希一致。旧版`3f1a706`保留于部署仓库的`refs/deploy-backups/pre-table-fix-20261016-1500`，main源码仍未提交或推送；详见发布记录（本机原报告缺失）。详见 渲染检查报告（本机原报告缺失）。
 <!-- proma:project-map:end -->
 
 <!-- proma:knowledge-maintenance:start -->

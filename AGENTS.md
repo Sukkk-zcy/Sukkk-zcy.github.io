@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## 维护入口补充（2026-12-30）
+
+- 博客源码仓库位于 `E:\BLOG`，分支为 `main`。`deploy-temp` 是独立部署仓库，本地 `master` 对应远端 `gh-pages`。`Github/Sukkk-zcy` 是独立的 GitHub 个人主页仓库。
+- 当日文章源文件共 27 篇，分布在 `ai-agent`（6）、`Devtools`（6）、`Embedded`（5）、`P4`（3）、`SDN`（7）。下文较早的计数仅供历史参考。
+- 根目录 `npm test` 还包含 `tests/search-ranking.test.ts` 与 `tests/search-content.test.ts`。`npm run test:browser` 会重新构建，并使用本机 Edge 验证搜索交互和双链预览；浏览器路径可用 `BROWSER_PATH` 覆盖。部署前重新核验远端分支及回滚引用，当日部署仓库未见下文历史记录中的 `refs/deploy-backups/*`。
+
 ## 语言偏好
 
 **必须使用中文**与用户交互。这是一个博客运维项目。

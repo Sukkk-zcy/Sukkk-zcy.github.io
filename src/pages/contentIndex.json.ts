@@ -8,6 +8,7 @@ import { visit } from 'unist-util-visit'
 
 import { resolveContentId } from '@/utils/backlinks'
 import { getPostCategorySegments, getPostPath, getPostSlug } from '@/utils/content-paths'
+import { extractSearchText } from '@/utils/search-content'
 
 interface ContentDetails {
   slug: string
@@ -24,21 +25,6 @@ interface ContentDetails {
 
 interface ContentIndex {
   [slug: string]: ContentDetails
-}
-
-// Extract text content from markdown AST, removing markdown syntax
-function extractText(node: Root): string {
-  const textParts: string[] = []
-
-  visit(node, (node) => {
-    if (node.type === 'text') {
-      textParts.push(node.value)
-    } else if (node.type === 'code' && 'value' in node) {
-      textParts.push(node.value)
-    }
-  })
-
-  return textParts.join(' ').replace(/\s+/g, ' ').trim()
 }
 
 // Get slug from collection entry
@@ -148,7 +134,7 @@ const GET = async (_context: AstroGlobal) => {
     // Parse markdown to extract text and links
     if (!entry.body) continue
     const ast = unified().use(remarkParse).parse(entry.body)
-    const textContent = extractText(ast as Root)
+    const textContent = extractSearchText(ast as Root)
     // Pass raw content and collection to extract wikilinks
     const links = extractLinks(ast as Root, entry.body).map((link) => {
       if (entry.collection !== 'blog' || !link.startsWith('/blog/')) return link

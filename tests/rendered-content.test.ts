@@ -265,6 +265,34 @@ test('构建后全部 HTML 的站内链接、锚点与本地资源有效', () =>
   assert.deepEqual([...errors], [], '发现无效站内链接或资源')
 })
 
+test('构建后的搜索索引包含每篇文章的行内代码', () => {
+  const contentIndex = JSON.parse(
+    fs.readFileSync(path.join(root, 'contentIndex.json'), 'utf8')
+  ) as Record<string, { title: string; content: string }>
+  const entries = Object.values(contentIndex)
+  const missing: string[] = []
+  let checked = 0
+
+  for (const file of sourceFiles) {
+    const fullPath = path.resolve('src/content/blog', file)
+    const { frontmatter, content } = parseFrontmatter(fs.readFileSync(fullPath, 'utf8'))
+    if (frontmatter.draft) continue
+
+    const entry = entries.find((item) => item.title === frontmatter.title)
+    assert.ok(entry, `搜索索引缺少文章：${file}`)
+
+    const tree = unified().use(remarkParse).parse(content)
+    visit(tree, (node: any) => {
+      if (node.type !== 'inlineCode' || !node.value) return
+      checked++
+      if (!entry.content.includes(node.value)) missing.push(`${file}: ${node.value}`)
+    })
+  }
+
+  assert.ok(checked > 0, '文章中没有可验证的行内代码')
+  assert.deepEqual(missing, [], '搜索索引遗漏了行内代码')
+})
+
 test.after(() => {
   if (process.env.RENDER_AUDIT_REPORT) {
     fs.writeFileSync(

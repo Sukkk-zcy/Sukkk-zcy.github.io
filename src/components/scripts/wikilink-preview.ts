@@ -28,6 +28,11 @@ interface PreviewInstance {
   childInstances: Set<Instance>
 }
 
+interface PreviewDocument {
+  title: string
+  contents: Element[]
+}
+
 const p = new DOMParser()
 let contentIndex: ContentIndex | null = null
 
@@ -77,77 +82,85 @@ function normalizeRelativeURLs(el: Element | Document, destination: string | URL
   })
 }
 
-// Fetch content from URL
-async function fetchContent(slug: string): Promise<Element[]> {
+// Fetch content and title from URL
+async function fetchContent(slug: string): Promise<PreviewDocument> {
   const targetUrl = resolveUrl(slug)
-  const contents = await fetch(targetUrl)
-    .then((res) => res.text())
-    .then((contents) => {
-      if (contents === undefined) {
-        throw new Error(`Could not fetch ${targetUrl}`)
-      }
-      const html = p.parseFromString(contents ?? '', 'text/html')
+  const response = await fetch(targetUrl)
+  if (!response.ok) throw new Error(`Could not fetch ${targetUrl}: ${response.status}`)
 
-      // Astro static redirects generate HTML with a meta refresh tag.
-      // fetch() doesn't follow these, so we need to handle them manually.
-      const metaRefresh = html.querySelector('meta[http-equiv="refresh"]')
-      if (metaRefresh) {
-        const contentAttr = metaRefresh.getAttribute('content')
-        const match = contentAttr?.match(/url=([^;]*)/i)
-        if (match && match[1]) {
-          const redirectUrl = match[1].replace(/^['"]|['"]$/g, '').trim()
-          return fetchContent(redirectUrl)
-        }
-      }
+  const html = p.parseFromString(await response.text(), 'text/html')
 
-      normalizeRelativeURLs(html, targetUrl)
-      // Get main content area
-      const mainContent =
-        html.querySelector('article, #content, .prose, main') || html.body
+  // Astro static redirects generate HTML with a meta refresh tag.
+  // fetch() doesn't follow these, so we need to handle them manually.
+  const metaRefresh = html.querySelector('meta[http-equiv="refresh"]')
+  if (metaRefresh) {
+    const contentAttr = metaRefresh.getAttribute('content')
+    const match = contentAttr?.match(/url=([^;]*)/i)
+    if (match && match[1]) {
+      const redirectUrl = match[1].replace(/^['"]|['"]$/g, '').trim()
+      return fetchContent(redirectUrl)
+    }
+  }
 
-      // Remove TOC and sidebar elements
-      const elementsToRemove = mainContent.querySelectorAll(
-        'aside, #sidebar, toc-heading, .toc, [class*="toc"], [id*="toc"], [class*="sidebar"], [id*="sidebar"], nav[class*="toc"]'
-      )
-      elementsToRemove.forEach((el) => el.remove())
+  normalizeRelativeURLs(html, targetUrl)
+  const title = html.querySelector('h1.post-title, article h1, h1')?.textContent?.trim() ?? ''
+  // Get main content area
+  const mainContent = html.querySelector('article, #content, .prose, main') || html.body
 
-      // Filter out TOC-related elements from children
-      const contentElements: Element[] = []
-      for (const child of Array.from(mainContent.children)) {
-        // Skip TOC, sidebar, and other navigation elements
-        if (
-          child.id === 'content-header' ||
-          child.id === 'sidebar' ||
-          child.classList.contains('toc') ||
-          child.classList.contains('sidebar') ||
-          child.tagName === 'ASIDE' ||
-          (child.tagName === 'NAV' &&
-            (child.classList.contains('toc') || child.id?.includes('toc')))
-        ) {
-          continue
-        }
-        contentElements.push(child)
-      }
+  // Remove TOC and sidebar elements
+  const elementsToRemove = mainContent.querySelectorAll(
+    'aside, #sidebar, toc-heading, .toc, [class*="toc"], [id*="toc"], [class*="sidebar"], [id*="sidebar"], nav[class*="toc"]'
+  )
+  elementsToRemove.forEach((el) => el.remove())
 
-      return contentElements
-    })
+  // Filter out TOC-related elements from children
+  const contentElements: Element[] = []
+  for (const child of Array.from(mainContent.children)) {
+    // Skip TOC, sidebar, and other navigation elements
+    if (
+      child.id === 'content-header' ||
+      child.id === 'sidebar' ||
+      child.classList.contains('toc') ||
+      child.classList.contains('sidebar') ||
+      child.tagName === 'ASIDE' ||
+      (child.tagName === 'NAV' && (child.classList.contains('toc') || child.id?.includes('toc')))
+    ) {
+      continue
+    }
+    contentElements.push(child)
+  }
 
-  return contents
+  return { title, contents: contentElements }
+}
+
+async function getTitleFromIndex(slug: string): Promise<string> {
+  try {
+    const index = await loadContentIndex()
+    const item = index[slug] ?? Object.values(index).find((entry) => entry.aliases?.includes(slug))
+    return item?.title ?? ''
+  } catch (error) {
+    console.error('Error loading from content index:', error)
+    return ''
+  }
 }
 
 // Create preview content HTML
 async function createPreviewContent(slug: string): Promise<HTMLElement> {
-  // Get title from content index if available
-  let articleTitle = '加载中...'
+  let articleTitle = ''
+  let contents: Element[] = []
+  let loaded = false
+
   try {
-    const index = await loadContentIndex()
-    const item = index[slug] ?? Object.values(index).find((entry) => entry.aliases?.includes(slug))
-    if (item) {
-      articleTitle = item.title
-    }
+    const preview = await fetchContent(slug)
+    articleTitle = preview.title
+    contents = preview.contents
+    loaded = true
   } catch (error) {
-    console.error('Error loading from content index:', error)
+    console.error('Error fetching preview:', error)
   }
+
+  // 常规文章页自带标题，只有标题缺失或页面加载失败时才回退到内容索引。
+  if (!articleTitle) articleTitle = await getTitleFromIndex(slug)
 
   // Create container
   const container = document.createElement('div')
@@ -179,7 +192,7 @@ async function createPreviewContent(slug: string): Promise<HTMLElement> {
     font-weight: 600;
     color: hsl(var(--foreground) / var(--un-text-opacity, 1));
   `
-  title.textContent = articleTitle
+  title.textContent = articleTitle || '加载中...'
   header.appendChild(title)
 
   // Create content area
@@ -200,36 +213,15 @@ async function createPreviewContent(slug: string): Promise<HTMLElement> {
   container.appendChild(header)
   container.appendChild(content)
 
-  // Fetch full content
-  try {
-    const contents = await fetchContent(slug)
-
-    // Update title from fetched content if not found in index
-    if (articleTitle === '加载中...') {
-      // Find H1 anywhere in the contents
-      let foundTitle = ''
-      for (const el of contents) {
-        const h1 = el.tagName === 'H1' ? el : el.querySelector('h1')
-        if (h1) {
-          foundTitle = h1.textContent || ''
-          break
-        }
-      }
-
-      if (foundTitle) {
-        articleTitle = foundTitle
-        title.textContent = articleTitle
-      }
-    }
-
-    // Add all content elements
+  if (loaded) {
     contents.forEach((el) => {
       content.appendChild(el.cloneNode(true))
     })
-  } catch (error) {
-    console.error('Error fetching preview:', error)
-    title.textContent = articleTitle !== '加载中...' ? articleTitle : '无法加载预览'
-    content.innerHTML = '<p>无法加载此文章的内容</p>'
+  } else {
+    title.textContent = articleTitle || '无法加载预览'
+    const message = document.createElement('p')
+    message.textContent = '无法加载此文章的内容'
+    content.appendChild(message)
   }
 
   return container

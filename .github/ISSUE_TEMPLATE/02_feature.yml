@@ -1,11 +1,16 @@
-name: 💡 Feature
-description: Suggest a new feature or improvement.
-labels: ['enhancement']
+name: 选题或功能建议
+description: 推荐文章主题，或提出阅读体验和站点功能建议。
+labels: [enhancement]
 body:
   - type: textarea
-    id: description
+    id: suggestion
     attributes:
-      label: Description
-      description: A summary of the feature or improvement you are suggesting.
+      label: 希望增加或改进什么？
+      description: 请描述想了解的主题，或阅读时遇到的困难。
     validations:
       required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 相关页面或参考资料
+      description: 可以附上文章链接、使用场景或示例。

@@ -12,7 +12,7 @@
 
 ## 项目概览
 
-Astro Theme Iris — 基于 Astro 6.x 的个人知识博客，支持 wikilinks、知识图谱、FlexSearch。主题基于 astro-pure，已深度定制。
+Astro Theme Iris — 基于 Astro 6.x 的个人知识博客，支持 wikilinks、知识图谱、基于内容索引的加权搜索。主题基于 astro-pure，已深度定制。
 
 - **博客地址**: https://sukkk-zcy.github.io/
 - **GitHub 仓库**: `Sukkk-zcy/Sukkk-zcy.github.io`
@@ -30,7 +30,8 @@ BLOG/
 │   │   ├── SDN/               # SDN 系列（7 篇）
 │   │   ├── P4/                # P4 系列（3 篇）
 │   │   ├── Embedded/          # 嵌入式开发（5 篇）
-│   │   └── Devtools/          # 开发工具（4 篇）
+│   │   ├── Devtools/          # 开发工具
+│   │   └── ai-agent/          # AI Agent
 │   ├── components/            # Astro 组件
 │   ├── layouts/               # 页面布局
 │   ├── plugins/               # 自定义 remark/rehype/shiki 插件
@@ -242,7 +243,7 @@ Linux / WSL 与 Windows 的 `node_modules` 不可直接复用，迁移平台时�
 - `src/pages/contentIndex.json.ts` 是搜索和知识关系的内容索引生成入口；wikilink 编译入口见 `src/plugins/remark-wikilinks.ts` 与 `src/utils/wikilink-map.ts`，反链逻辑见 `src/utils/backlinks.ts`。
 - RSS 入口为 `src/pages/rss.xml.ts`，正文转换见 `src/utils/rss-content.ts`：仅解析 MDX AST，不执行组件或表达式，保留可读正文，处理双链、GFM 与安全的绝对 URL。本地图片按文章源文件目录解析。
 - `astro.config.ts` 默认仅监听 `127.0.0.1`；确有局域网预览需求时再显式使用 `--host`，不要默认对外开放开发服务。
-- 内容分类仍为上文四类；2026-10-15 按用户确认删除本地测试文章后，文章文件共 20 篇：Devtools 5、Embedded 5、P4 3、SDN 7（不代表已发布篇数）。上文 Devtools 4 篇是旧计数，后续按目录核验，不靠固定数字判断。
+- 2026-10-15 的历史统计为 4 类、20 篇文章。当前分类和篇数请按 `src/content/blog/` 核验，发布情况以构建结果为准。
 
 ### 验证与命令边界
 
@@ -259,7 +260,7 @@ Linux / WSL 与 Windows 的 `node_modules` 不可直接复用，迁移平台时�
 | 清理 | `npm run clean` 会递归删除 `.astro`、`.vercel`、`dist`，保留独立仓 `deploy-temp`；必须先确认这些产物无须保留，不作例行验证。 |
 
 - 根 manifest 已有上述针对性 `test` 脚本；主题包自身的 `test` 仍仅输出“no test specified”并以失败退出，勿与根测试混淆。`.github/workflows/` 为空；不要将类型检查、构建或历史报告冒称为全站测试覆盖。
-- `public/.nojekyll` 已存在；发布仍按上文取得确认并检查产物。README 中的 `.\deploy.ps1` 目前无对应文件，不可直接照抄执行；部署入口以上文人工流程为准。
+- `public/.nojekyll` 已存在；发布仍按上文取得确认并检查产物。部署入口以上文人工流程为准。
 - 修改前检查 Git 状态，保留用户已有改动和未跟踪文章，不为维护文档运行全仓格式化、清理、提交或发布。
 
 ### 关键文档索引

@@ -1,36 +1,23 @@
-name: "\U0001F41B Bug report"
-description: Report an issue or possible bug
-labels: ['bug']
+name: 文章纠错或页面故障
+description: 报告内容错误、失效链接、搜索或显示问题。
+labels: [bug]
 body:
-  - type: markdown
+  - type: input
+    id: location
     attributes:
-      value: |
-        ##  Quick Checklist
-        Thank you for taking the time to file a bug report! Please fill out this form as completely as possible.
-
-        ✅ I am using the **latest version of `astro-theme-pure`** and all plugins.
-        ✅ I am using a version of Node that Astro supports (`v18.17.1` or `v20.3.0` or higher.)
-  - type: textarea
-    id: environment-auto-check
-    attributes:
-      label: Run command like `bun astro-pure info`, `bun astro info`
-      description: Paste your auto check command information.
-  - type: textarea
-    id: bug-description
-    attributes:
-      label: Describe the Bug
-      description: A clear and concise description of what the bug is.
+      label: 页面地址或文章标题
+      placeholder: https://sukkk-zcy.github.io/search/
     validations:
       required: true
-  - type: input
-    id: browser
+  - type: textarea
+    id: problem
     attributes:
-      label: If this issue only occurs in one browser, which browser is a problem?
-      placeholder: Chrome, Firefox, Safari
-  - type: checkboxes
-    id: will-pr
+      label: 哪里出了问题？
+      description: 文章纠错请引用相关段落。页面故障请说明操作步骤、实际结果和预期结果。
+    validations:
+      required: true
+  - type: textarea
+    id: details
     attributes:
-      label: Participation
-      options:
-        - label: I am willing to submit a pull request for this issue.
-          required: false
+      label: 补充信息
+      description: 可附参考资料、浏览器版本或截图。请先遮盖个人信息和密钥。

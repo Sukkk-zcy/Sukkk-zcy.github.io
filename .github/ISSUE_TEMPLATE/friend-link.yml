@@ -1,5 +1,5 @@
 name: 申请友链 / Friend link request
-description: 自动校验回链并申请加入 Iris 友链 / Validate the backlink and apply to join Iris
+description: 申请加入 Sukkk 的友链 / Request a link exchange with Sukkk
 title: '[友链申请 / Friend link] '
 labels:
   - friend-link
@@ -7,14 +7,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        提交前请先在你的友链页面添加本站。提交后机器人会检查页面和回链，通过后自动写入友链列表。
-        Please add this site to your friend-links page before submitting. The bot will validate the page and backlink before adding your site.
+        提交前请先在你的友链页面添加本站。维护者会人工核对回链和网站内容。
+        Please add this site to your friend-links page before submitting. The maintainer will review the backlink and site content.
 
   - type: input
     id: site-name
     attributes:
       label: 网站名称 / Site name
-      placeholder: 灵的梦境
+      placeholder: 示例博客
     validations:
       required: true
 
@@ -31,7 +31,7 @@ body:
     id: friend-page-url
     attributes:
       label: 友链页面 URL / Friend-links page URL
-      description: 机器人将在此页面检查本站回链。 The bot will check this page for a backlink.
+      description: 请提供包含本站链接的页面。 Provide the page linking back to this blog.
       placeholder: https://example.com/links/
     validations:
       required: true
@@ -48,7 +48,7 @@ body:
     id: site-avatar
     attributes:
       label: 网站头像 URL / Site avatar URL
-      description: 建议使用正方形图片，并确保允许第三方页面直接加载；机器人会检测头像可访问性。 Use a square image that can be loaded by third-party pages; the bot will validate avatar accessibility.
+      description: 建议使用正方形图片，并确保允许第三方页面直接加载。 Use a publicly accessible square image.
       placeholder: https://example.com/avatar.png
     validations:
       required: true

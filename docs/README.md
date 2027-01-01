@@ -4,7 +4,8 @@
 
 ## 当前文档
 
-- [README.md](../README.md)：站点简介、文章导览和源码导航。
+- [README.md](../README.md)：站点简介、文章导览和阅读入口。
+- [development.md](development.md)：本地运行、源码导航、测试与发布说明。
 - [AGENTS.md](../AGENTS.md)：维护入口、常用命令、部署流程和项目事实。
 - [package.json](../package.json)：构建、测试和检查脚本。
 - [.github/workflows/ci.yml](../.github/workflows/ci.yml)：push / pull request 自动执行类型检查、单元测试、渲染检查与 Edge 浏览器回归，不包含部署。

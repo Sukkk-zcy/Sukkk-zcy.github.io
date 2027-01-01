@@ -2,7 +2,7 @@
 layout: '@/layouts/IndividualPage.astro'
 
 title: 'Privacy Policy'
-description: 'Effective date: 2024-11-26'
+description: 'Effective date: 2027-01-01'
 language: 'En'
 back: '/terms'
 ---

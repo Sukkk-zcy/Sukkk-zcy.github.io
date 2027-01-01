@@ -1,10 +1,11 @@
 # AGENTS.md
 
-## 维护入口补充（2026-12-30）
+## 维护入口补充（2027-01-01）
 
 - 博客源码仓库位于 `E:\BLOG`，分支为 `main`。`deploy-temp` 是独立部署仓库，本地 `master` 对应远端 `gh-pages`。`Github/Sukkk-zcy` 是独立的 GitHub 个人主页仓库。
 - 当日文章源文件共 27 篇，分布在 `ai-agent`（6）、`Devtools`（6）、`Embedded`（5）、`P4`（3）、`SDN`（7）。下文较早的计数仅供历史参考。
-- 根目录 `npm test` 还包含 `tests/search-ranking.test.ts` 与 `tests/search-content.test.ts`。`npm run test:browser` 会重新构建，并使用本机 Edge 验证搜索交互和双链预览；浏览器路径可用 `BROWSER_PATH` 覆盖。部署前重新核验远端分支及回滚引用，当日部署仓库未见下文历史记录中的 `refs/deploy-backups/*`。
+- 根目录 `npm test` 还包含 `tests/search-ranking.test.ts` 与 `tests/search-content.test.ts`。`npm run test:browser` 会重新构建，并使用本机 Edge 验证搜索交互和双链预览；浏览器路径可用 `BROWSER_PATH` 覆盖。`.github/workflows/ci.yml` 在 push、pull request 和手动触发时自动执行类型检查、单元测试、渲染检查与 Edge 浏览器回归，不包含部署。部署前重新核验远端分支及回滚引用，当日部署仓库未见下文历史记录中的 `refs/deploy-backups/*`。
+- 站点页脚年份在构建时由 `src/site.config.ts` 的 `new Date().getFullYear()` 生成，跨年后需要重新构建并部署才会更新线上页脚（2027-01-01 已确认本地重新构建后显示 2027）。
 
 ## 语言偏好
 
@@ -259,17 +260,19 @@ Linux / WSL 与 Windows 的 `node_modules` 不可直接复用，迁移平台时�
 | 自动修改文件 | `npm run lint` 含 `--fix`，`npm run format` 含 `--write`；`npm run yijiansilian` 也会修改文件，不能当作只读自检。 |
 | 清理 | `npm run clean` 会递归删除 `.astro`、`.vercel`、`dist`，保留独立仓 `deploy-temp`；必须先确认这些产物无须保留，不作例行验证。 |
 
-- 根 manifest 已有上述针对性 `test` 脚本；主题包自身的 `test` 仍仅输出“no test specified”并以失败退出，勿与根测试混淆。`.github/workflows/` 为空；不要将类型检查、构建或历史报告冒称为全站测试覆盖。
+- 根 manifest 已有上述针对性 `test` 脚本；主题包自身的 `test` 仍仅输出“no test specified”并以失败退出，勿与根测试混淆。`.github/workflows/ci.yml` 负责自动构建与测试（push / pull_request / 手动触发，不部署）；不要将类型检查、构建或历史报告冒称为全站测试覆盖。
 - `public/.nojekyll` 已存在；发布仍按上文取得确认并检查产物。部署入口以上文人工流程为准。
 - 修改前检查 Git 状态，保留用户已有改动和未跟踪文章，不为维护文档运行全仓格式化、清理、提交或发布。
 
 ### 关键文档索引
 
-历史报告原路径已失效，以下保留当时的摘要。当前维护请以 [项目说明](README.md)、[构建与测试命令](package.json) 和实际仓库状态为准。
+历史文档统一归档在 `docs/archive/`，索引见 `docs/README.md`。当前维护以 [项目说明](README.md)、[构建与测试命令](package.json) 和实际仓库状态为准。
 
-- `README.md`：站点简介、分类和技术栈入口。发布前参见上方部署检查。
-- `docs/REVIEW-2026-08.md`：2026-08-20 的审查与建议，是历史证据而非当前待办或用户画像，不能直接把全部问题视为仍未解决。
-- `docs/BUGFIX-2026-08.md`：对应修复、误报澄清与当时验证结果。阅读审查结论时应一并核对；其中 Linux 路径与部署示例不是当前 Windows 执行入口。
+- `README.md`：站点简介、文章导览和源码导航。
+- `docs/README.md`：文档索引及历史归档说明。
+- `docs/archive/REVIEW-2026-08.md`：2026-08-20 的审查与建议，是历史证据而非当前待办或用户画像，不能直接把全部问题视为仍未解决。
+- `docs/archive/BUGFIX-2026-08.md`：对应修复、误报澄清与当时验证结果。阅读审查结论时应一并核对；其中 Linux 路径与部署示例不是当前 Windows 执行入口。
+- `docs/archive/review-ui.md`、`docs/archive/review-ia.md`、`docs/archive/content-plan.md`：2026-12-05 的 UI、信息架构审查与内容计划，均为当时快照。
 - 2026-10-15 迁移报告（本机原报告缺失）：Windows 迁移、旧副本删除、备份和回退证据。正文包含私有配置的保存位置，不公开上传报告或备份。
 - 2026-10-15 全面自检报告（本机原报告缺失）：文章结构、构建、HTTP 和浏览器的历史验证结果及未解决项；不是当前每次修改后的自动验收。
 

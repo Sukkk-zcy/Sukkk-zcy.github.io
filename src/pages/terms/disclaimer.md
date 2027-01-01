@@ -2,7 +2,7 @@
 layout: '@/layouts/IndividualPage.astro'
 
 title: 'Disclaimer'
-description: 'Last updated: 2024-11-26'
+description: 'Last updated: 2027-01-01'
 language: 'En'
 back: '/terms'
 ---

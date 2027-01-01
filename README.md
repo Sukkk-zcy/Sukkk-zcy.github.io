@@ -45,6 +45,7 @@ npm run dev
 - `npm run sync` 后运行 `npm run check` 生成类型并检查源码。
 - `npm run test:render` 重新构建，核对文章内容、搜索索引、站内链接和锚点。
 - `npm run test:browser` 重新构建，在本机 Edge 中验证搜索和双链预览。可用 `BROWSER_PATH` 指定浏览器路径。
+- GitHub Actions 在 push 到 `main` 和 pull request 时自动执行上述类型检查、单元测试、渲染检查与浏览器回归，不包含部署。
 
 `main` 保存源码。GitHub Pages 从 `gh-pages` 提供静态站点。发布时单独同步 `dist/` 的内容，保留 `.nojekyll`。提交源码不会自动部署博客。
 

@@ -273,7 +273,8 @@ function findPreviewTarget() {
   return null
 }
 
-test('浏览器回归：搜索交互与双链预览', { skip: !browserPath }, async (context) => {
+test('浏览器回归：搜索交互与双链预览', { skip: !browserPath && !process.env.CI }, async (context) => {
+  assert.ok(browserPath, '未找到 Edge 浏览器，可通过 BROWSER_PATH 指定')
   assert.ok(fs.existsSync(path.join(distRoot, 'index.html')), '请先运行 npm run build')
   const { server, origin } = await startStaticServer()
   const browser = await launchBrowser()
